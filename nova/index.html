@@ -1,1 +1,26 @@
-<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nova mock</title><body style="background:#181525;color:white;font:18px system-ui;padding:24px"><h1>Nova 2.0 mock</h1><p>Offline logic demo; no AI API or external actions.</p><input id="q" placeholder="Enter a task"><button id="go">Plan</button><button id="test">Self-test</button><pre id="out" style="white-space:pre-wrap"></pre><script type="module">import {run,selfTest} from './mock.mjs';const out=document.querySelector('#out');document.querySelector('#go').onclick=()=>out.textContent=JSON.stringify(run(document.querySelector('#q').value),null,2);document.querySelector('#test').onclick=()=>out.textContent=JSON.stringify(selfTest(),null,2);</script></body></html>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Nova 2.0 · Planning lab</title>
+<style>
+body{background:#121728;color:#eef1ff;font:17px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:800px}
+textarea,select,button,article{background:#202943;color:inherit;font:inherit;border:1px solid #53618b;border-radius:.6rem;padding:.55rem .85rem}
+textarea,progress{width:100%;box-sizing:border-box;margin:.7rem 0;accent-color:#80e2cc}
+button{cursor:pointer;margin:.3rem 0}#go{background:#80e2cc;color:#102734;font-weight:bold}
+article{margin:1rem 0}small,output{display:block;color:#bfcaef}h1,h2{margin:.4rem 0}h2{font-size:1.1rem;color:#80e2cc}
+</style>
+<h1>Nova 2.0 · Planning lab</h1>
+<p>Local rule-based mock. No AI requests or external actions. All actions require separate approval. Use sample tasks without personal data.</p>
+<label>Project <select id="project"><option>Sandbox A</option><option>Sandbox B</option><option>Sandbox C</option></select></label>
+<button id="clear">Clear history</button>
+<small id="memory"></small>
+<p><label for="q">One task per line · up to 12</label>
+<textarea id="q" rows="4" maxlength="6011" autocomplete="off" placeholder="Review game code&#10;Urgent internship checklist&#10;Review demo market risk"></textarea>
+<button id="go">Plan tasks</button> <button id="test">Self-test</button></p>
+<progress id="progress" value="0" max="100" aria-label="Planning progress"></progress>
+<output id="summary"></output>
+<section id="out"></section>
+<script type="module" src="./app.mjs"></script>
+</html>

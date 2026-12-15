@@ -1,2 +1,53 @@
-# Nova 2.0 generic architecture
-Separate server-side agent service using OpenAI Agents SDK (https://github.com/openai/openai-agents-js). Router delegates to research, planning and coding agents. Begin with read-only tools and structured outputs. Require explicit approval for external writes, purchases or financial orders. No live trading execution. Keep credentials in server environment variables, never browser code or GitHub. Use local mock adapters for free testing; paid API calls only after budget approval. Add audit log, bounded retries, per-run token budget and evaluation fixtures. Existing ChatGPT automations remain independent. Deployment requires a private service and credentials; no personal data belongs in this public repository. This is a design only, not a deployed agent.
+# Nova 2.0 planning lab
+
+Run `node --test nova/mock.test.mjs`. Serve only the mock with
+`python3 -m http.server 8000 --bind 127.0.0.1 --directory nova`.
+Visit http://127.0.0.1:8000 and try these independent lines.
+
+    Review game code
+    Urgent publish game
+    Check demo market risk
+    Optional internship checklist
+
+## What runs
+
+Four browser Web Workers can execute concurrently. Actual CPU overlap depends on the browser.
+Each runs a deterministic keyword router and checklist generator. The first matching domain
+wins, so split mixed requests. High priority runs first, preserving ties. Up to 12 tasks,
+500 characters each, five seconds per worker attempt and one retry bound the workload.
+A failed item leaves the others running. The progress bar counts processed lines, including
+failures. It measures planning only. The report includes per-line attempts and approvals.
+
+The main thread replays the template to detect damaged results. Independent expected labels
+and failure injections test the router and scheduler. Neither check proves real work occurred.
+The batch adapter accepts a local planning function for tests. No AI inference, remote tools,
+credentials, purchases, trades, deployments or approval bypass are available. Keyword holds
+are illustrative. Every external action is disabled even if a sensitive phrase goes undetected.
+
+Each of three project slots stores the last ten dated outcome counts in localStorage.
+Clear history removes the selected slot. Task text and attempt logs stay in the current page.
+Use a dedicated origin and fictional data. Storage is shared across that origin and can be
+cleared by the browser. Existing ChatGPT automations remain independent.
+
+## Framework decision
+
+Design comparison only. No SDK was installed or benchmarked.
+
+| Option | Fit | Cost and tradeoff |
+|---|---|---|
+| Native workers | Current free local demo and regression fixtures | No service bill. Handwritten routing and no durable job queue |
+| [OpenAI Agents SDK for JS](https://github.com/openai/openai-agents-js) | Preferred first private AI pilot for typed tools, handoffs and tracing | Requires server integration, trace privacy review and separately approved model budget |
+| [LangGraph JS](https://github.com/langchain-ai/langgraphjs) | Long-running workflows needing explicit branches, checkpoints and resumable approvals | Additional persistence and graph operations. Model and hosting costs depend on configuration |
+
+## Private pilot prerequisites
+
+1. Isolate an authenticated private server from public game hosting. Pin and review dependencies.
+   Keep credentials in a server secret manager. Disable outbound tracing until reviewed.
+2. Store project-scoped checkpoints and redacted audit records with access controls and expiry.
+   Apply queue limits, cancellation, per-run token and spend ceilings, and idempotency keys.
+3. Start with allowlisted read-only tools. Treat retrieved content as untrusted. Require a
+   separate verifier to check evidence against acceptance criteria before marking work done.
+4. Deny writes by default. Bind any human approval to an exact action, target, cost and expiry.
+   Never provide live trading tools. Keep paid calls off pending budget approval.
+5. Validate in private staging with mock credentials, outage and replay tests, rollback and
+   an explicit production release decision. No private service is currently deployed.
