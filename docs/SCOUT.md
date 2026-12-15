@@ -63,7 +63,9 @@ The three-day inventory already covers Python Playwright. Reuse its test harness
 
 Mercury must resolve exact release ownership and artifact integrity, inspect version-matched scripts, dependencies, instruction and injection risks, licenses and outstanding WebKit and OS advisories. These checks remain incomplete. No privileged dependency installer. Escalate infrastructure changes for approval. After static clearance only, use a disposable unprivileged, credential-free environment with empty home, allowlisted environment, no external network, local fixtures and fixed arguments. Titan should compare the same landscape touch, rotation, summon, reload, storage isolation, worker and offline tests across engines. Record independent results and timings. Require Mercury and Titan approval before installation.
 
-## Documentation, extraction and note tools · 2026-12-15
+## Additional capabilities
+
+Review date · 2026-12-15
 
 Scout scored these additions against existing tools. Mercury checked compatibility and Titan independently reviewed security and the test evidence. No candidate was installed, enabled or granted account access. Only Context7 meets the 80-point threshold for further consideration. Scores use usefulness /25, compatibility /20, reliability and security /20, performance potential /15, cost /10 and maintenance /10.
 

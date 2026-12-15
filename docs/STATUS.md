@@ -2,7 +2,20 @@
 
 **2026-12-15 · 77% complete · 23 of 30 milestones · 420–845 active minutes remaining**
 
-Titan verified the [development baseline](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/70af5db04d1ba540276063149450aacead5c0cf7). **44 automated tests passed, 0 failed.** The Chromium smoke suite also passed. Physical iPad Safari testing remains open. No production deployment.
+Titan independently reviewed changes since the [development baseline](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/70af5db04d1ba540276063149450aacead5c0cf7). **56 automated tests passed, 0 failed.** The Chromium smoke suite also passed. Physical iPad Safari testing remains open. No production deployment.
+
+## Capability decisions
+
+Scout evaluated four additional candidates. Mercury ran six synthetic interface tests and Titan independently verified them. No new installation or account access. The tests do not establish vendor runtime compatibility.
+
+| Candidate | Score | Action |
+|---|---|---|
+| Context7 | 83 | Requires further review. Mixed Phaser versions reproduced. Allow 45–90 optional review minutes. |
+| Firecrawl | 64 | Rejected for now. Existing public reads suffice. |
+| Obsidian | 68 | Rejected for integration. Use the new local counts-only Markdown export. |
+| Remotion | 47 | Deferred until a video deliverable is needed. |
+
+[Review and sources](SCOUT.md#additional-capabilities) · [Skill inventory](SKILLS.md) · [Security gates](SKILL-SECURITY.md)
 
 ## Assignments and next steps
 
@@ -15,19 +28,19 @@ Owners are responsible for the next assignment. This table does not track live e
 | Offline research | 70% ███████░░░ | Orion · validate retrieval and historical results | Verified demo isolation, instrument terms and historical inputs | 120–240 |
 | Skills | 80% ████████░░ | Mercury and Titan · assess behavior and compatibility | Independent clearance before activation | 20–45 |
 | Coordination | 80% ████████░░ | Nova and Titan · verify the next scheduled handoff | Await the next report | 10–20 |
-| Scout | 100% ██████████ | Scout · compare capabilities every three days | Current sweep complete. WebKit revisions differ, so installation remains on hold | 0 this sweep, 20–40 next |
+| Scout | 100% ██████████ | Scout · compare capabilities every three days | Four additions screened. Context7 remains under review | 0 this sweep, 20–40 next |
 
 ## Completed milestones and verification
 
 | Project | Latest completed work | Tests passed / failed | Verified evidence |
 |---|---|---|---|
-| ASCENSION | Ember illustration and summon-based combat assist | 9 / 0 | [3c0116a](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/3c0116a), [d944ebf](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/d944ebf) |
-| Nova 2.0 | Independent mock policy checks and resumable checklist | 8 / 0 | [bf0ed5d](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/bf0ed5d) |
-| Offline research | Mock history pagination, bounded retries and synthetic replay | 14 / 0 | Verified locally only |
+| ASCENSION | Combat effects reuse graphics and the HUD skips unchanged fields | 11 / 0 | [a1b085f](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/a1b085f58c5d43d5a06cf6373091e8eaa78e44f1) |
+| Nova 2.0 | Download aggregate review counts as local Markdown | 9 / 0 | [3ffb719](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/3ffb7194c5b01aa3296a30a858654a8a81134373) |
+| Offline research | Synthetic spread and slippage stress tests | 17 / 0 | Verified locally only |
 | Skills | Integrity checks for the isolated skill inventory | 10 / 0 | Verified locally only · [review](SKILL-SECURITY.md) |
 | Coordination | Restart checks and browser failure tests | 3 / 0 plus Chromium pass | [97e5eeb](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/97e5eeb), [c47d2a5](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/c47d2a5) |
-| Scout | Screened WebKit alongside the original inventory | 12 classifications, 0 missing · no WebKit runtime test | [Discovery report](SCOUT.md) |
+| Scout | 16 candidates classified in total. Four added this cycle. | 6 / 0 synthetic checks | [4a2b97a](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/4a2b97a5a7b7107406bb5343e2774e1e1076340f) |
 
-Each project has five milestones. Roster expansion and data retrieval each earn half credit for their completed first part. The total excludes future sweeps and optional WebKit assessment. Local test results are included in the aggregate without publishing private revisions or inputs.
+Each project has five milestones. Roster expansion and data retrieval each earn half credit for their completed first part. Progress remains unchanged because these improvements extend existing milestones. The total excludes future sweeps and optional WebKit and Context7 assessments. Local test results are included in the aggregate without publishing private revisions or inputs.
 
 [Milestone history](PROGRESS.md) · [Restart instructions](RESUME.md)

@@ -24,7 +24,7 @@ Refresh only after reviewing the diff, licensing and new dependencies. Rebuild S
 
 ## Additional capability inventory · 2026-12-15
 
-These are candidate tools, separate from the three Markdown skills in the isolated review checkout. No application, plugin, MCP server, credential, background service or dependency was added. See [pinned sources, scores and verification limits](SCOUT.md#documentation-extraction-and-note-tools--2026-12-15).
+These are candidate tools, separate from the three Markdown skills in the isolated review checkout. No application, plugin, MCP server, credential, background service or dependency was added. See [pinned sources, scores and verification limits](SCOUT.md#additional-capabilities).
 
 | Candidate | Reviewed scope | Decision | Available capability |
 |---|---|---|---|
