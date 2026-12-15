@@ -1,4 +1,343 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ascension engine lab</title><style>body{margin:0;background:#171323;color:white;font:16px system-ui}#game{height:80vh}button{padding:12px}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script></head><body><div id="game"></div><button id="attack">Divine slash</button><button id="auto">Auto ON</button><button id="wrath">Dragon wrath</button><button id="gear">Enhance gear</button><button id="summon">Summon</button><button id="autogear">Auto gear OFF</button><p id="wallet"></p><p id="status">Loading engine lab...</p><script>
-if(!window.Phaser){document.querySelector('#status').textContent='Engine failed to load';}else{
-const key='ascension-phaser-lab';const defaults=()=>({gold:5000,gems:900,lv:1,wave:1,gear:0,team:[1,0,0,0,0,0],xp:0});let s=defaults();try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}const save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{}};const power=()=>100+s.lv*30+s.gear*100+s.team.reduce((a,v,i)=>a+v*(i+1)*65,0);const maxHP=()=>500*Math.pow(1.14,s.wave-1)*(s.wave%5===0?4:1);const names=['Seraphina','Ember','Nyx','Aurelia','Vespera','Bahamut'];let autoGear=false;let auto=true;function paint(scene){const g=scene.make.graphics({add:false});g.fillGradientStyle(0x171b36,0x302b52,0xd6a27c,0x76536d,1);g.fillRect(0,0,960,540);g.fillStyle(0xffe2b1);g.fillCircle(760,110,48);for(let l=0;l<3;l++){g.fillStyle([0x77708c,0x454760,0x292d43][l]);g.beginPath();g.moveTo(0,370);for(let i=0;i<=96;i++)g.lineTo(i*10,290+l*24-55*Math.sin(i*.14+l*2)-24*Math.cos(i*.51));g.lineTo(960,370);g.closePath();g.fillPath()}g.fillStyle(0x343044);for(let i=0;i<9;i++){let a=i*120,h=50+i%3*30;g.fillRect(a,360-h,42,h);g.fillTriangle(a-8,360-h,a+21,325-h,a+50,360-h);g.fillStyle(0xe2b77c);g.fillRect(a+17,370-h,6,12);g.fillStyle(0x343044)}g.fillGradientStyle(0x64596b,0x64596b,0x171a29,0x171a29,1);g.fillRect(0,360,960,180);g.lineStyle(1,0x968496,.45);for(let i=0;i<12;i++)g.lineBetween(480,360,i*140-250,540);for(let i=0;i<8;i++)g.lineBetween(0,360+i*i*3.5,960,360+i*i*3.5);g.generateTexture('citadel',960,540);g.destroy();}function empressTexture(scene){const g=scene.make.graphics({add:false});g.fillStyle(0x21152d);g.fillEllipse(80,83,65,105);g.fillTriangle(49,74,19,173,75,147);g.fillTriangle(107,74,141,173,85,147);g.fillStyle(0x2a2539);g.fillRoundedRect(60,112,15,75,6);g.fillRoundedRect(85,112,15,75,6);g.fillStyle(0xcda65c);g.fillRect(59,176,18,10);g.fillRect(84,176,18,10);g.fillStyle(0xefd0b7);g.fillEllipse(80,48,35,44);g.fillStyle(0x34203f);g.fillEllipse(80,30,43,24);g.fillTriangle(57,28,57,65,72,36);g.fillStyle(0xe6bd66);g.fillTriangle(60,24,55,6,73,20);g.fillTriangle(70,22,80,0,90,22);g.fillTriangle(87,20,105,6,100,24);g.fillRect(60,20,40,7);g.fillStyle(0x51366c);g.fillEllipse(73,48,5,3);g.fillEllipse(87,48,5,3);g.fillGradientStyle(0xe0b968,0x59416a,0x282238,0x151321,1);g.fillRoundedRect(57,70,46,53,10);g.fillStyle(0xcda65c);g.fillTriangle(57,70,38,78,57,91);g.fillTriangle(103,70,122,78,103,91);g.fillStyle(0x38284d);g.fillTriangle(61,113,41,151,80,138);g.fillTriangle(99,113,119,151,80,138);g.lineStyle(2,0xe5bc72);g.strokeTriangle(61,75,80,100,99,75);g.fillStyle(0xe6c5ad);g.fillRoundedRect(39,86,12,38,5);g.fillRoundedRect(109,86,12,38,5);g.fillStyle(0xe9dcff);g.fillTriangle(119,110,128,110,142,27);g.fillStyle(0xe6bd66);g.fillRect(113,108,23,5);g.generateTexture('empress',160,190);g.destroy();}class Arena extends Phaser.Scene{create(){paint(this);empressTexture(this);this.add.image(480,270,'citadel');this.hero=this.add.image(230,350,'empress').setOrigin(.5,1).setScale(1.15);this.enemy=this.add.container(720,320,[this.add.triangle(-55,-35,-95,-55,0,0,-35,70,0x49375e),this.add.triangle(55,-35,95,-55,0,0,35,70,0x49375e),this.add.ellipse(0,0,95,115,0x6c405e),this.add.ellipse(15,-55,62,42,0x93638a),this.add.circle(35,-60,5,0xffd477)]);this.hp=maxHP();this.busy=false;this.label=this.add.text(20,20,'',{fontSize:'24px'});this.refresh();document.querySelector('#attack').onclick=()=>this.strike(4);document.querySelector('#wrath').onclick=()=>this.strike(12);document.querySelector('#gear').onclick=()=>{let cost=100+s.gear*50;if(s.gold>=cost){s.gold-=cost;s.gear++;save();this.refresh()}};document.querySelector('#summon').onclick=()=>{if(s.gems<30)return;s.gems-=30;let r=Math.random(),i=r<.3?0:r<.53?1:r<.73?2:r<.87?3:r<.97?4:5;s.team[i]++;save();this.refresh()};document.querySelector('#autogear').onclick=e=>{autoGear=!autoGear;e.target.textContent='Auto gear '+(autoGear?'ON':'OFF')};document.querySelector('#auto').onclick=e=>{auto=!auto;e.target.textContent='Auto '+(auto?'ON':'OFF')};this.time.addEvent({delay:900,loop:true,callback:()=>{if(auto)this.strike()}});document.querySelector('#status').textContent='Phaser lab ready • isolated test save';}refresh(){this.label.setText('Stage '+s.wave+' | HP '+Math.ceil(this.hp)+' | Lv '+s.lv+' | Power '+power());document.querySelector('#wallet').textContent='Gold '+s.gold+' | Gems '+s.gems+' | Gear +'+s.gear+' | '+names.map((n,i)=>n+': '+s.team[i]).join(' / ')}strike(m=1){if(this.busy)return;this.busy=true;this.tweens.add({targets:this.hero,x:550,duration:180,yoyo:true,onYoyo:()=>{this.hp-=Math.floor(power()*m);this.cameras.main.shake(90,.005);if(this.hp<=0){s.gold+=400+s.wave*100+(s.wave%5===0?2000:0);s.gems+=20;if(++s.xp>=3){s.lv++;s.xp=0}s.wave++;if(autoGear&&s.gold>=100+s.gear*50){s.gold-=100+s.gear*50;s.gear++}this.hp=maxHP();save()}this.refresh()},onComplete:()=>{this.busy=false}})}}new Phaser.Game({type:Phaser.AUTO,parent:'game',width:960,height:540,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:Arena});}
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ascension · Dragon Sovereign</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f7f1e5;background:radial-gradient(ellipse at top,#302342,#0d0c18 70%);font:15px system-ui,sans-serif}
+main{width:min(100%,1060px);margin:auto;padding:12px max(12px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-bottom))}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:8px 0 16px}
+h1{font:normal clamp(21px,3vw,32px) Georgia,serif;letter-spacing:.19em;margin:0;color:#ffe1a2}
+small,summary{font-size:12px;letter-spacing:.13em;color:#d6c2ed;text-transform:uppercase}
+#wallet{font-variant-numeric:tabular-nums;word-spacing:.2em;color:#ffdf9e}
+section,details{background:#1b182a;border:1px solid #51435b;border-radius:12px;overflow:hidden}
+#hud,details{padding:12px 16px}
+#game{width:100%;height:min(54vh,56vw,570px);background:#121122}
+#game canvas{display:block}
+#track{height:7px;background:#403349;border-radius:10px;margin-top:10px;overflow:hidden}
+#bar{height:100%;background:linear-gradient(90deg,#d56074,#ffbc7e);transition:width .18s}
+nav,#team{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+button{cursor:pointer;min-height:52px;touch-action:manipulation;border:1px solid #59486b;background:linear-gradient(#382c4c,#251e35);color:inherit;border-radius:8px;font:600 14px system-ui;padding:8px}
+button:hover,button:focus-visible{border-color:#ffdc90}
+button:active{transform:translateY(2px)}
+button[aria-pressed=true]{color:#8be6cb;border-color:#41796f}
+#attack{color:#24172d;background:linear-gradient(#ffe2a6,#dcab62)}
+#wrath{background:linear-gradient(#773e63,#482843)}
+#status{color:#ffe1a2;margin:0;padding:10px 14px;min-height:42px}
+#team div{border-top:1px solid #534366;padding:10px 0;line-height:1.6}
+summary{cursor:pointer;padding:4px 0}
+#save{color:#cabedc;font-size:13px}
+@media(max-width:760px){nav,#team{grid-template-columns:repeat(3,1fr)}body,button{font-size:13px}#hud{padding:10px}.line{gap:5px}#game{height:55vw}}
+@media(orientation:landscape) and (max-height:540px){main{padding-top:0}header{padding:4px}#game{height:47vh}nav{grid-template-columns:repeat(6,1fr);margin:6px 0}button{min-height:44px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>ASCENSION</h1><small>Dragon Sovereign</small></div><div id="wallet"></div></header>
+<section>
+<div id="hud"><div class="line"><strong id="stage">Moonlit Citadel</strong><span id="health"></span></div><div id="track"><div id="bar"></div></div></div>
+<div id="game"></div>
+<p id="status" role="status">Loading the arena…</p>
+</section>
+<nav aria-label="Combat and upgrades">
+<button id="attack">Divine slash</button><button id="wrath">Dragon wrath</button><button id="auto">Auto ON</button>
+<button id="gear">Enhance gear</button><button id="summon">Summon</button><button id="autogear">Auto gear OFF</button>
+</nav>
+<details open><summary id="stats">War council</summary><div id="team"></div>
+<div class="line"><span id="save">Lab save · this browser only</span><button id="speed">Speed 1×</button></div></details>
+</main>
+<script id="combat">
+const key='ascension-phaser-lab';
+const names=['Seraphina','Ember','Nyx','Aurelia','Vespera','Bahamut'];
+const odds=[30,23,20,14,10,3];
+const defaults=()=>({gold:5000,gems:900,lv:1,wave:1,gear:0,team:[1,0,0,0,0,0],xp:0,auto:true,autoGear:false,speed:1});
+const boss=s=>s.wave%5===0;
+const power=s=>100+s.lv*30+s.gear*100+s.team.reduce((a,v,i)=>a+v*(i+1)*65,0);
+const maxHP=s=>Math.round(500*Math.pow(1.14,Math.min(30,s.wave-1))*(1+Math.max(0,s.wave-31)*.16)*(boss(s)?4:1));
+const cost=s=>100+s.gear*50;
+function restore(data){
+  const s=defaults();
+  for(const k of ['gold','gems','lv','wave','gear','xp']){
+    const n=data?.[k];
+    if(Number.isSafeInteger(n)&&n>=0&&n<=1e12)s[k]=n;
+  }
+  s.wave=Math.max(1,s.wave);
+  s.lv=Math.max(1,s.lv);
+  s.xp%=3;
+  if(Array.isArray(data?.team)&&data.team.length===6&&data.team.every(n=>Number.isInteger(n)&&n>=0&&n<=1e9))s.team=data.team.slice();
+  for(const k of ['auto','autoGear'])if(typeof data?.[k]==='boolean')s[k]=data[k];
+  if([1,2,3,4,5].includes(data?.speed))s.speed=data.speed;
+  s.hp=Number.isSafeInteger(data?.hp)&&data.hp>0?Math.min(data.hp,maxHP(s)):maxHP(s);
+  return s;
+}
+function enhance(s){
+  if(s.gold<cost(s))return false;
+  s.gold-=cost(s);
+  s.gear++;
+  return true;
+}
+function summon(s,roll=Math.random()){
+  if(s.gems<30)return null;
+  s.gems-=30;
+  let threshold=0;
+  const i=odds.findIndex(chance=>roll*100<(threshold+=chance));
+  s.team[i]++;
+  return names[i];
+}
+function hit(s,m=1){
+  const damage=Math.floor(power(s)*m);
+  s.hp-=damage;
+  if(s.hp>0)return {damage};
+  const reward=400+s.wave*100+(boss(s)?2000:0);
+  s.gold+=reward;
+  s.gems+=20;
+  if(++s.xp>=3){s.lv++;s.xp=0}
+  s.wave++;
+  if(s.autoGear)enhance(s);
+  s.hp=maxHP(s);
+  return {damage,reward};
+}
+</script>
+<script crossorigin='anonymous' integrity='sha384-AvQiDMZAVLda3VtAoU5MCfBz8pzXhteb2CiUJeKBmPlWzpXj1uJ96Km11+YuFNu/' src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
+<script>
+const ui=id=>document.getElementById(id);
+const message=text=>ui('status').textContent=text;
+const fmt=n=>n.toLocaleString('en-US');
+let state=restore(),writable=true;
+try{
+  const raw=localStorage.getItem(key);
+  if(raw!==null){
+    const data=JSON.parse(raw);
+    const known=new Set(Object.keys(state));
+    writable=!!data && typeof data==='object' && !Array.isArray(data)
+      && Object.keys(data).every(k=>known.has(k));
+    if(writable)state=restore(data);
+  }
+}catch{writable=false}
+function persist(){
+  try{
+    if(writable)localStorage.setItem(key,JSON.stringify(state));
+  }catch{writable=false}
+  if(!writable)ui('save').textContent='Storage unavailable or unrecognized · temporary session';
+}
+function refresh(){
+  const s=state;
+  ui('wallet').textContent=fmt(s.gold)+' gold  ·  '+fmt(s.gems)+' gems  ·  '+fmt(power(s))+' power';
+  ui('stage').textContent='Stage '+s.wave+'   /   '+(boss(s)?'Eclipse Sovereign · BOSS':'Dusk drake');
+  ui('health').textContent=fmt(s.hp)+' / '+fmt(maxHP(s))+' HP';
+  ui('bar').style.width=(100*s.hp/maxHP(s))+'%';
+  ui('stats').textContent='War council · Lv '+s.lv+' · XP '+s.xp+'/3 · Gear +'+s.gear;
+  ui('speed').textContent='Speed '+s.speed+'×';
+  for(const [id,k,label] of [['auto','auto','Auto'],['autogear','autoGear','Auto gear']]){
+    ui(id).textContent=label+(s[k]?' ON':' OFF');
+    ui(id).setAttribute('aria-pressed',String(s[k]));
+  }
+  ui('gear').textContent='Enhance · '+fmt(cost(s))+' gold';
+  ui('summon').textContent='Summon · 30 gems';
+  ui('team').innerHTML=names.map((name,i)=>'<div>'+name+' ×'+s.team[i]+'<br><small>'+odds[i]+'% · +'+(i+1)*65+'</small></div>').join('');
+}
+refresh();
+if(!window.Phaser){
+  message('Engine unavailable. Check your connection and reload. Your save is unchanged.');
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+}else{
+function paint(scene){const g=scene.make.graphics({add:false});
+g.fillGradientStyle(0x171b36,0x302b52,0xd6a27c,0x76536d,1);
+g.fillRect(0,0,960,540);
+g.fillStyle(0xffe2b1);
+g.fillCircle(760,110,48);
+for(let l=0;
+l<3;
+l++){g.fillStyle([0x77708c,0x454760,0x292d43][l]);
+g.beginPath();
+g.moveTo(0,370);
+for(let i=0;i<=96;
+i++)g.lineTo(i*10,290+l*24-55*Math.sin(i*.14+l*2)-24*Math.cos(i*.51));
+g.lineTo(960,370);
+g.closePath();
+g.fillPath()}g.fillStyle(0x343044);
+for(let i=0;i<9;
+i++){let a=i*120,h=50+i%3*30;
+g.fillRect(a,360-h,42,h);
+g.fillTriangle(a-8,360-h,a+21,325-h,a+50,360-h);
+g.fillStyle(0xe2b77c);
+g.fillRect(a+17,370-h,6,12);
+g.fillStyle(0x343044)}g.fillGradientStyle(0x64596b,0x64596b,0x171a29,0x171a29,1);
+g.fillRect(0,360,960,180);
+g.lineStyle(1,0x968496,.45);
+for(let i=0;i<12;
+i++)g.lineBetween(480,360,i*140-250,540);
+for(let i=0;i<8;
+i++)g.lineBetween(0,360+i*i*3.5,960,360+i*i*3.5);
+g.generateTexture('citadel',960,540);
+g.destroy();
+}
+function empressTexture(scene){const g=scene.make.graphics({add:false});
+g.fillStyle(0x21152d);
+g.fillEllipse(80,83,65,105);
+g.fillTriangle(49,74,19,173,75,147);
+g.fillTriangle(107,74,141,173,85,147);
+g.fillStyle(0x2a2539);
+g.fillRoundedRect(60,112,15,75,6);
+g.fillRoundedRect(85,112,15,75,6);
+g.fillStyle(0xcda65c);
+g.fillRect(59,176,18,10);
+g.fillRect(84,176,18,10);
+g.fillStyle(0xefd0b7);
+g.fillEllipse(80,48,35,44);
+g.fillStyle(0x34203f);
+g.fillEllipse(80,30,43,24);
+g.fillTriangle(57,28,57,65,72,36);
+g.fillStyle(0xe6bd66);
+g.fillTriangle(60,24,55,6,73,20);
+g.fillTriangle(70,22,80,0,90,22);
+g.fillTriangle(87,20,105,6,100,24);
+g.fillRect(60,20,40,7);
+g.fillStyle(0x51366c);
+g.fillEllipse(73,48,5,3);
+g.fillEllipse(87,48,5,3);
+g.fillGradientStyle(0xe0b968,0x59416a,0x282238,0x151321,1);
+g.fillRoundedRect(57,70,46,53,10);
+g.fillStyle(0xcda65c);
+g.fillTriangle(57,70,38,78,57,91);
+g.fillTriangle(103,70,122,78,103,91);
+g.fillStyle(0x38284d);
+g.fillTriangle(61,113,41,151,80,138);
+g.fillTriangle(99,113,119,151,80,138);
+g.lineStyle(2,0xe5bc72);
+g.strokeTriangle(61,75,80,100,99,75);
+g.fillStyle(0xe6c5ad);
+g.fillRoundedRect(39,86,12,38,5);
+g.fillRoundedRect(109,86,12,38,5);
+g.fillStyle(0xe9dcff);
+g.fillTriangle(119,110,128,110,142,27);
+g.fillStyle(0xe6bd66);
+g.fillRect(113,108,23,5);
+g.generateTexture('empress',160,190);
+g.destroy();
+}
+class Arena extends Phaser.Scene{
+  preload(){
+    this.load.image('backdrop','assets/citadel.webp',{timeout:4500});
+    for(const id of ['empress','dragon'])this.load.image(id+'Art','assets/'+id+'.png',{timeout:4500});
+  }
+  create(){
+    if(!this.textures.exists('backdrop'))paint(this);
+    this.add.image(480,270,this.textures.exists('backdrop')?'backdrop':'citadel').setDisplaySize(960,540);
+    this.reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    for(const x of [211,721]){
+      this.add.ellipse(x,441,247,35,0x120c21,.5);
+      this.add.ellipse(x,441,238,32).setStrokeStyle(2,0xf9d58e,.6);
+    }
+    if(!this.textures.exists('empressArt'))empressTexture(this);
+    this.hero=this.add.image(211,444,this.textures.exists('empressArt')?'empressArt':'empress').setOrigin(.5,1);
+    this.hero.setScale(Math.min(344/this.hero.height,391/this.hero.width));
+    if(this.textures.exists('dragonArt')){
+      this.enemy=this.add.image(721,444,'dragonArt').setOrigin(.5,1);
+      this.enemyScale=Math.min(335/this.enemy.height,384/this.enemy.width);
+    }else{
+      const g=this.add.graphics();
+      g.fillStyle(0x472e57);
+      for(const offset of [0,64]){
+        g.fillTriangle(-80+offset,-115,-25+offset,-291,80+offset,-229);
+        g.fillTriangle(-80+offset,-115,80+offset,-229,15+offset,-162);
+      }
+      g.fillStyle(0x6e3e68);
+      g.fillEllipse(0,-83,153,156);
+      g.fillEllipse(-54,-140,72,125);
+      g.fillTriangle(58,-63,148,-118,23,-11);
+      g.fillStyle(0xb87286);
+      g.fillTriangle(-93,-176,-24,-253,-37,-160);
+      g.fillEllipse(-83,-172,95,67);
+      g.fillTriangle(-119,-190,-160,-143,-82,-143);
+      g.fillStyle(0xffcf67);
+      g.fillCircle(-105,-179,6);
+      this.enemy=g.setPosition(721,444);
+      this.enemyScale=1;
+    }
+    this.setDragon();
+    if(!this.reduced)for(const target of [this.hero,this.enemy]){
+      this.tweens.add({targets:target,y:'-=7',duration:target===this.hero?1100:1450,ease:'Sine.inOut',yoyo:true,repeat:-1});
+    }
+    this.busy=false;
+    this.nextAttack=0;
+    this.charge=3;
+    ui('attack').onclick=()=>this.strike(4);
+    ui('wrath').onclick=()=>this.charge===3?this.strike(12):message('Charge wrath with '+(3-this.charge)+' more hits.');
+    ui('gear').onclick=()=>{
+      message(enhance(state)?'Gear +'+state.gear+' equipped · +100 power':'Earn more gold by defeating drakes.');
+      this.sync();
+    };
+    ui('summon').onclick=()=>{
+      const before=power(state),name=summon(state);
+      message(name?name+' joined · +'+(power(state)-before)+' power':'You need 30 gems. Each victory grants 20.');
+      this.sync();
+    };
+    ui('auto').onclick=()=>{state.auto=!state.auto;this.sync()};
+    ui('autogear').onclick=()=>{state.autoGear=!state.autoGear;this.sync()};
+    ui('speed').onclick=()=>{state.speed=state.speed%5+1;this.sync()};
+    this.input.on('pointerdown',()=>this.strike(4));
+    message('Tap the arena to slash. Defeat a boss every fifth stage.');
+    if(!writable)persist();
+  }
+  setDragon(){
+    this.enemy.setScale(this.enemyScale*(boss(state)?1.22:1));
+  }
+  sync(){
+    persist();
+    refresh();
+    ui('wrath').textContent=this.charge===3?'Dragon wrath · ready':'Dragon wrath '+this.charge+'/3';
+  }
+  update(time){
+    if(state.auto&&time>=this.nextAttack&&!this.busy)this.strike();
+  }
+  strike(m=1){
+    if(this.busy)return;
+    this.busy=true;
+    this.nextAttack=this.time.now+900/state.speed;
+    if(this.reduced){this.impact(m);this.busy=false;return}
+    const duration=180/Math.sqrt(state.speed);
+    this.tweens.add({targets:this.hero,x:467,duration,ease:'Quad.in',yoyo:true,
+      onYoyo:()=>this.impact(m),
+      onComplete:()=>{this.busy=false}
+    });
+  }
+  impact(m){
+    const {damage,reward}=hit(state,m);
+    this.charge=m===12?0:Math.min(3,this.charge+1);
+    if(!this.reduced){
+    const color=m===12?0xff925e:0xffeab1;
+    const slash=this.add.graphics();
+    slash.lineStyle(28,color,.28);
+    slash.lineBetween(547,393,856,141);
+    slash.lineStyle(6,0xfff6e2);
+    slash.lineBetween(547,393,856,141);
+    if(m===12){
+      slash.lineBetween(571,121,838,397);
+      for(let r=70;r<204;r+=40){
+        slash.lineStyle(5,color,.8);
+        slash.strokeCircle(701,262,r);
+      }
+      this.cameras.main.shake(130,.006);
+    }
+    this.tweens.add({targets:slash,alpha:0,duration:250,onComplete:()=>slash.destroy()});
+    const label=this.add.text(701,129,'−'+fmt(damage),{fontFamily:'Georgia',fontSize:m===12?'58px':'43px',color:'#ffedb5',stroke:'#301b39',strokeThickness:7}).setOrigin(.5);
+    this.tweens.add({targets:label,y:45,alpha:0,duration:560,onComplete:()=>label.destroy()});
+    }
+    if(reward){
+      message('Stage '+(state.wave-1)+' cleared · +'+fmt(reward)+' gold · +20 gems');
+      this.setDragon();
+    }
+    this.sync();
+  }
+}
+new Phaser.Game({fps:{target:window.matchMedia("(prefers-reduced-motion: reduce)").matches?30:60},type:Phaser.AUTO,parent:'game',width:960,height:540,
+  scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:Arena});
+}
+</script>
+</body>
+</html>
