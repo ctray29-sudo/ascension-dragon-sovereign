@@ -1,32 +1,38 @@
-# Development dashboard · 2026-12-15
+# Development dashboard · 2026-12-15 · second cycle
 
-Each row counts five equally weighted milestones. Combined progress is 22 of 30 (73% ███████░░░). This measures the defined development cycle. It does not establish production readiness. Estimates cover active engineering after dependencies arrive, excluding external waiting and future discovery cycles.
+**23 of 30 milestones · 77% ████████░░**. Each project has five equal milestones. The roster and retrieval milestones each have two parts, worth half a milestone each. The preceding cycle closed 22 milestones. This measures engineering scope, not release readiness. Estimates exclude waiting for hardware, permissions, data and future scheduled runs. Read [the restart guide](RESUME.md) before resuming.
 
-| Project | Milestones | Owner and current assignment | Final checks passed / failed | Verified development history | Remaining minutes |
+| Project | Progress | Owner and next assignment | Checks passed / failed | Evidence | Active minutes left |
 |---|---|---|---|---|---|
-| ASCENSION | ██████░░░░ 60% | Atlas and Luna · expand roster and profile | 7 / 0 + Chromium | 69cb996 | 180–360 |
-| Nova 2.0 | ██████░░░░ 60% | Vega · private service design | 5 / 0 + Chromium | 77d3c98 | 150–300 |
-| Offline trading research | ██████░░░░ 60% | Orion · await data validation | 7 / 0 | Separate local research only | 120–240 |
-| Skills | ████████░░ 80% | Mercury and Titan · review activation | 5 hashes and 3 discovery entries / 0 | b5139a1 documentation only | 20–45 |
-| Coordination | ████████░░ 80% | Nova and Titan · next handoff audit | 2 browser runs / 0 | 77d3c98 and b5139a1 | 10–20 |
-| Scout | ██████████ 100% | Scout · repeat change review | 11 classified / 0 missing | b5139a1 | 0 this sweep, 20–40 next |
+| ASCENSION | ███████░░░ 70% | Atlas and Luna · creatures and animation | 9 / 0 | 3c0116a, d944ebf | 120–240 |
+| Nova 2.0 | ██████░░░░ 60% | Vega · private service boundary | 8 / 0 | bf0ed5d | 150–300 |
+| Offline research | ███████░░░ 70% | Orion · validate data and contracts | 14 / 0 | Local 7ff6d15 only | 120–240 |
+| Skills | ████████░░ 80% | Mercury and Titan · behavioral review | 10 / 0 | Local 15b207d only | 20–45 |
+| Coordination | ████████░░ 80% | Nova and Titan · verify next scheduled handoff | 3 / 0 | 97e5eeb, c47d2a5 | 10–20 |
+| Scout | ██████████ 100% | Scout · next three-day comparison | 12 classified / 0 missing | Local 4570e8e and [inventory](SCOUT.md) | 0 this sweep, 20–40 next |
 
-Nineteen distinct automated tests passed, zero failed. Browser checks are shared across projects. Combined remaining estimate is 480–965 active minutes. Independent checks used the same code as the development push. Main and the public entry page were left unchanged.
+Total remaining engineering estimate is 420–845 active minutes. The 44 automated tests exclude Chromium smoke checks and manual classification. Test commands are in RESUME.md. The public entry page stays unchanged. The independent browser suite exercises touch, reload, blocked assets, invalid saves, storage exhaustion, engine outage, worker failure and recovery. Verify remote references separately from the recorded code hashes.
 
 ## ASCENSION
-Completed original Empress, dragon and citadel illustrations as one art milestone, manual and automatic combat with upgrades as one gameplay milestone, and compatibility checks for isolated saves. Remaining work covers additional warrior and creature art with richer animation, then hardware optimization and Safari sign-off. Chose a separate lab and automatic fallback art. Tested 1180×820 touch and 844×390 controls in Chromium. Reduced-motion testing at 1024×768 gave 33.4 ms median and 66.7 ms p95 over 61 samples versus 50.1 ms baseline p95. Real device unavailable. No production release authorized.
+
+Completed original art, manual and automatic combat with upgrades, and isolated save regression checks. The first half of the roster milestone adds an illustrated Ember companion and Flame arc. Chose a 15% starting assist with five percentage points per duplicate capped at 50%. Finish creature variety and richer animation, then profile and sign off on physical iPad Safari. Only Chromium viewport evidence is available. The previous cycle measured 66.7 ms p95 against a 50.1 ms baseline under reduced motion. Current hardware performance is unknown.
 
 ## Nova 2.0
-Completed rule routing and priority, concurrent bounded workers, and local summary history with audit and failure tests. Remaining milestones are a private service with scoped tools and durable memory, then substantive independent evaluation and approved AI integration. Chose four workers, one retry and no model provider. Service infrastructure and model budget are unavailable. See NOVA-2.md.
 
-## Offline trading research
-Completed documented API review and offline decoding, simulated risk controls and execution, and synthetic split testing with costs. Remaining milestones are verified demo identity and data retrieval, then real historical validation. Chose long-only research and a conservative daily budget. No account access, orders or financial details belong in this repo.
+Completed routing, bounded concurrent workers, and project memory with recovery. Added an independent token-based policy check and resumable review counters within those milestones. Held tasks cannot be advanced. No prompt text is persisted by the app. Chose deterministic local workers without paid inference. Verification covers plan consistency only. Remaining milestones are private service and scoped tools, then approved AI integration with substantive outcome evaluation. Infrastructure and an approved budget are absent. See [architecture](NOVA-2.md).
+
+## Offline research
+
+Completed documentation and decoding, mock risk controls and simulation, and a synthetic split test. Mock paginated retrieval with bounded retries completes half the data milestone. Verified demo identity and real retrieval remain, followed by historical validation. No broker access. Missing inputs include authenticated demo isolation, verified symbol and contract terms, sanitized diagnostics and reliable calendars. Chose long-only replay and a conservative daily budget. Keep local research separate.
 
 ## Skills
-Completed six repository reviews, a pinned Markdown shortlist, content and integrity checks, and isolated discovery. Runtime behavior and final activation review remain. Chose to keep all candidates outside the active project. See SKILLS.md and SKILL-SECURITY.md. Unsigned revisions limit provenance assurance.
+
+Completed six repository reviews, pinned Markdown selection, content and integrity screening, and isolated discovery. A stricter local checker now rejects unreviewed files and links. Runtime behavior and activation remain gated. No new software installed. See [security evidence](SKILL-SECURITY.md).
 
 ## Coordination
-Completed native specialist allocation, worktree isolation, independent reruns and delivery verification. Remaining milestone is validation of the next scheduled handoff. Separate local research storage and non-personal integration authorship were chosen to protect privacy. Future runs depend on tool access.
+
+Completed specialist allocation, worktree isolation, independent checks and delivery verification. Offline handoff hashes detect drift. The next scheduled handoff has not occurred. A scheduler entry is not evidence of a running agent. Verify the next report against the inventory and review any missing tool access.
 
 ## Scout
-Completed inventory, evidence sampling, scoring, classification and recurring schedule verification. See SCOUT.md. No automatic installation. Next assignment compares changes every three days. Missing provenance or vulnerability evidence blocks approval regardless of score.
+
+Completed inventory, evidence sampling, scoring, classification and recurring schedule verification. The WebKit candidate scored 85 but its browser revisions differ. Keep it under review until matching dependencies and artifacts are verified. Allow an optional 45–90 minutes for that assessment, separate from the current scope. No installation authorized by scoring alone.

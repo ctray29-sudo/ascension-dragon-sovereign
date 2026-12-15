@@ -21,3 +21,7 @@ All six HTTPS Git origins match the requested namespaces. Git reports unsigned H
 * Fresh Codex CLI 0.172.0-alpha.2 app-server with temporary HOME and CODEX_HOME returned all three skills enabled at repo scope via skills/list with forceReload and zero discovery errors. This resolves the SKILLS.md discovery caveat in this checkout. The initial test harness hung on shutdown and required cleanup. A second bounded stdio session reproduced discovery. No model invocation or API spend. Manual workflow inspection confirms guidance for interface critique, save regression and independent evidence collection. Selection accuracy and model behavior remain untested.
 
 On changes, compare pinned files and licenses, read every new instruction and reference, and repeat isolated discovery before reuse.
+
+## Local integrity gate
+
+The isolated review repository revision 15b207d includes a standard-library checker. From that trusted checkout, review the code before running python3 -I -B check_skills.py and python3 -B -m unittest. The checker pins the manifest hash and rejects missing entries, unexpected content, links and executable files. Ten tests cover the lookup and failure cases. This protects a stationary snapshot only. It cannot establish intent, validate the checker itself or authorize an installation.
