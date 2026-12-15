@@ -1,6 +1,6 @@
 # Skill security addendum
 
-Scope is the five files pinned by SHA256SUMS at e489912. See SKILLS.md for full default-branch SHAs and maintenance dates. The decisions below authorize no global installs, upstream scripts, automatic updates, credentials, payments, remote writes or production use. They cover only isolated evaluation of selected content.
+Scope is the five files pinned by SHA256SUMS in the isolated checkout. See SKILLS.md for full default-branch SHAs and maintenance dates. The decisions below authorize no global installs, upstream scripts, automatic updates, credentials, payments, remote writes or production use. They cover only isolated evaluation of selected content.
 
 | GitHub namespace and repository | Decision | Evidence and boundary |
 |---|---|---|
@@ -24,4 +24,4 @@ On changes, compare pinned files and licenses, read every new instruction and re
 
 ## Local integrity gate
 
-The isolated review repository revision 15b207d includes a standard-library checker. From that trusted checkout, review the code before running python3 -I -B check_skills.py and python3 -B -m unittest. The checker pins the manifest hash and rejects missing entries, unexpected content, links and executable files. Ten tests cover the lookup and failure cases. This protects a stationary snapshot only. It cannot establish intent, validate the checker itself or authorize an installation.
+The isolated review repository includes a standard-library checker. From that trusted checkout, review the code before running python3 -I -B check_skills.py and python3 -B -m unittest. The checker pins the manifest hash and rejects missing entries, unexpected content, links and executable files. Ten tests cover the lookup and failure cases. This protects a stationary snapshot only. It cannot establish intent, validate the checker itself or authorize an installation.

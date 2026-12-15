@@ -22,7 +22,7 @@ Inspected upstream READMEs, licenses, source and matching test cases at shallow 
 * Hypothesis 1ea66f8, Dec 15, MPL-2.0 with exceptions. See hypothesis/src/hypothesis/core.py given and hypothesis/tests/conjecture/test_engine.py test_terminates_shrinks.
 * Agents JS 6bbeed0, Dec 15, MIT. packages/agents-core/src/run.ts handles maxTurns. test/agentScenarios.test.ts line 3021 covers exceeding the limit. Set a positive bound explicitly.
 * MCP servers 172e0d5, Dec 11, mixed MIT/Apache transition. src/memory/index.ts writes graph data and deletes entities. __tests__/atomic-save.test.ts covers interrupted writes. Upstream labels servers reference implementations.
-* Local skills-review e489912. Five SHA256SUMS checks passed, zero failed. No executable content installed. See docs/SKILLS.md for pinned origins. GitHub availability of local changes must be checked after push.
+* Local skill review. Five SHA256SUMS checks passed, zero failed. No executable content installed. See docs/SKILLS.md for pinned origins. GitHub availability of local changes must be checked after push.
 
 ## Three-day handoff
 

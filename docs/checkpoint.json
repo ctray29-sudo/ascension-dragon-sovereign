@@ -1,5 +1,5 @@
 {
-  "AGENTS.md": "3fc58c1679677f0dec6bcf0a15313e88369bcceadd5e8662772d108cd00dfdeb",
+  "AGENTS.md": "408d566d91bda09b20e036325cc2012cdcee66029821d6291f546b1436dbab37",
   "assets/README.md": "2f2eef750adbfbc98efa3f628f838913ae82d05e6f308c20750c1aae36891972",
   "assets/citadel.webp": "64ac14cbf23a26fbe8d2b2edf755624380149e02f0c1f7f8a4ff126578818c9c",
   "assets/dragon.png": "d04886538cd7df9e3f77c0dd84b1bbd702afb48a117d3b7b32c2239fe9f36894",
@@ -7,11 +7,12 @@
   "assets/warrior.png": "b4890085e9b825753073c6deded3762e5bc4c6bfb11cec58b2a81b700b04c155",
   "docs/ENGINE.md": "36d2ea635800038928589178d22e45806a8ebf757c11ae38a00d961e2fcaa69d",
   "docs/NOVA-2.md": "ca628df4c4a228b96af51bd200c2d39e9ad770c92fbe952d5987fa160f8b8752",
-  "docs/PROGRESS.md": "88cf51ec256fa3b99b0dd72934990d2299eb046ad6ce5f709722e1b830418321",
-  "docs/RESUME.md": "fdc19be0eea5842ca50730ceba7557dcb5cd0482dac4eef659dc9239c038b8a4",
-  "docs/SCOUT.md": "f0cc1f78d2dd5ac570e7b87657420aa982c750ef8730dc2a687b0e9da045f96e",
-  "docs/SKILL-SECURITY.md": "7af94ebc7b6ddc0c9c56ac251f4c8f43dcc4ea8db4de77fd9e2f895df807f15e",
+  "docs/PROGRESS.md": "9828cbb6d53b59e9925ccbe0f64b5e3af4afb3e8948feaa8d6c377b87833293a",
+  "docs/RESUME.md": "05c4d094a83ee997b3c632dbf3ea82107beb5aafe030c5a2814ad6e16d26e802",
+  "docs/SCOUT.md": "3a17094f22f0d08bf218d2bfd21b9a38740d7fa975b84fe32828a37cdeb1b572",
+  "docs/SKILL-SECURITY.md": "5c3c6489aec95e8584bf21b74e7c2ae46be0326ad46329b5e2ea84d81543cb34",
   "docs/SKILLS.md": "0d97cc6743d3da6b100e2a8a050027b98d4a0d5bd8d96defce99baa0bae3ecf0",
+  "docs/STATUS.md": "d926f4a9ac8fa68d8e4769bc53621d6bdf802d6e334bcc37b8de6f40efca9c94",
   "nova/app.mjs": "050b4f9fecd45018151dccefedb910b9693b9cade80fb01c981dea3802445e57",
   "nova/batch.mjs": "6dee3862c63f11c7e9541285b62996dfe5e9726b9cfc3facd7bdb0e65a2759a9",
   "nova/checkpoint.mjs": "3f1997293dc7c88353269157b8dbdee33668813788efdc43f846fe0426707b42",
@@ -25,5 +26,5 @@
   "tests/checkpoint_test.py": "2dc53cdacff9a24f98f1fcc4e850a28534310f046dc044d1b2e6e94a4db025c3",
   "tests/game.mjs": "bb60c50a3c7a69b8b619b4c2cffca9d519fa29087ee3fec29ff018ad80e0bf66",
   "tests/smoke.py": "7c00434c6952cf7bce0b7409216b94cc7d07ef1aedaa67f0c1ea19f2ef2b8941",
-  "tools/checkpoint.py": "53f7ad6e90537b0422e06e81ecff3e60088f85fd230412b931023c0eb5604e3b"
+  "tools/checkpoint.py": "6bd5bbf4ba63ee8a3b96d69deafd1005bcddaeb5dea11822c5db0e7d83f439bb"
 }

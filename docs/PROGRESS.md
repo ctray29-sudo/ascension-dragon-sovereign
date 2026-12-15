@@ -1,3 +1,5 @@
+See [the shared coordinator dashboard](STATUS.md) for current assignments and estimates. This page records the earlier cycle.
+
 # Development dashboard · 2026-12-15 · second cycle
 
 **23 of 30 milestones · 77% ████████░░**. Each project has five equal milestones. The roster and retrieval milestones each have two parts, worth half a milestone each. The preceding cycle closed 22 milestones. This measures engineering scope, not release readiness. Estimates exclude waiting for hardware, permissions, data and future scheduled runs. Read [the restart guide](RESUME.md) before resuming.
@@ -6,10 +8,10 @@
 |---|---|---|---|---|---|
 | ASCENSION | ███████░░░ 70% | Atlas and Luna · creatures and animation | 9 / 0 | 3c0116a, d944ebf | 120–240 |
 | Nova 2.0 | ██████░░░░ 60% | Vega · private service boundary | 8 / 0 | bf0ed5d | 150–300 |
-| Offline research | ███████░░░ 70% | Orion · validate data and contracts | 14 / 0 | Local 7ff6d15 only | 120–240 |
-| Skills | ████████░░ 80% | Mercury and Titan · behavioral review | 10 / 0 | Local 15b207d only | 20–45 |
+| Offline research | ███████░░░ 70% | Orion · validate data and contracts | 14 / 0 | Local checks only | 120–240 |
+| Skills | ████████░░ 80% | Mercury and Titan · behavioral review | 10 / 0 | Local checks only | 20–45 |
 | Coordination | ████████░░ 80% | Nova and Titan · verify next scheduled handoff | 3 / 0 | 97e5eeb, c47d2a5 | 10–20 |
-| Scout | ██████████ 100% | Scout · next three-day comparison | 12 classified / 0 missing | Local 4570e8e and [inventory](SCOUT.md) | 0 this sweep, 20–40 next |
+| Scout | ██████████ 100% | Scout · next three-day comparison | 12 classified / 0 missing | Local checks and [inventory](SCOUT.md) | 0 this sweep, 20–40 next |
 
 Total remaining engineering estimate is 420–845 active minutes. The 44 automated tests exclude Chromium smoke checks and manual classification. Test commands are in RESUME.md. The public entry page stays unchanged. The independent browser suite exercises touch, reload, blocked assets, invalid saves, storage exhaustion, engine outage, worker failure and recovery. Verify remote references separately from the recorded code hashes.
 
