@@ -1,0 +1,48 @@
+"""Check or explicitly refresh an offline development handoff. No network or shell."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / 'docs' / 'checkpoint.json'
+# Keep user data, local environment settings and unrelated repositories out of snapshots.
+FILES = ('AGENTS.md', 'phaser-lab.html', 'docs/ENGINE.md', 'docs/NOVA-2.md',
+         'docs/RESUME.md', 'docs/PROGRESS.md', 'docs/SCOUT.md', 'docs/SKILLS.md',
+         'docs/SKILL-SECURITY.md', 'tests/game.mjs', 'tests/smoke.py',
+         'tools/checkpoint.py', 'tests/checkpoint_test.py')
+TYPES = {'assets': {'.webp', '.png', '.md'}, 'nova': {'.html', '.mjs', '.css'}}
+
+
+def snapshot(root):
+    paths = [root / name for name in FILES]
+    for folder, suffixes in TYPES.items():
+        base = root / folder
+        if base.is_symlink() or not base.is_dir():
+            raise ValueError('Expected project folder ' + folder)
+        paths.extend(p for p in base.iterdir() if p.suffix in suffixes)
+    hashes = {}
+    for p in paths:
+        if p.is_symlink() or p.parent.is_symlink() or not p.is_file():
+            raise ValueError('Missing or unsafe project file ' + str(p.relative_to(root)))
+        hashes[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return hashes
+
+
+def changes(before, after):
+    return sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--refresh', action='store_true', help='record reviewed files')
+    args = parser.parse_args()
+    if MANIFEST.is_symlink() or MANIFEST.parent.is_symlink():
+        raise SystemExit('Unsafe manifest path')
+    current = snapshot(ROOT)
+    if args.refresh:
+        MANIFEST.write_text(json.dumps(current, indent=2, sort_keys=True) + '\n')
+    diff = changes(json.loads(MANIFEST.read_text()), current)
+    if diff:
+        raise SystemExit('Review changed paths before resuming: ' + ', '.join(diff))
+    print(len(current), 'handoff files match. Review git status and rerun tests separately.')

@@ -10,3 +10,6 @@ Mock by default. Bound worker count, task size, retries and runtime. Treat user 
 
 ## Verification
 Inspect dependencies, scripts and changes before running. Run scoped tests and record exact revisions, failures, skipped checks and environment. Have a different reviewer rerun tests. Check git diff --check and verify skill hashes in the isolated review checkout. Update docs/PROGRESS.md without private data. Never infer deployment from a push.
+
+## Session handoff
+Start with docs/RESUME.md and docs/PROGRESS.md. Check outstanding edits and the offline checkpoint before resuming.

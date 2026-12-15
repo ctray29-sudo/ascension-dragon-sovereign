@@ -1,0 +1,10 @@
+# Resume development
+
+Read AGENTS.md and docs/PROGRESS.md. The last measured baseline is in Git history on development. A completed assignment does not indicate an active agent. Inspect native agent state, the actual schedule and available tools each session.
+
+1. Check git status --short and git log -5 --oneline. Inspect local edits before refreshing remote references. Compare origin/development with HEAD. Preserve any divergence.
+2. Read tools/checkpoint.py and run python3 -B tools/checkpoint.py. It compares selected project files against the checked-in snapshot. A mismatch means review the diff, never discard edits. Matching hashes cannot authenticate the author or prove runtime behavior.
+3. Review scripts before running node tests/game.mjs, node nova/mock.test.mjs and python3 -B tests/checkpoint_test.py. Follow docs/ENGINE.md for isolated Chromium smoke tests with the pinned engine. Record unavailable environments as gaps.
+4. Allocate independent worktrees from the reviewed revision. Atlas owns lab gameplay, Luna owns art, Vega owns local planning, Titan independently reruns tests and Nova coordinates integration. Do not mix research repositories into this public project.
+5. Scout compares current tools with docs/SCOUT.md every three days. Confirm an existing schedule before adding one. Check ownership, licenses, source, scripts, skill text, maintenance, dependencies, advisories, permissions and network behavior. Reject suspicious or obfuscated code. Pin revisions and test in credential-free isolation. Mercury verifies compatibility and Titan audits independently. A score alone cannot authorize installation.
+6. Keep paid services, external writes outside the authorized development scope, sensitive permissions and production changes gated. No broker actions. Summarize remaining blockers and active engineering minutes in docs/PROGRESS.md. After review run python3 -B tools/checkpoint.py --refresh and inspect the manifest diff. Verify the remote development hash after push.
