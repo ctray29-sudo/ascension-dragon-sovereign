@@ -1,4 +1,4 @@
-import {snapshot, decode} from './checkpoint.mjs'
+import {snapshot, decode, progressMarkdown} from './checkpoint.mjs'
 import {templates} from './templates.mjs'
 import { batch } from './batch.mjs'
 import { selfTest } from './mock.mjs'
@@ -83,6 +83,23 @@ function resume(action) {
       out.textContent = raw === null ? 'No checklist saved.' : 'Invalid checklist. Clear history to reset.'
       return
     }
+    const download = document.createElement('button')
+    download.textContent = 'Download counts only (.md)'
+    download.onclick = () => {
+      try {
+        if (localStorage.getItem(slot) !== raw) return resume()
+        const markdown = progressMarkdown(raw)
+        if (!markdown) return
+        const link = document.createElement('a')
+        link.download = 'nova-progress.md'
+        link.href = URL.createObjectURL(new Blob([markdown], {type:'text/markdown;charset=utf-8'}))
+        try { link.click() }
+        finally { setTimeout(() => URL.revokeObjectURL(link.href), 1000) }
+      } catch {
+        download.textContent = 'Download unavailable. Retry'
+      }
+    }
+    out.append(download)
     for (const row of rows) {
       const [line,status,role,done] = row
       const item = document.createElement('p')

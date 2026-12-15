@@ -46,7 +46,7 @@ test('accented résumé and mixed intent acceptance', () => {
 })
 
 import {verify} from './policy.mjs'
-import {snapshot,decode} from './checkpoint.mjs'
+import {snapshot,decode,progressMarkdown} from './checkpoint.mjs'
 
 test('independent routing acceptance and policy rejection', () => {
   for (const [task,agent,priority,status] of [
@@ -82,5 +82,17 @@ test('checkpoints omit prompts, validate counters and cannot advance held action
   for (const bad of [JSON.stringify(rows),'[]','{','[[1,"planned","constructor",0]]',
     '[[1,"planned","career",4]]','[[1,"failed",null,0],[1,"failed",null,0]]']) {
     assert.equal(decode(bad),null)
+  }
+})
+
+test('Markdown contains only fixed labels and aggregate counts', () => {
+  const rows = [[1,'planned','fitness',2],[2,'approval required','career',0],[3,'failed',null,0]]
+  const summary = progressMarkdown(JSON.stringify(rows))
+  assert.equal(summary, '# Nova checklist progress\n\n- Planned tasks: 1\n- Held for approval: 1\n- Failed tasks: 1\n- Planned steps reviewed: 2 of 3\n\nLocal mock review only. No actions were approved or executed.\n')
+  rows[0][2] = 'developer'
+  assert.equal(progressMarkdown(JSON.stringify(rows.reverse())),summary)
+  assert.match(progressMarkdown('[[1,"failed",null,0]]'), /0 of 0/)
+  for (const raw of [null,'[]','[[1,"planned","[link](private)",2]]','[[1,"planned","fitness",0,"private"]]']) {
+    assert.equal(progressMarkdown(raw),null)
   }
 })

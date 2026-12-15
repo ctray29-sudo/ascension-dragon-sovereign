@@ -26,3 +26,23 @@ export function decode(raw) {
     return rows
   } catch { return null }
 }
+
+// Render only integers and fixed labels. Never interpolate task or storage strings.
+export function progressMarkdown(raw) {
+  const rows = decode(raw)
+  if (!rows) return null
+  const planned = rows.filter(row => row[1] === 'planned')
+  const held = rows.filter(row => row[1] === 'approval required').length
+  const reviewed = planned.reduce((sum,row) => sum + row[3], 0)
+  return [
+    '# Nova checklist progress',
+    '',
+    '- Planned tasks: ' + planned.length,
+    '- Held for approval: ' + held,
+    '- Failed tasks: ' + (rows.length - planned.length - held),
+    '- Planned steps reviewed: ' + reviewed + ' of ' + (planned.length * 3),
+    '',
+    'Local mock review only. No actions were approved or executed.',
+    ''
+  ].join('\n')
+}

@@ -36,6 +36,15 @@ untrusted and editable. Malformed checkpoints are ignored. Clear history removes
 Use a dedicated origin and fictional data. Storage is shared across that origin and can be
 cleared by the browser. Existing ChatGPT automations remain independent.
 
+## Local Markdown export
+
+Open “Resume latest checklist” and select “Download counts only (.md)” to save
+`nova-progress.md` for any Markdown reader. The selected project's latest checklist
+supplies planned, held and failed totals. Only planned tasks contribute review steps.
+The export excludes prompts, names, roles, dates, history and individual task details.
+It runs in the browser without plugins or uploads. Clearing history leaves downloaded files intact.
+A missing or malformed checklist cannot be exported.
+
 ## Framework decision
 
 Design comparison only. No SDK was installed or benchmarked.
