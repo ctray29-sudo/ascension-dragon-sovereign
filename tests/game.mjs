@@ -103,3 +103,52 @@ test('Ember finishes a boss in a single reward transaction',()=>{
   assert.equal(s.gems,890);
   assert.equal(s.xp,1);
 });
+test('ordinary hits change only health and keep the roster intact until a summon',()=>{
+  const writes=[],nodes={};
+  const context={
+    document:{getElementById:id=>nodes[id]??={
+      style:{set width(v){writes.push('bar')}},
+      set textContent(v){writes.push(id)},
+      set innerHTML(v){writes.push(id)},
+      setAttribute(){writes.push(id)}
+    },querySelectorAll:()=>[]},
+    window:{},localStorage:{getItem:()=>null}
+  };
+  const render=runInNewContext(logic+view+';()=>{hit(state);refresh();refresh()}',context);
+  writes.length=0;
+  render();
+  assert.deepEqual(writes,['health','bar']);
+  writes.length=0;
+  runInNewContext('summon(state,.4);refresh();refresh()',context);
+  assert.deepEqual(writes.sort(),['assist','team','wallet']);
+});
+test('overlapping flashes reuse bounded graphics and hide when finished',()=>{
+  const Phaser={Scene:class {},Game:class {constructor(config){this.scene=config.scene}},Scale:{}};
+  const game=runInNewContext(logic+view,{
+    Phaser,window:{Phaser,matchMedia:()=>({matches:false})},
+    document:{getElementById:()=>({style:{},setAttribute(){}})},
+    localStorage:{getItem:()=>null}
+  });
+  const scene=new game.scene();
+  scene.flashes={};
+  const active=new Map();
+  scene.tweens={
+    add:({targets,onComplete})=>active.set(targets,onComplete),
+    killTweensOf:item=>active.delete(item)
+  };
+  scene.add={graphics:()=>({
+    setVisible(v){this.visible=v;return this},
+    setAlpha(a){this.alpha=a;return this}
+  })};
+  let draws=0;
+  const flash=()=>scene.flash('arc',320,()=>draws++);
+  for(let i=0;i<100;i++)flash();
+  assert.equal(draws,2);
+  assert.equal(active.size,2);
+  for(const [item,finish] of active){
+    finish();
+    assert.equal(item.visible,false);
+  }
+  flash();
+  assert.equal(draws,2);
+});

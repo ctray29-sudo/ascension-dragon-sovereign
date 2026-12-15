@@ -108,7 +108,7 @@ function hit(s,m=1){
 <script>
 const ui=id=>document.getElementById(id);
 const message=text=>ui('status').textContent=text;
-const fmt=n=>n.toLocaleString('en-US');
+const fmt=new Intl.NumberFormat('en-US').format;
 let state=restore(),writable=true;
 try{
   const raw=localStorage.getItem(key);
@@ -126,24 +126,41 @@ function persist(){
   }catch{writable=false}
   if(!writable)ui('save').textContent='Storage unavailable or unrecognized · temporary session';
 }
-function refresh(){
+// Only redraw fields whose inputs changed. Save writes still occur on every sync.
+const shown={};
+function refresh(lastAssist=0,charge){
   const s=state;
-  ui('wallet').textContent=fmt(s.gold)+' gold  ·  '+fmt(s.gems)+' gems  ·  '+fmt(power(s))+' power';
-  ui('stage').textContent='Stage '+s.wave+'   /   '+(boss(s)?'Eclipse Sovereign · BOSS':'Dusk drake');
-  ui('health').textContent=fmt(s.hp)+' / '+fmt(maxHP(s))+' HP';
-  ui('bar').style.width=(100*s.hp/maxHP(s))+'%';
-  ui('stats').textContent='War council · Lv '+s.lv+' · XP '+s.xp+'/3 · Gear +'+s.gear;
-  ui('speed').textContent='Speed '+s.speed+'×';
+  const team=s.team.join(',');
+  const changed=team!==shown.team;
+  if(changed||s.gold!==shown.gold||s.gems!==shown.gems||s.gear!==shown.gear||s.lv!==shown.lv)
+    ui('wallet').textContent=fmt(s.gold)+' gold  ·  '+fmt(s.gems)+' gems  ·  '+fmt(power(s))+' power';
+  if(s.wave!==shown.wave)
+    ui('stage').textContent='Stage '+s.wave+'   /   '+(boss(s)?'Eclipse Sovereign · BOSS':'Dusk drake');
+  if(s.hp!==shown.hp||s.wave!==shown.wave){
+    const max=maxHP(s);
+    ui('health').textContent=fmt(s.hp)+' / '+fmt(max)+' HP';
+    ui('bar').style.width=(100*s.hp/max)+'%';
+  }
+  if(s.lv!==shown.lv||s.xp!==shown.xp||s.gear!==shown.gear)
+    ui('stats').textContent='War council · Lv '+s.lv+' · XP '+s.xp+'/3 · Gear +'+s.gear;
+  if(s.speed!==shown.speed)ui('speed').textContent='Speed '+s.speed+'×';
   for(const [id,k,label] of [['auto','auto','Auto'],['autogear','autoGear','Auto gear']]){
+    if(s[k]===shown[k])continue;
     ui(id).textContent=label+(s[k]?' ON':' OFF');
     ui(id).setAttribute('aria-pressed',String(s[k]));
   }
-  ui('gear').textContent='Enhance · '+fmt(cost(s))+' gold';
-  ui('summon').textContent='Summon · 30 gems';
-  ui('assist').textContent=emberBonus(s)
-    ? 'Ember · Flame arc adds '+emberBonus(s)+'% damage to every hit'+(emberBonus(s)<50?' · Next copy adds 5 percentage points':' · Max assist')
-    : 'Summon Ember to unlock Flame arc · +15% damage to every hit';
-  ui('team').innerHTML=names.map((name,i)=>'<div>'+name+' ×'+s.team[i]+'<br><small>'+odds[i]+'% · +'+(i+1)*65+'</small></div>').join('');
+  if(s.gear!==shown.gear)ui('gear').textContent='Enhance · '+fmt(cost(s))+' gold';
+  if(shown.team===undefined)ui('summon').textContent='Summon · 30 gems';
+  const bonus=emberBonus(s);
+  if(bonus!==shown.bonus||lastAssist!==shown.lastAssist){
+    const info=bonus
+      ? 'Ember · Flame arc adds '+bonus+'% damage to every hit'+(bonus<50?' · Next copy adds 5 percentage points':' · Max assist')
+      : 'Summon Ember to unlock Flame arc · +15% damage to every hit';
+    ui('assist').textContent=info+(lastAssist?' · Last hit +'+fmt(lastAssist):'');
+  }
+  if(changed)ui('team').innerHTML=names.map((name,i)=>'<div>'+name+' ×'+s.team[i]+'<br><small>'+odds[i]+'% · +'+(i+1)*65+'</small></div>').join('');
+  if(charge!==shown.charge)ui('wrath').textContent=charge===3?'Dragon wrath · ready':'Dragon wrath '+charge+'/3';
+  Object.assign(shown,s,{team,bonus,lastAssist,charge});
 }
 refresh();
 if(!window.Phaser){
@@ -283,6 +300,7 @@ class Arena extends Phaser.Scene{
     if(!this.reduced)for(const target of [this.hero,this.enemy]){
       this.tweens.add({targets:target,y:'-=7',duration:target===this.hero?1100:1450,ease:'Sine.inOut',yoyo:true,repeat:-1});
     }
+    this.flashes={};
     this.busy=false;
     this.nextAttack=0;
     this.charge=3;
@@ -317,9 +335,7 @@ class Arena extends Phaser.Scene{
   }
   sync(){
     persist();
-    refresh();
-    if(this.lastAssist)ui('assist').textContent+=' · Last hit +'+fmt(this.lastAssist);
-    ui('wrath').textContent=this.charge===3?'Dragon wrath · ready':'Dragon wrath '+this.charge+'/3';
+    refresh(this.lastAssist,this.charge);
   }
   update(time){
     if(state.auto&&time>=this.nextAttack&&!this.busy)this.strike();
@@ -335,40 +351,57 @@ class Arena extends Phaser.Scene{
       onComplete:()=>{this.arrangeParty();this.busy=false}
     });
   }
+  // The fastest attack takes 161 ms. Two slots cover overlapping 320 ms effects.
+  flash(kind,duration,draw){
+    const pool=this.flashes[kind]??=[];
+    let effect=pool.find(item=>!item.visible);
+    if(!effect){
+      if(pool.length===2){
+        effect=pool.shift();
+        this.tweens.killTweensOf(effect);
+      }else{
+        effect=this.add.graphics();
+        draw(effect);
+      }
+      pool.push(effect);
+    }
+    effect.setVisible(true).setAlpha(1);
+    this.tweens.add({targets:effect,alpha:0,duration,onComplete:()=>effect.setVisible(false)});
+  }
   impact(m){
     const {damage,assist,reward}=hit(state,m);
     if(assist){
       this.lastAssist=assist;
       if(!this.reduced){
-        const arc=this.add.graphics();
-        for(const [width,color] of [[15,0xea5424],[5,0xffda78]]){
-          arc.lineStyle(width,color,.9);
-          arc.beginPath();
-          arc.arc(410,510,380,Math.PI*1.17,Math.PI*1.82);
-          arc.strokePath();
-        }
-        this.tweens.add({targets:arc,alpha:0,duration:320,onComplete:()=>arc.destroy()});
+        this.flash('arc',320,arc=>{
+          for(const [width,color] of [[15,0xea5424],[5,0xffda78]]){
+            arc.lineStyle(width,color,.9);
+            arc.beginPath();
+            arc.arc(410,510,380,Math.PI*1.17,Math.PI*1.82);
+            arc.strokePath();
+          }
+        });
       }
     }
     this.charge=m===12?0:Math.min(3,this.charge+1);
     if(!this.reduced){
-    const color=m===12?0xff925e:0xffeab1;
-    const slash=this.add.graphics();
-    slash.lineStyle(28,color,.28);
-    slash.lineBetween(547,393,856,141);
-    slash.lineStyle(6,0xfff6e2);
-    slash.lineBetween(547,393,856,141);
-    if(m===12){
-      slash.lineBetween(571,121,838,397);
-      for(let r=70;r<204;r+=40){
-        slash.lineStyle(5,color,.8);
-        slash.strokeCircle(701,262,r);
-      }
-      this.cameras.main.shake(130,.006);
-    }
-    this.tweens.add({targets:slash,alpha:0,duration:250,onComplete:()=>slash.destroy()});
-    const label=this.add.text(701,129,'−'+fmt(damage),{fontFamily:'Georgia',fontSize:m===12?'58px':'43px',color:'#ffedb5',stroke:'#301b39',strokeThickness:7}).setOrigin(.5);
-    this.tweens.add({targets:label,y:45,alpha:0,duration:560,onComplete:()=>label.destroy()});
+      this.flash(m===12?'wrath':'slash',250,slash=>{
+        const color=m===12?0xff925e:0xffeab1;
+        slash.lineStyle(28,color,.28);
+        slash.lineBetween(547,393,856,141);
+        slash.lineStyle(6,0xfff6e2);
+        slash.lineBetween(547,393,856,141);
+        if(m===12){
+          slash.lineBetween(571,121,838,397);
+          for(let r=70;r<204;r+=40){
+            slash.lineStyle(5,color,.8);
+            slash.strokeCircle(701,262,r);
+          }
+        }
+      });
+      if(m===12)this.cameras.main.shake(130,.006);
+      const label=this.add.text(701,129,'−'+fmt(damage),{fontFamily:'Georgia',fontSize:m===12?'58px':'43px',color:'#ffedb5',stroke:'#301b39',strokeThickness:7}).setOrigin(.5);
+      this.tweens.add({targets:label,y:45,alpha:0,duration:560,onComplete:()=>label.destroy()});
     }
     if(reward){
       message('Stage '+(state.wave-1)+' cleared · +'+fmt(reward)+' gold · +20 gems');
