@@ -1,0 +1,2 @@
+# Engine migration
+Use pinned Phaser 3.90.0 for this isolated lab; official docs: https://phaser.io/oss/docs/ and https://phaser.io/download/release/v3.90.0. Consult version-specific APIs, not Phaser 4 examples. Use scenes, texture atlases, tweens and responsive FIT scaling. Keep combat state independent of rendering. Do not modify ascension2 storage until migration tests pass. Require iPad Safari smoke tests, CDN failure handling, asset license review and save regression before merging. Lab art is placeholder. Official agent skills installation is not yet performed.
