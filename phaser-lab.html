@@ -46,7 +46,7 @@ summary{cursor:pointer;padding:4px 0}
 <button id="attack">Divine slash</button><button id="wrath">Dragon wrath</button><button id="auto">Auto ON</button>
 <button id="gear">Enhance gear</button><button id="summon">Summon</button><button id="autogear">Auto gear OFF</button>
 </nav>
-<details open><summary id="stats">War council</summary><div id="team"></div>
+<details open><summary id="stats">War council</summary><div id="team"></div><p id="assist"></p>
 <div class="line"><span id="save">Lab save · this browser only</span><button id="speed">Speed 1×</button></div></details>
 </main>
 <script id="combat">
@@ -87,10 +87,13 @@ function summon(s,roll=Math.random()){
   s.team[i]++;
   return names[i];
 }
+const emberBonus=s=>s.team[1]?Math.min(50,10+s.team[1]*5):0;
 function hit(s,m=1){
-  const damage=Math.floor(power(s)*m);
+  const base=Math.floor(power(s)*m);
+  const assist=Math.floor(base*emberBonus(s)/100);
+  const damage=base+assist;
   s.hp-=damage;
-  if(s.hp>0)return {damage};
+  if(s.hp>0)return {damage,assist};
   const reward=400+s.wave*100+(boss(s)?2000:0);
   s.gold+=reward;
   s.gems+=20;
@@ -98,7 +101,7 @@ function hit(s,m=1){
   s.wave++;
   if(s.autoGear)enhance(s);
   s.hp=maxHP(s);
-  return {damage,reward};
+  return {damage,assist,reward};
 }
 </script>
 <script crossorigin='anonymous' integrity='sha384-AvQiDMZAVLda3VtAoU5MCfBz8pzXhteb2CiUJeKBmPlWzpXj1uJ96Km11+YuFNu/' src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
@@ -137,6 +140,9 @@ function refresh(){
   }
   ui('gear').textContent='Enhance · '+fmt(cost(s))+' gold';
   ui('summon').textContent='Summon · 30 gems';
+  ui('assist').textContent=emberBonus(s)
+    ? 'Ember · Flame arc adds '+emberBonus(s)+'% damage to every hit'+(emberBonus(s)<50?' · Next copy adds 5 percentage points':' · Max assist')
+    : 'Summon Ember to unlock Flame arc · +15% damage to every hit';
   ui('team').innerHTML=names.map((name,i)=>'<div>'+name+' ×'+s.team[i]+'<br><small>'+odds[i]+'% · +'+(i+1)*65+'</small></div>').join('');
 }
 refresh();
@@ -222,19 +228,33 @@ g.destroy();
 class Arena extends Phaser.Scene{
   preload(){
     this.load.image('backdrop','assets/citadel.webp',{timeout:4500});
-    for(const id of ['empress','dragon'])this.load.image(id+'Art','assets/'+id+'.png',{timeout:4500});
+    for(const id of ['empress','dragon','warrior'])this.load.image(id+'Art','assets/'+id+'.png',{timeout:4500});
   }
   create(){
     if(!this.textures.exists('backdrop'))paint(this);
     this.add.image(480,270,this.textures.exists('backdrop')?'backdrop':'citadel').setDisplaySize(960,540);
     this.reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    for(const x of [211,721]){
-      this.add.ellipse(x,441,247,35,0x120c21,.5);
-      this.add.ellipse(x,441,238,32).setStrokeStyle(2,0xf9d58e,.6);
+    this.companion=this.add.container(110,410);
+    if(this.textures.exists('warriorArt')){
+      const sprite=this.add.image(0,0,'warriorArt').setOrigin(.5,1);
+      sprite.setScale(Math.min(258/sprite.height,222/sprite.width));
+      this.companion.add(sprite);
+    }else{
+      this.companion.add([
+        this.add.circle(0,-110,36,0x752937).setStrokeStyle(3,0xffba6a),
+        this.add.text(0,-110,'Ember',{fontFamily:'Georgia',fontSize:'20px',color:'#ffdda1'}).setOrigin(.5)
+      ]);
+    }
+    this.companion.setVisible(!!state.team[1]);
+    const home=state.team[1]?300:211;
+    for(const x of [home,721]){
+      const shadow=this.add.ellipse(x,441,247,35,0x120c21,.5);
+      const ring=this.add.ellipse(x,441,238,32).setStrokeStyle(2,0xf9d58e,.6);
+      if(x===home)this.heroBase=[shadow,ring];
     }
     if(!this.textures.exists('empressArt'))empressTexture(this);
-    this.hero=this.add.image(211,444,this.textures.exists('empressArt')?'empressArt':'empress').setOrigin(.5,1);
+    this.hero=this.add.image(home,444,this.textures.exists('empressArt')?'empressArt':'empress').setOrigin(.5,1);
     this.hero.setScale(Math.min(344/this.hero.height,391/this.hero.width));
     if(this.textures.exists('dragonArt')){
       this.enemy=this.add.image(721,444,'dragonArt').setOrigin(.5,1);
@@ -275,6 +295,11 @@ class Arena extends Phaser.Scene{
     ui('summon').onclick=()=>{
       const before=power(state),name=summon(state);
       message(name?name+' joined · +'+(power(state)-before)+' power':'You need 30 gems. Each victory grants 20.');
+      if(name==='Ember'){
+        this.companion.setVisible(true);
+        if(!this.busy)this.arrangeParty();
+        message('Ember ×'+state.team[1]+' · +130 power · Flame arc +'+emberBonus(state)+'%');
+      }
       this.sync();
     };
     ui('auto').onclick=()=>{state.auto=!state.auto;this.sync()};
@@ -284,12 +309,16 @@ class Arena extends Phaser.Scene{
     message('Tap the arena to slash. Defeat a boss every fifth stage.');
     if(!writable)persist();
   }
+  arrangeParty(){
+    if(state.team[1])for(const item of [this.hero,...this.heroBase])item.x=300;
+  }
   setDragon(){
     this.enemy.setScale(this.enemyScale*(boss(state)?1.22:1));
   }
   sync(){
     persist();
     refresh();
+    if(this.lastAssist)ui('assist').textContent+=' · Last hit +'+fmt(this.lastAssist);
     ui('wrath').textContent=this.charge===3?'Dragon wrath · ready':'Dragon wrath '+this.charge+'/3';
   }
   update(time){
@@ -303,11 +332,24 @@ class Arena extends Phaser.Scene{
     const duration=180/Math.sqrt(state.speed);
     this.tweens.add({targets:this.hero,x:467,duration,ease:'Quad.in',yoyo:true,
       onYoyo:()=>this.impact(m),
-      onComplete:()=>{this.busy=false}
+      onComplete:()=>{this.arrangeParty();this.busy=false}
     });
   }
   impact(m){
-    const {damage,reward}=hit(state,m);
+    const {damage,assist,reward}=hit(state,m);
+    if(assist){
+      this.lastAssist=assist;
+      if(!this.reduced){
+        const arc=this.add.graphics();
+        for(const [width,color] of [[15,0xea5424],[5,0xffda78]]){
+          arc.lineStyle(width,color,.9);
+          arc.beginPath();
+          arc.arc(410,510,380,Math.PI*1.17,Math.PI*1.82);
+          arc.strokePath();
+        }
+        this.tweens.add({targets:arc,alpha:0,duration:320,onComplete:()=>arc.destroy()});
+      }
+    }
     this.charge=m===12?0:Math.min(3,this.charge+1);
     if(!this.reduced){
     const color=m===12?0xff925e:0xffeab1;

@@ -77,3 +77,29 @@ test('preserve unknown save formats and corrupted data',()=>{
     assert.deepEqual(writes,[]);
   }
 });
+test('Ember unlocks once, scales to rank eight and assists each attack type',()=>{
+  const s=restore({wave:50});
+  assert.equal(hit(s).assist,0);
+  for(let rank=1;rank<=9;rank++){
+    assert.equal(summon(s,.4),'Ember');
+    const loaded=restore(JSON.parse(JSON.stringify(s)));
+    for(const multiplier of [1,4,12]){
+      const base=power(loaded)*multiplier;
+      const before=loaded.hp;
+      const {damage,assist}=hit(loaded,multiplier);
+      assert.equal(assist,Math.floor(base*Math.min(50,10+5*rank)/100));
+      assert.equal(damage,base+assist);
+      assert.equal(loaded.hp,before-damage);
+    }
+  }
+});
+test('Ember finishes a boss in a single reward transaction',()=>{
+  const s=restore({wave:5,hp:350});
+  summon(s,.4);
+  assert.equal(power(s),325);
+  assert.equal(hit(s).reward,2900);
+  assert.equal(s.wave,6);
+  assert.equal(s.gold,7900);
+  assert.equal(s.gems,890);
+  assert.equal(s.xp,1);
+});
