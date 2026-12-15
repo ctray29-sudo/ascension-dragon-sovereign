@@ -1,12 +1,19 @@
+import {snapshot, decode} from './checkpoint.mjs'
+import {templates} from './templates.mjs'
 import { batch } from './batch.mjs'
 import { selfTest } from './mock.mjs'
 const get = id => document.getElementById(id)
 const project = get('project')
 const key = () => 'nova.v2.' + project.value
 function history(action) {
+  if (action === 'clear' || !action) resume(action)
   try {
     if (action === 'clear') localStorage.removeItem(key())
     const entries = JSON.parse(localStorage.getItem(key()) || '[]')
+    if (!Array.isArray(entries) || entries.length > 10 ||
+      entries.some(item => typeof item !== 'string' || !/^\d{4}-\d{2}-\d{2} \d{1,2} planned · \d{1,2} held · \d{1,2} failed$/.test(item))) {
+      throw Error('invalid history')
+    }
     if (typeof action === 'string' && action !== 'clear') {
       entries.unshift(action)
       localStorage.setItem(key(), JSON.stringify(entries.slice(0,10)))
@@ -49,6 +56,7 @@ get('go').onclick = async () => {
     const count = status => reports.filter(r => r.status === status).length
     const summary = count('planned')+' planned · '+count('approval required')+' held · '+count('failed')+' failed'
     get('summary').textContent = summary + ' · 0 external actions'
+    resume(snapshot(reports))
     history(new Date().toISOString().slice(0,10)+' '+summary)
     for (const r of reports) {
       render(['Task '+r.line,r.priority,r.agent,r.status].filter(Boolean).join(' · '),
@@ -60,4 +68,42 @@ get('go').onclick = async () => {
   } finally {
     controls.forEach(el => el.disabled = false)
   }
+}
+
+function resume(action) {
+  const out = get('resume')
+  const slot = key() + '.checklist.v1'
+  out.replaceChildren()
+  try {
+    if (action === 'clear') localStorage.removeItem(slot)
+    if (Array.isArray(action)) localStorage.setItem(slot, JSON.stringify(action))
+    const raw = localStorage.getItem(slot)
+    const rows = decode(raw)
+    if (!rows) {
+      out.textContent = raw === null ? 'No checklist saved.' : 'Invalid checklist. Clear history to reset.'
+      return
+    }
+    for (const row of rows) {
+      const [line,status,role,done] = row
+      const item = document.createElement('p')
+      item.textContent = ['Task '+line, role, status].filter(Boolean).join(' · ')
+      if (status === 'planned') {
+        item.append(' · '+done+'/3 reviewed ')
+        if (done < 3) {
+          const button = document.createElement('button')
+          button.textContent = 'Mark reviewed'
+          button.onclick = () => {
+            if (button.disabled) return
+            try {
+              if (localStorage.getItem(slot) !== raw) return resume()
+              row[3]++
+              resume(rows)
+            } catch { out.textContent = 'Checklist storage unavailable.' }
+          }
+          item.append(templates[role][done]+' ', button)
+        }
+      }
+      out.append(item)
+    }
+  } catch { out.textContent = 'Checklist storage unavailable.' }
 }

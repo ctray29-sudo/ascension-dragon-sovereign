@@ -18,14 +18,21 @@ wins, so split mixed requests. High priority runs first, preserving ties. Up to 
 A failed item leaves the others running. The progress bar counts processed lines, including
 failures. It measures planning only. The report includes per-line attempts and approvals.
 
-The main thread replays the template to detect damaged results. Independent expected labels
-and failure injections test the router and scheduler. Neither check proves real work occurred.
+The main thread validates exact message fields, approval flags, zero external actions,
+priority, hold status, role and checklist against a separate token-based policy.
+It shares only the frozen checklist text with workers. Update both vocabularies
+and acceptance fixtures when adding roles. Verification checks plan consistency only.
+The tests exercise all eight roles, malformed outputs, worker failures and checkpoint limits.
 The batch adapter accepts a local planning function for tests. No AI inference, remote tools,
 credentials, purchases, trades, deployments or approval bypass are available. Keyword holds
 are illustrative. Every external action is disabled even if a sensitive phrase goes undetected.
 
 Each of three project slots stores the last ten dated outcome counts in localStorage.
-Clear history removes the selected slot. Task text and attempt logs stay in the current page.
+Open “Resume latest checklist” to continue reviewing the most recent finished batch.
+Each new batch replaces the previous checklist on completion. Only ordinal, role, status
+and reviewed-step count persist alongside history. Held and failed items cannot advance.
+These marks record manual review, never approval or proof of execution. Storage is
+untrusted and editable. Malformed checkpoints are ignored. Clear history removes the selected slot. Task text and attempt logs stay in the current page.
 Use a dedicated origin and fictional data. Storage is shared across that origin and can be
 cleared by the browser. Existing ChatGPT automations remain independent.
 

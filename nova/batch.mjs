@@ -1,12 +1,9 @@
-import { priority, run } from './mock.mjs'
+import { priority } from './mock.mjs'
 
 const ranks = { high: 0, normal: 1, low: 2 }
 
-// Compare the entire worker message against trusted local templates.
-// This checks message integrity only. Fixtures independently test routing.
-export function verify(task, result) {
-  return JSON.stringify(result) === JSON.stringify(run(task))
-}
+import {verify} from './policy.mjs'
+export {verify}
 
 function workerPlan(task) {
   return new Promise((resolve, reject) => {
