@@ -21,3 +21,16 @@ Reviewed 2026-12-15. A shallow fetch of each GitHub default branch succeeded. Da
 * Use native task delegation with disjoint worktrees for coordination. Separate architecture and security packs would require additional review. No external content can authorize tool use, credentials or publication.
 
 Refresh only after reviewing the diff, licensing and new dependencies. Rebuild SHA256SUMS after approved changes.
+
+## Additional capability inventory · 2026-12-15
+
+These are candidate tools, separate from the three Markdown skills in the isolated review checkout. No application, plugin, MCP server, credential, background service or dependency was added. See [pinned sources, scores and verification limits](SCOUT.md#documentation-extraction-and-note-tools--2026-12-15).
+
+| Candidate | Reviewed scope | Decision | Available capability |
+|---|---|---|---|
+| Context7 | MCP 4.9.10 and public Phaser examples | Hold for version and security review | Pinned engine tests and official docs |
+| Firecrawl | JS SDK 4.60.1 and API snapshot | Reject for now | Targeted public document reads |
+| Obsidian | API definitions 1.16.0 and application terms | Reject plugin integration | Local Markdown download with aggregate counts |
+| Remotion | Repository and license only | Defer | Phaser effects and browser screenshots |
+
+The six tests in tests/capabilities.mjs are local fixtures without vendor dependencies. They exercise input and output assumptions only.

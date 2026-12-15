@@ -9,7 +9,7 @@ MANIFEST = ROOT / 'docs' / 'checkpoint.json'
 # Keep user data, local environment settings and unrelated repositories out of snapshots.
 FILES = ('AGENTS.md', 'phaser-lab.html', 'docs/ENGINE.md', 'docs/NOVA-2.md',
          'docs/RESUME.md', 'docs/STATUS.md', 'docs/PROGRESS.md', 'docs/SCOUT.md', 'docs/SKILLS.md',
-         'docs/SKILL-SECURITY.md', 'tests/game.mjs', 'tests/smoke.py',
+         'docs/SKILL-SECURITY.md', 'tests/game.mjs', 'tests/smoke.py', 'tests/capabilities.mjs',
          'tools/checkpoint.py', 'tests/checkpoint_test.py')
 TYPES = {'assets': {'.webp', '.png', '.md'}, 'nova': {'.html', '.mjs', '.css'}}
 
