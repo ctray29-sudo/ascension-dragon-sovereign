@@ -1,0 +1,2 @@
+# Integrated valley combat iPad smoke test
+2026-12-15: User reports all seven checks passed on published valley/combat.html: four characters visible, companions follow, manual attacks, auto combat, dragon transformation, enemy defeat, FPS above 30. User-reported results only; duration, graphics preset, frame-time percentiles and thermal behavior unverified. Temporary procedural models. Next proposed work: class differentiation, enemy telegraphs, dodge and combat feedback; keep existing previews intact. No paid services or Codex required for this checkpoint.
