@@ -1,0 +1,62 @@
+name: NOVA Security
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'nova/**'
+      - '.github/workflows/nova-security.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-security-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            nova
+            .github/workflows/nova-security.yml
+      - name: Initialize Socket Firewall Free
+        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f
+        with:
+          mode: firewall-free
+          firewall-version: '1.15.4'
+          use-cache: false
+      - name: Install pinned scanners via Socket
+        run: |
+          python3 -m venv "$RUNNER_TEMP/nova-security"
+          source "$RUNNER_TEMP/nova-security/bin/activate"
+          sfw pip install --no-cache-dir --only-binary=:all: cisco-ai-skill-scanner==2.3.3 guarddog==3.2.0
+          echo "$RUNNER_TEMP/nova-security/bin" >> "$GITHUB_PATH"
+      - name: Cisco static skill review
+        id: cisco
+        run: |
+          skill-scanner scan-all nova/security/skills --recursive --format json --output "$RUNNER_TEMP/cisco.json" --fail-on-severity high
+          echo 'Cisco completed; inspect scanner findings in report.' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/cisco.json"
+      - name: GuardDog dependency and workflow review
+        if: ${{ success() || (failure() && steps.cisco.outcome == 'failure') }}
+        run: |
+          set -uo pipefail
+          rc=0
+          count=0
+          while IFS= read -r -d '' f; do
+            count=$((count+1))
+            case "${f##*/}" in
+              requirements.txt) guarddog pypi verify "$f" || rc=1 ;;
+              package-lock.json) guarddog npm verify "$f" || rc=1 ;;
+            esac
+          done < <(find nova -type f \( -name requirements.txt -o -name package-lock.json \) -print0)
+          echo "NOVA dependency manifests scanned: $count"
+          guarddog github_action verify .github/workflows/nova-security.yml || rc=1
+          exit "$rc"
+      - name: Record coverage limitations
+        if: always()
+        run: |
+          printf '%s\n' '## Coverage limits' 'Snyk Agent Scan: blocked, no authorized Snyk token.' 'Socket: free package firewall only; no full manifest API scan.' 'Cisco: core analyzers only, no cloud or LLM judge.' 'GuardDog: no private agent runtime access; no sandbox bypass.' 'Inspect actual step conclusions; skipped or failed is not a pass.' >> "$GITHUB_STEP_SUMMARY"
