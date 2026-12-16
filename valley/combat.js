@@ -1,0 +1,401 @@
+import * as T from './three.js'
+const $=id=>document.getElementById(id)
+const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
+let seed=32
+const random=()=> (seed=Math.imul(seed,16807)>>>0)/4294967296
+const range=(a,b)=>a+random()*(b-a)
+const path=z=>3.4*sin(.165*z)+1.6*sin(.31*z)
+const distance=(x,z)=>abs(x-path(z))
+function height(x,z){
+ const d=distance(x,z)
+ return .65*sin(.15*z)+.23*cos(.27*x)+.11*sin(.6*z+.3*x)+
+  min(1,d*.16)*(.45*sin(x*.44+z*.27)+.16*sin(x*1.3)*cos(z*.71))+
+  max(0,d-7)**1.28*(.11+.055*sin(.32*z+x*.19)) + max(0,abs(z)-34)*.38
+}
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(57,1,.09,250)
+const lambert=color=>new T.MeshLambertMaterial({color})
+function mesh(parent,geometry,material,x=0,y=0,z=0){
+ const obj=new T.Mesh(geometry,material)
+ obj.position.set(x,y,z);parent.add(obj);return obj
+}
+function instances(geo,material,list){
+ const items=new T.InstancedMesh(geo,material,list.length),o=new T.Object3D()
+ list.forEach(([x,y,z,w,h,d,angle,color],i)=>{
+  o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.y=angle;o.updateMatrix()
+  items.setMatrixAt(i,o.matrix)
+  if(color)items.setColorAt(i,new T.Color(color))
+ })
+ items.computeBoundingSphere()
+ scene.add(items);return items
+}
+function surface(geo,fn){
+ const pos=geo.attributes.position,colors=[]
+ for(let i=0;i<pos.count;i++)colors.push(...fn(pos,i))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.computeVertexNormals();return geo
+}
+function landscape([grass,trail,sky]){
+ const dome=mesh(scene,new T.SphereGeometry(207,40,20),new T.MeshBasicMaterial({map:sky,side:T.BackSide,fog:false}))
+ dome.rotation.y=1.12
+ const floor=new T.PlaneGeometry(100,110,134,146).rotateX(-PI/2)
+ // Bake slope light, soil tint and winding path mask once per terrain vertex.
+ const blend=[]
+ surface(floor,(p,i)=>{
+  const x=p.getX(i),z=p.getZ(i),y=height(x,z)
+  p.setY(i,y)
+  let light=clamp(.9+(y-height(x-1,z-1))*.38+.08*sin(.8*x+z*.6),.42,1.2)
+  // Static contact shading at the trail lamps and the edges of the canopy.
+  const lampZ=clamp(Math.round(z/6)*6,-18,12)
+  const lampDist=Math.hypot(abs(x-path(lampZ))-2.38,z-lampZ)
+  light*=1-.68*Math.exp(-lampDist*lampDist*1.45)
+  light*=1-.33*T.MathUtils.smoothstep(distance(x,z),2,6)
+  blend.push(T.MathUtils.smoothstep(distance(x,z)+range(-.24,.24),.84,2.16))
+  return [light*.81,light,light*.84]
+ })
+ floor.setAttribute('wild',new T.Float32BufferAttribute(blend,1))
+ for(const tex of [grass,trail]) tex.wrapS=tex.wrapT=T.RepeatWrapping
+ const earth=new T.MeshLambertMaterial({map:grass,vertexColors:true})
+ earth.onBeforeCompile=s=>{
+  s.uniforms.stone={value:trail}
+  s.vertexShader='attribute float wild; varying float field;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfield=wild;')
+  s.fragmentShader='uniform sampler2D stone; varying float field;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   vec2 uvRock=vMapUv*vec2(22.,24.);
+   diffuseColor*=mix(texture2D(stone,uvRock),texture2D(map,uvRock*.7)*vec4(.65,1.,.95,1.),field);`)
+ }
+ mesh(scene,floor,earth)
+ // Distant ridges have sparse silhouettes and baked snow bands.
+ for(let k=0;k<2;k++){
+  const ridge=new T.CylinderGeometry(1,1,1,192,13,true)
+  surface(ridge,(p,i)=>{
+   const u=i%193*PI/96,t=p.getY(i)+.5
+   const radius=40+k*33+t*28+5*sin(9*u)+3*cos(21*u+t)
+   const crag=.45+.27*sin(7*u+k)+.17*cos(13*u)+.07*sin(41*u)+.055*sin(83*u)
+   const y=-6+t*(9+(16+25*k)*crag)+sin(u*47+t*5)*t*2
+   p.setXYZ(i,sin(u)*radius,y,cos(u)*radius)
+   const snow=T.MathUtils.smoothstep(y+3*sin(u*71),20,31)
+   const v=.13+.13*t+snow*.65+.07*cos(u*59)
+   return [v*.82,v*.91,v+ .04]
+  })
+  mesh(scene,ridge,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ }
+ return dome
+}
+function canvasMap(w,h,paint){
+ const c=document.createElement('canvas');c.width=w;c.height=h
+ paint(c.getContext('2d'))
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex
+}
+function forest(trailTexture){
+ // Layer hundreds of tapered twig sprays into a single reusable cutout.
+ const fir=canvasMap(256,512,c=>{
+  c.fillStyle='#443232';c.fillRect(124,65,8,447)
+  for(let j=0;j<146;j++){
+   const y=range(14,451),dir=random()<.5?-1:1,len=(y*.245+9)*range(.36,1)
+   c.strokeStyle=['#173835','#214439','#305343','#466348','#233e3a'][j%5]
+   c.lineWidth=2
+   c.beginPath()
+   for(let n=0;n<62;n++){
+    const t=n/62,x=128+dir*t*len,h=y+t*len*.58-t*t*len*.35
+    c.moveTo(x,h);c.lineTo(x+dir*range(1,13),h+range(-15,23)*(1.5-t))
+   }
+   c.stroke()
+  }
+ })
+ const trees=[],rocks=[],herbs=[]
+ for(let i=0;i<1120;i++){
+  const x=range(-40,40),z=range(-46,46),d=distance(x,z),y=height(x,z)
+  if(d<4.7||abs(x)<5&&z<0||d<10&&random()<.76)continue
+  const h=range(3,11),w=h*range(.32,.47)
+  trees.push([x,y+h*.43,z,w,h,1,0])
+  if(d<15)trees.push([x,y+h*.43,z,w,h,1,PI/2])
+ }
+ const cards=instances(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:fir,alphaTest:.37,side:T.DoubleSide}),trees)
+ const stone=new T.DodecahedronGeometry(1,0)
+ const rockAttr=stone.attributes.position
+ for(let i=0;i<rockAttr.count;i++){
+  const x=rockAttr.getX(i),y=rockAttr.getY(i),z=rockAttr.getZ(i)
+  rockAttr.setY(i,y+.26*sin(x*5+z*7))
+ }
+ stone.computeVertexNormals()
+ for(let i=0;i<600;i++){
+  const x=range(-29,29),z=range(-38,38),d=distance(x,z)
+  if(d<2)continue
+  const r=range(.1,.65)*(d>9?4:1)
+  rocks.push([x,height(x,z)-r*.24,z,r,range(.4,1.6)*r,r*.87,i,random()<.5?'#6f726c':'#746961'])
+ }
+ instances(stone,new T.MeshLambertMaterial({map:trailTexture}),rocks)
+ const tuft=canvasMap(128,128,c=>{
+  for(let i=0;i<68;i++){
+   const x=range(29,99),tip=x+range(-28,28)
+   c.fillStyle=['#5a763d','#859448','#435634','#b6a155'][i%4]
+   c.beginPath();c.moveTo(x,128);c.quadraticCurveTo(x,68,tip,range(12,85));c.lineTo(x+5,128);c.fill()
+  }
+ })
+ for(let i=0;i<5400;i++){
+  const z=range(-35,31),x=path(z)+range(-10,10),d=distance(x,z)
+  if(d<range(1.25,2.1))continue
+  const h=range(.25,.76)
+  herbs.push([x,height(x,z)+h*.26,z,h*1.15,h,1,i,'#d5db96'])
+ }
+ const meadow=instances(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:tuft,alphaTest:.44,side:T.DoubleSide}),herbs)
+ const blooms=[]
+ for(let i=0;i<1200;i++){
+  const x=range(-8,8),z=range(-32,25)
+  if(distance(x,z)<1.65)continue
+  const r=range(.028,.079)
+  blooms.push([x,height(x,z)+range(.2,.46),z,r,r*1.75,r,i,['#ffca67','#ba80eb','#ebdefc'][i%3]])
+ }
+ const flowers=instances(new T.OctahedronGeometry(),lambert(0xffffff),blooms)
+ return [cards,meadow,flowers]
+}
+
+const targetZ=-22,targetX=path(targetZ)
+function shrine(){
+ const y=height(targetX,targetZ)
+ const wall=canvasMap(128,512,c=>{
+  c.fillStyle='#584d4a';c.fillRect(0,0,128,512)
+  for(let row=0;row<24;row++)for(let j=-1;j<3;j++){
+   const v=range(34,57)
+   c.fillStyle='hsl(29,10%,'+v+'%)';c.fillRect(j*64+row%2*32,row*512/24,63,20)
+  }
+ })
+ const blocks=[],trim=[],spires=[]
+ for(const side of [-1,1]){
+  for(let j=0;j<3;j++){
+   const x=targetX+side*(2.65+j*1.31),z=targetZ-j*1.4,h=7.8-j*1.5
+   blocks.push([x,y+h/2-1,z,1,h+2,1.18,0])
+   for(const a of [0,.4,h-1,h-.8,h]){
+    trim.push([x,y+a,z,1.28,.16,1.41,0])
+   }
+   spires.push([x,y+h+1.72,z,.92,3.5,.92,PI/4])
+  }
+  for(let z=-18;z<=12;z+=6){
+   const x=path(z)+2.38*side,b=height(x,z)
+   blocks.push([x,b+.42,z,.43,1.3,.43,0])
+   trim.push([x,b+1.05,z,.56,.14,.56,0])
+  }
+ }
+ instances(new T.BoxGeometry(),new T.MeshLambertMaterial({map:wall,color:0xb3aaba}),blocks)
+ instances(new T.BoxGeometry(),lambert(0xd1ad6a),trim)
+ instances(new T.ConeGeometry(1,1,4),lambert(0x314459),spires)
+ const oldGold=lambert(0xb99353),fire=new T.MeshBasicMaterial({color:0xffefae})
+ for(const r of [2.2,2.5,2.72])mesh(scene,new T.TorusGeometry(r,r===2.5?.21:.045,6,64),r===2.5?oldGold:fire,targetX,y+4,targetZ)
+ const facets=[]
+ for(let i=0;i<16;i++){
+  const a=PI*i/8
+  facets.push([targetX+cos(a)*2.51,y+4+sin(a)*2.51,targetZ+.21,.09,.19,.1,a])
+ }
+ for(const [x,b,z] of trim.filter(item=>item[3]===.56))facets.push([x,b+.31,z,.13,.25,.13,0])
+ instances(new T.OctahedronGeometry(),fire,facets)
+ const glow=canvasMap(128,128,c=>{
+  const g=c.createRadialGradient(64,64,1,64,64,64)
+  g.addColorStop(0,'#fffadc');g.addColorStop(.18,'#ffb44977');g.addColorStop(1,'#e6651400')
+  c.fillStyle=g;c.fillRect(0,0,128,128)
+ })
+ const light=new T.Sprite(new T.SpriteMaterial({map:glow,blending:T.AdditiveBlending,depthWrite:false}))
+ light.position.set(targetX,y+4,targetZ+.5);light.scale.setScalar(7);scene.add(light)
+ const jewel=mesh(scene,new T.OctahedronGeometry(.48),fire,targetX,y+4,targetZ+.6)
+ jewel.scale.y=2
+ return jewel
+}
+
+function traveler(){
+ const hero=new T.Group();scene.add(hero)
+ const gilded=lambert(0xeabd65),hide=lambert(0x302536),skin=lambert(0xc88b72)
+ const scarlet=lambert(0x9c1933),hair=lambert(0x311d27)
+ const sphere=new T.SphereGeometry(1,14,10)
+ function oval(parent,mat,x,y,z,w,h,d){
+  const part=mesh(parent,sphere,mat,x,y,z);part.scale.set(w,h,d);return part
+ }
+ const legs=[],arms=[]
+ for(const s of [-1,1]){
+  const leg=new T.Group();leg.position.set(s*.113,.86,0);hero.add(leg);legs.push(leg)
+  oval(leg,hide,0,-.22,0,.109,.29,.116)
+  oval(leg,hide,0,-.57,.015,.085,.265,.091)
+  oval(leg,gilded,0,-.435,0,.095,.045,.105)
+  oval(leg,hide,0,-.78,-.042,.094,.086,.165)
+  const arm=new T.Group();hero.add(arm);arm.position.set(s*.251,1.37,0);arms.push(arm)
+  oval(arm,hide,s*.039,-.225,0,.083,.26,.089)
+  oval(arm,gilded,s*.069,-.449,-.046,.075,.16,.079)
+  oval(arm,hide,s*.073,-.60,-.09,.061,.093,.064)
+  oval(arm,gilded,0,0,0,.16,.10,.18)
+  oval(arm,scarlet,0,.04,0,.155,.081,.165)
+ }
+ oval(hero,hide,0,1.18,0,.236,.356,.15)
+ oval(hero,scarlet,0,.87,0,.244,.197,.17)
+ oval(hero,gilded,0,1.01,0,.217,.074,.158)
+ oval(hero,skin,0,1.62,0,.141,.205,.158)
+ oval(hero,hair,0,1.69,.043,.168,.187,.171)
+ oval(hero,scarlet,0,1.476,0,.235,.095,.218)
+ mesh(hero,new T.TorusGeometry(.17,.017,6,24),gilded,0,1.754,.032).rotation.x=PI/2
+ for(let i=-2;i<=2;i++){
+  mesh(hero,new T.ConeGeometry(.035,.17-abs(i)*.029,5),gilded,.077*i,1.809,.186-i*i*.02)
+ }
+ // Tailored cape with a scalloped hem, woven highlights and gold border.
+ const cloth=new T.PlaneGeometry(1,1,28,24)
+ surface(cloth,(p,i)=>{
+  const u=p.getX(i)*2,v=.5-p.getY(i)
+  p.setXYZ(i,u*(.27+.16*v),1.43-v*(1.18-.12*u*u+.026*cos(14*u)),.146+.212*v+.055*cos(14*u)*(.5+v))
+  return abs(u)>.92||v>.94||v>.83&&v<.89?[1,.59,.14]:[.49+.16*cos(14*u),.013,.036]
+ })
+ const cape=mesh(hero,cloth,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ for(let i=0;i<9;i++)oval(hero,hair,sin(i*2.9)*.035,1.57-i*.059,.196+i*.015,.109-i*.008,.077,.065)
+ oval(hero,gilded,0,1.047,.338,.042,.04,.048)
+ const shadow=canvasMap(64,64,c=>{
+  const g=c.createRadialGradient(32,32,0,32,32,32)
+  g.addColorStop(0,'#10091ad9');g.addColorStop(1,'#10091a00');c.fillStyle=g;c.fillRect(0,0,64,64)
+ })
+ const shade=mesh(scene,new T.PlaneGeometry(1.5,1.18),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}))
+ shade.rotation.x=-PI/2
+ let stride=0
+ return {hero,pose(dt,speed,time){
+  stride+=dt*speed*10
+  legs.forEach((leg,i)=>{
+   leg.rotation.x=sin(stride+i*PI)*.61*speed
+   arms[i].rotation.x=-leg.rotation.x*.7
+  })
+  cape.rotation.x=-.31*speed+.033*sin(time*3)
+  const {x,z}=hero.position
+  hero.position.y=height(x,z)+.034*abs(sin(stride))*speed
+  shade.position.set(x,height(x,z)+.048,z)
+ }}
+}
+
+export async function start(){
+ const canvas=$('view'),context=canvas.getContext('webgl2',{alpha:false,antialias:false})
+ if(!context)throw Error('WebGL2 unavailable')
+ const renderer=new T.WebGLRenderer({canvas,context})
+ const loader=new T.TextureLoader()
+ const textures=await Promise.all(['aerial_grass_rock','rocky_trail','dusk'].map(async name=>{
+  const tex=await loader.loadAsync('./'+name+'.webp');tex.colorSpace=T.SRGBColorSpace;return tex
+ }))
+ scene.fog=new T.FogExp2(0xc1b4bb,.016)
+ scene.add(new T.HemisphereLight(0xfff4ef,0xc3afbf,1.85))
+ const sun=new T.DirectionalLight(0xffdc9e,2.4)
+ sun.position.set(-5,6,-4);scene.add(sun)
+ const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),{hero,pose}=traveler()
+ const companions=[traveler(),traveler(),traveler()];
+ const enemy=new T.Group();scene.add(enemy);
+ const body=mesh(enemy,new T.SphereGeometry(1,16,12),lambert(0x873c36),0,1,0);body.scale.set(1.1,.85,1.7);
+ mesh(enemy,new T.ConeGeometry(.5,1.5,5),lambert(0xb57b48),0,2,0);
+ const pulse=mesh(scene,new T.TorusGeometry(1,.06,6,32),new T.MeshBasicMaterial({color:0xffc36a}));pulse.rotation.x=-PI/2;pulse.visible=false;
+ let hp=1500,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,auto=false,flash=0;
+ function strike(skill){if(hp<=0||!health[0]||cd>0||hero.position.distanceTo(enemy.position)>5)return;if(skill&&bond<30)return;bond=skill?bond-30:min(100,bond+15);hp=max(0,hp-(skill?65:25)*(form>0?2:1));cd=skill?1.4:.65;flash=.3;}
+ $('attack').onclick=()=>strike(false);$('skill').onclick=()=>strike(true);$('ult').onclick=()=>{if(bond>=100&&form<=0&&health[0]){bond=0;form=8;}};
+ $('auto').onclick=()=>{$('auto').textContent='Auto: '+((auto=!auto)?'on':'off');};
+ function battleReset(){hp=1500;health=[100,100,100,100];bond=form=cd=tick=flash=0;auto=false;$('auto').textContent='Auto: off';enemy.visible=true;enemy.position.set(path(3),height(path(3),3),3);}
+ battleReset();
+ const keys=new Set(),stick=$('stick'),pad=$('pad')
+ let yaw=0,pitch=.125,dx=0,dy=0,moveId=null,lookId=null,lx,ly
+ function release(){
+  moveId=lookId=null;dx=dy=0;stick.style.transform='';keys.clear()
+ }
+ function reset(){
+  release();yaw=0;pitch=.125;hero.position.set(path(9),0,9);hero.rotation.y=0
+ }
+ reset();$('reset').onclick=()=>{reset();battleReset();}
+ function move(e){
+  if(moveId!==e.pointerId)return
+  const r=pad.getBoundingClientRect(),radius=r.width*.32
+  dx=(e.clientX-r.left-r.width/2)/radius;dy=(e.clientY-r.top-r.height/2)/radius
+  const n=max(1,Math.hypot(dx,dy));dx/=n;dy/=n
+  stick.style.transform='translate('+dx*radius+'px,'+dy*radius+'px)'
+ }
+ pad.onpointerdown=e=>{
+  if(moveId!==null)return
+  moveId=e.pointerId;pad.setPointerCapture(moveId);move(e)
+ }
+ pad.onpointermove=move
+ pad.onlostpointercapture=e=>{if(e.pointerId===moveId){moveId=null;dx=dy=0;stick.style.transform=''}}
+ canvas.onpointerdown=e=>{
+  if(lookId!==null)return
+  lookId=e.pointerId;canvas.setPointerCapture(lookId);lx=e.clientX;ly=e.clientY
+ }
+ canvas.onpointermove=e=>{
+  if(e.pointerId!==lookId)return
+  yaw-=(e.clientX-lx)*.005;pitch=clamp(pitch+(e.clientY-ly)*.004,-.08,.86)
+  lx=e.clientX;ly=e.clientY
+ }
+ canvas.onlostpointercapture=e=>{if(e.pointerId===lookId)lookId=null}
+ window.onkeydown=e=>keys.add(e.code);window.onkeyup=e=>keys.delete(e.code)
+ window.onblur=release
+ const profiles=[[.78,.55],[1,.8],[1.4,1]]
+ let preset=1,scale=1,pendingResize=false
+ function resize(){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+  const ratio=min(devicePixelRatio,profiles[preset][0],Math.sqrt(2600000/(innerWidth*innerHeight)))*scale
+  renderer.setSize(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio),false)
+ }
+ window.onresize=resize
+ const buttons=[...document.querySelectorAll('nav > button')]
+ function quality(index){
+  preset=index;scale=1
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+  layers.forEach(m=>m.count=Math.floor(m.instanceMatrix.count*profiles[index][1]))
+  resize()
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>quality(i));quality(1)
+ $('stats').onclick=()=>{
+  $('metrics').hidden=!$('metrics').hidden
+  $('stats').setAttribute('aria-expanded',String(!$('metrics').hidden))
+ }
+ let last=0,samples=[],elapsed=0,loaded=0,losses=0,paused=false,fast=0
+ function pause(){last=0;samples=[];elapsed=0;release()}
+ document.onvisibilitychange=pause
+ canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();paused=true;losses++;pause();$('notice').textContent='Graphics paused · waiting for recovery'
+ })
+ canvas.addEventListener('webglcontextrestored',()=>{
+  paused=false;pause();$('notice').textContent=''
+ })
+ function frame(now){
+  requestAnimationFrame(frame)
+  if(paused||document.hidden)return
+  const ms=last?now-last:0,dt=min(.08,ms/1000);last=now
+  const x=dx+keys.has('KeyD')-keys.has('KeyA'),z=dy+keys.has('KeyS')-keys.has('KeyW')
+  const speed=min(1,Math.hypot(x,z)),p=hero.position
+  if(speed>.085){
+   const dir=yaw+Math.atan2(-x,-z)
+   hero.rotation.y+=Math.atan2(sin(dir-hero.rotation.y),cos(dir-hero.rotation.y))*min(1,dt*15)
+   p.z=clamp(p.z-cos(dir)*speed*dt*5,-31,26)
+   p.x=clamp(p.x-sin(dir)*speed*dt*5,-13,13)
+  }
+  pose(dt,speed,now*.001);jewel.rotation.y+=dt;
+  companions.forEach((a,i)=>{const q=a.hero.position,tx=p.x+(i-1)*1.1,tz=p.z+1.8;const d=Math.hypot(tx-q.x,tz-q.z);q.x+=(tx-q.x)*min(1,dt*4);q.z+=(tz-q.z)*min(1,dt*4);a.hero.rotation.y=hero.rotation.y;a.hero.visible=health[i+1]>0;a.pose(dt,min(1,d),now*.001);});
+  cd=max(0,cd-dt);form=max(0,form-dt);flash=max(0,flash-dt);hero.scale.setScalar(form>0?1.25:1);
+  const near=p.distanceTo(enemy.position)<5;
+  if(hp>0&&health.some(v=>v>0)&&near){if(auto){if(bond>=100&&!form&&health[0]){bond=0;form=8;}else strike(bond>=30);}tick+=dt;if(tick>=1.2){tick=0;hp=max(0,hp-(health[1]?20:0)-(health[2]?29:0));if(health[3]){const i=health.indexOf(Math.min(...health.filter(v=>v>0)));health[i]=min(100,health[i]+18);}const i=health[1]>0?1:health.findIndex(v=>v>0);if(i>=0)health[i]=max(0,health[i]-22);flash=.3;}}
+  enemy.visible=hp>0;pulse.visible=flash>0&&hp>0;pulse.position.copy(enemy.position);pulse.position.y+=.15;pulse.scale.setScalar(1+(.3-flash)*4);
+  $('battle').textContent=(hp===0?'Victory!':health.every(v=>!v)?'Defeat':near?'Dragon HP '+hp:'Approach the dragon')+' | Party HP '+health.join('/')+' | Bond '+bond+' | Form '+Math.ceil(form)+'s';
+  const c=camera.position,r=4.2*cos(pitch)
+  c.set(p.x+r*sin(yaw),p.y+1.35+4.2*sin(pitch),p.z+r*cos(yaw))
+  c.y=max(c.y,height(c.x,c.z)+.52)
+  camera.lookAt(p.x,p.y+1.32,p.z);dome.position.copy(c)
+  if(pendingResize){resize();pendingResize=false}
+  renderer.render(scene,camera)
+  if(!loaded){
+   loaded=performance.now();$('notice').textContent=''
+  }
+  if(ms>0){samples.push(ms);elapsed+=ms}
+  if(elapsed<750&&ms>0)return
+  const meters=Math.hypot(p.x-targetX,p.z-targetZ)
+  $('goal').textContent=meters<3?'Sun gate reached ✦':'Reach the sun gate  ·  '+Math.ceil(meters)+' m'
+  if(!samples.length)return
+  const average=elapsed/samples.length
+  samples.sort((a,b)=>a-b)
+  const p95=samples[Math.ceil(.95*samples.length)-1],info=renderer.info
+  $('fps').textContent=Math.round(1000/average)+' FPS · '+average.toFixed(1)+' ms '
+  $('metrics').textContent=[
+   canvas.width+' × '+canvas.height+' · '+Math.round(scale*100)+'% scale',
+   'p95 '+p95.toFixed(1)+' ms · '+info.render.calls+' calls',
+   'View '+Math.round(yaw*180/PI)+'° / '+Math.round(pitch*180/PI)+'°',
+   info.render.triangles+' triangles · '+info.memory.textures+' textures',
+   'First frame '+Math.round(loaded)+' ms · losses '+losses
+  ].join('\n')
+  fast=average<25?fast+1:0
+  const next=clamp(scale+(average>36?-.1:fast>=3?.05:0),.6,1)
+  if(next!==scale){scale=next;pendingResize=true;fast=0}
+  elapsed=0;samples=[]
+ }
+ requestAnimationFrame(frame)
+}
