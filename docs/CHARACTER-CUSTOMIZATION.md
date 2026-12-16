@@ -4,7 +4,7 @@ All eight classes are available to male and female characters. Hero and all thre
 
 ## Editor
 - Height: 145–203 cm initially; realistic proportions at all heights.
-- Body: independent shoulder width, torso length, leg length, waist, hips, chest, arm and thigh size, muscle definition. Offer slim, toned, athletic, compact curvy and tall athletic starting presets, not locked body types. Avoid extreme anatomical distortion.
+- Body: independent shoulder width, torso length, leg length, waist, hips, glute size and projection (independent of hip width), chest, arm and thigh size, muscle definition. Offer slim, toned, athletic, compact curvy and tall athletic starting presets, not locked body types. Avoid extreme anatomical distortion.
 - Face: independent jaw, chin, cheekbones, nose, lips, eye shape and spacing, brow and face length.
 - Skin tone, eye color, hair texture, length and color. Default designs avoid bangs and shaved sides; pixie cuts allowed.
 - Preview front, side and back, rotate and zoom; reset individual sliders or entire appearance. Save separately per party member.
