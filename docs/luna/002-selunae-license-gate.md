@@ -1,0 +1,10 @@
+# Luna 002 — Selunae license gate
+2026-12-16. Rechecked branches and mandatory acceptance; Nova quality-gate unchanged at 884e35232b5abd174f16b1e532ef8f6656d8a815.
+## Findings
+- Full https://www.blendkit.com/asset-gallery-detail/6305d97f-df0e-4295-9530-9cd68edc56a3/ free 63.5 MiB, royalty-free, advertised face rig, IK, weighted hair and cloth.
+- Lite https://www.blendkit.com/asset-gallery-detail/dd11eeb2-f47c-4ff3-8941-e85c831e133e/ free 77.3 MiB, 42,012 polygons per listing, royalty-free.
+- Official FAQ https://www.blendkit.com/docs/licenses/licensing-faq/ permits games provided assets are not easily extractable. Terms https://www.blendkit.com/terms-and-conditions-2026/ require securing incorporated assets against separation. Existing browser directly serves GLB; reject Full/Lite for public deployment absent separate permission. Private evaluation remains possible subject to access.
+- NEW: Selunae Bust https://www.blendkit.com/asset-gallery-detail/0941f2e7-98e9-49a3-8c6a-6a99e7be222d/ explicitly CC0, 40,448 polygons, 77.4 MiB, advertised head/face/hair/jewelry rig and skin/hair/eye controls. Stronger license fit for modular face-first route. Listing mentions Tiny Eyes; verify upstream component provenance and rights separately.
+- Artist interview https://staging.blendkit.com/news/an_interview_with_muhammed_ismayil/ describes inspiration from Evelyn fan character associated with Baldur's Gate. Verify originality and avoid recognizable third-party character replication; CC0 badge alone cannot clear third-party rights.
+## Decision
+Promote bust to next intake candidate, not approved character. Full/Lite private benchmark only. Official acquisition route https://www.blendkit.com/get-blendkit/ uses Blender addon; no asset download or addon execution completed, no account created. No actual render, geometry inspection or iPad test. Next: establish permitted acquisition and component provenance, inspect face rig and neutral renders, compare with permissive CharMorph base; reject if face fails. Do not build costume before facial gate. No production modifications, spending, Codex or Work.
