@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {emptyChain, pending, chainHit, assaultCost} from './chains.mjs?v=chains1'
 import {loadDragonboundHead} from './dragonbound.js?v=party-art1'
 import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=party-art1'
 const $=id=>document.getElementById(id)
@@ -491,9 +492,14 @@ export async function start(){
   mesh(group,geo,new T.MeshLambertMaterial({color:0xa5523e,side:T.DoubleSide}));
   return group;
  });
+ const reduceFX=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const arc=mesh(scene,new T.TorusGeometry(1.25,.085,6,28,Math.PI*1.52),
+  new T.MeshBasicMaterial({color:0xffbc69,transparent:true,depthWrite:false}));
+ arc.visible=false;
  const pulse=mesh(scene,new T.TorusGeometry(1,.06,6,32),new T.MeshBasicMaterial({color:0xffc36a}));pulse.rotation.x=-PI/2;pulse.visible=false;
  const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
  let {state:quest,writable}=readChapter(storage),active=next(quest), activeIndex=quest.defeated, engaged=false;
+ let chain=emptyChain(),fightTime=0,stagger=0,comboFlash=0,comboType=null;
  let hp=0,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,flash=0,dodge=0,breath=0,mode=0,roll=0,rollYaw=0;
  const modes=['Manual','Assist','Auto'];
  let actionUntil=0;
@@ -518,10 +524,22 @@ export async function start(){
   placeEncounter();
  }
  function strike(skill){
-  if(!engaged||!active||!health[0]||cd>0||distanceToEnemy()>4.8||skill&&bond<30)return;
-  bond=skill?bond-30:min(100,bond+15);
-  hp=max(0,hp-(skill?74:32)*(form>0?2:1));
-  cd=skill?1.35:.62;heroGesture=.42;flash=.3;finish();
+  const cost=skill?assaultCost(chain,fightTime):0;
+  if(!engaged||!active||!health[0]||cd>0||distanceToEnemy()>4.8||bond<cost)return;
+  const result=chainHit(chain,skill?'assault':'strike',fightTime);
+  chain=result.next;bond=skill?bond-cost:min(100,bond+15);
+  if(result.type){
+   comboType=result.type;comboFlash=.56;
+   if(comboType==='guardbreak'){
+    const interrupted=breath>0;
+    breath=0;tick=0;stagger=.88;
+    sayAction(interrupted?'Guardbreak · Dragonfire interrupted!':'Guardbreak · boss staggered!');
+   }else sayAction('Flame Arc · heavy finisher!');
+  }
+  hp=max(0,hp-((skill?74:32)+result.bonus)*(form>0?2:1));
+  cd=skill?1.35:.62;heroGesture=result.type?.56:.42;flash=.3;finish();
+  return result.type;
+
  }
  function transform(){if(engaged&&bond>=100&&form<=0&&health[0]){bond=0;form=8;}}
  function evade(manual=false){if(health[0]&&!dodge){dodge=.92;if(manual){roll=.48;rollYaw=hero.rotation.y;}}}
@@ -533,8 +551,9 @@ export async function start(){
    return sayAction('Practice swing · get closer to a boss to hit.');
   }
   if(cd>0)return sayAction('Recovering · '+cd.toFixed(1)+'s');
-  if(skill&&bond<30)return sayAction('Assault needs 30 Bond · you have '+bond+'.');
-  strike(skill);sayAction(skill?'Assault!':'Strike!');
+  const cost=assaultCost(chain,fightTime);
+  if(skill&&bond<cost)return sayAction('Assault needs '+cost+' Bond · you have '+bond+'.');
+  if(!strike(skill))sayAction(skill?'Assault!':'Strike!');
  }
  $('attack').onclick=()=>manualStrike(false);
  $('skill').onclick=()=>manualStrike(true);
@@ -576,7 +595,7 @@ export async function start(){
   if(quest!==previous){save();$('log').textContent='Ember ward forged · enemy damage reduced';}
  };
  function placeEncounter(index=quest.defeated){
-  activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=0;});
+  activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;chain=emptyChain();stagger=comboFlash=0;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=0;});
   if(active){
    const z=active.z;enemy.position.set(path(z),height(path(z),z),z);
    enemy.scale.setScalar([.84,1.18,1.55,1.37,1.62][index]);
@@ -692,6 +711,13 @@ export async function start(){
   updateText('respawn',wait>0?encounters[nearbyRematch].name.split(',')[0]+' returns in '+Math.ceil(wait/1000)+'s':'');
   updateText('battle',!health[0]?'Defeated · return to Emberwatch':active&&engaged?(breath>0?'DODGE · Dragonfire incoming':active.name+' · '+hp+' HP'):'Follow the trail into the Vale');
   updateText('party','Party HP '+health.map(Math.ceil).join(' · ')+' | Bond '+bond+(form>0?' | Dragon '+Math.ceil(form)+'s':''));
+  const trail=pending(chain,fightTime).join('/');
+  updateText('combo-guide',engaged
+   ?trail.endsWith('strike/strike')?'Combo ready · Assault for Guardbreak'
+    :trail.endsWith('strike/assault')?'Combo ready · Strike for Flame Arc'
+    :trail==='strike'?'Next: Strike for Guardbreak, or Assault (15 Bond) for Flame Arc'
+    :'Combos · Strike, Strike, Assault | Strike, Assault, Strike'
+   :'Combat combos unlock when you engage a boss');
   updateText('pawns',companions.map((a,i)=>['Vanguard','Ranger','Warden'][i]+': '+(a.poseTimer>0?['Slash','Loose arrow','Cast heal'][i]:a.intent)).join(' · '));
   updateText('gear',quest.gold+' gold · Ward '+quest.ward+(quest.defeated>=3?' · Embercrest relic':'')+(quest.defeated===encounters.length?' · Hollow Crown relic':''));
   const b=$('forge');b.disabled=!canForge(quest,campNow&&!engaged);
@@ -700,7 +726,7 @@ export async function start(){
  function frame(now){
   requestAnimationFrame(frame)
   if(paused||document.hidden)return
-  const ms=last?now-last:0,dt=min(.08,ms/1000);last=now
+  const ms=last?now-last:0,dt=min(.08,ms/1000);last=now;fightTime+=dt
   let x=dx+keys.has('KeyD')-keys.has('KeyA'),z=dy+keys.has('KeyS')-keys.has('KeyW')
   const p=hero.position;
   checkRespawn(now);
@@ -709,7 +735,10 @@ export async function start(){
    const range=distanceToEnemy();
    // A timed guard avoids the repeated retreat/approach loop and leaves
    // player steering in charge, including a thumb resting on the stick.
-   if(breath>0 && breath<.38 && range<5)evade();
+   if(breath>0 && breath<.38 && range<5){
+    const ready=cd<=0&&bond>=30&&pending(chain,fightTime).join('/')==='strike/strike'&&range<=4.8;
+    if(ready)strike(true);else evade();
+   }
    if(breath===0 && range>3.2 && moveId===null && Math.hypot(x,z)<.085){
     const dir=Math.atan2(p.x-enemy.position.x,p.z-enemy.position.z)-yaw;
     x=-sin(dir);z=-cos(dir);
@@ -770,12 +799,12 @@ export async function start(){
    a.pose(dt,min(1,d),now*.001,a.poseTimer);
   });
   updatePawnFX(dt);
-  cd=max(0,cd-dt);form=max(0,form-dt);dodge=max(0,dodge-dt);flash=max(0,flash-dt);
+  cd=max(0,cd-dt);stagger=max(0,stagger-dt);comboFlash=max(0,comboFlash-dt);form=max(0,form-dt);dodge=max(0,dodge-dt);flash=max(0,flash-dt);
   hero.scale.setScalar(form>0?1.25:1);
   if(engaged&&active&&health[0]){
    if(mode===2&&bond>=100)transform();
    if(mode>0&&breath===0)strike(mode===2&&bond>=30);
-   if(engaged && (tick+=dt)>=(active.cadence??1.2)){
+   if(engaged && stagger===0 && (tick+=dt)>=(active.cadence??1.2)){
     tick=0;
     if(engaged && distanceToEnemy()<5.3)breath=active.warning??.73;
    }
@@ -798,6 +827,14 @@ export async function start(){
    pulse.position.copy(enemy.position);pulse.position.y+=.25;
    pulse.material.color.setHex(ring?0xff5c37:0xffc36a);
    pulse.scale.setScalar(ring?4.4:1+(.3-flash)*4);
+  }
+  arc.visible=!!active&&comboFlash>0&&!reduceFX;
+  if(arc.visible){
+   const t=1-comboFlash/.56;
+   arc.position.copy(enemy.position);arc.position.y+=comboType==='guardbreak'?.49:1.3;
+   arc.rotation.set(comboType==='guardbreak'?-PI/2:-.58,0,t*2.2);
+   arc.scale.setScalar(.7+t*1.5);arc.material.opacity=.82*(1-t);
+   arc.material.color.setHex(comboType==='guardbreak'?0x8ae6ff:0xffbd62);
   }
   updateHUD();
   const c=camera.position,r=4.2*cos(pitch)

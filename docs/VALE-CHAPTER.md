@@ -15,3 +15,7 @@ The chapter uses a separate versioned checkpoint. It never reads or writes the p
 ## Next bounded batch (estimated 20–25 active minutes)
 
 Prioritize one better-looking rigged character in the playable Vale, not a new gallery. Reuse existing licensed models and assets, verify dress/armor fit and walking or combat motion before templating the rest of the party. No purchases. Keep independent loadouts, full customization and class evolution open. Do not request another physical-device test until there is a cohesive build worth testing.
+
+## Player combos
+
+Use successful in-range hits within 2.15 seconds of the preceding hit, respecting cooldowns. **Strike → Strike → Assault** spends 30 Bond for Guardbreak, which cancels a telegraphed dragonfire attack and staggers. **Strike → Assault → Strike** spends 15 Bond after the single Strike opener and adds a stronger Flame Arc finisher. The HUD shows the next input. Auto uses the same hit rules and can use a ready Guardbreak rather than dodge. Reduced-motion mode hides the new sweeping combo ring without suppressing damage or text. Browser coverage confirms both outcomes in one Ashfang fight.

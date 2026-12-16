@@ -2,6 +2,8 @@
 
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 
+Combo prototype: Strike–Strike–Assault (Guardbreak) interrupts a windup and staggers the boss. Strike–Assault–Strike (Flame Arc) lands a heavier finisher; Assault costs 15 Bond off the single-strike opener and 30 otherwise. Both were verified in the same Ashfang browser fight. Pawn combo synergies, 3D animation polish and physical iPad validation are still open.
+
 Ranger and Warden art pass: distinct green/leather and ivory/sapphire costumes, all four textured faces, and a hand-mounted bow and staff that move with the existing attack and heal animations. New polished-encounter milestones remain separate; final art and physical iPad checks are open.
 
 Body and motion pass: custom tapered torso and limbs, independent elbows and knees, fitted armor and boots, plus a textured Vanguard face. The portrait sources were already in the repo; real-device performance and final costumes remain open. The new [Vale release gate](VALE-OPERATIONS.md) automates the existing regressions and rejects stale staged builds.

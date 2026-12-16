@@ -121,6 +121,22 @@ with sync_playwright() as p:
     assert "Ashfang is behind the gate" in page.inner_text("#route")
     assert page.locator("#boss-marker").text_content()=="◆ Ashfang"
     assert "Ward 1" in page.inner_text("#gear")
+    # Same Ashfang fight, two genuinely different outcomes from legal input.
+    move("w",96)
+    click("attack"); step(9)
+    click("attack"); step(9)
+    assert "Assault for Guardbreak" in page.inner_text("#combo-guide"),page.inner_text("#battle")
+    assert "Dragonfire incoming" in page.inner_text("#battle"),page.inner_text("#battle")
+    click("skill"); step(1)
+    assert "Dragonfire interrupted" in page.inner_text("#action-note")
+    assert "Dragonfire incoming" not in page.inner_text("#battle")
+    step(18); click("attack"); step(9)
+    click("skill"); step(18)
+    assert "Strike for Flame Arc" in page.inner_text("#combo-guide"),page.inner_text("#battle")
+    click("attack"); step(1)
+    assert "Flame Arc" in page.inner_text("#action-note")
+    click("reset"); step(1)
+
     click("auto"); click("auto")
     move("w",96); move("a",15); step(750)
     assert "Nightshear" in page.inner_text("#goal"),page.inner_text("#battle")
