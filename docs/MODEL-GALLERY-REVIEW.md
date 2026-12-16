@@ -1,0 +1,2 @@
+# Model gallery review
+User reports graphics good enough and smooth on iPad. Exact selected asset, FPS, duration and thermal performance unconfirmed. Approve local pre-generated GLB rendering as visual baseline. Next gate: rig one humanoid, validate skin weights and idle/walk/attack animations, then test on device. Preserve existing game. Verify redistribution rights before publishing assets. No paid tools or Codex usage authorized for this batch.
