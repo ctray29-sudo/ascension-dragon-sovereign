@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SAVE_KEY,initial,encounters,next,wardCost,forge,defense,victory,readChapter,writeChapter} from '../valley/chapter.mjs';
+import {SAVE_KEY,initial,encounters,next,wardCost,forge,defense,victory,readChapter,writeChapter,respawnIn,resolveEncounter} from '../valley/chapter.mjs';
 const store=initial=>{const data=new Map(Object.entries(initial));return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};};
 test('five victories pay once each and end the chapter',()=>{
   let s=initial();
@@ -58,4 +58,19 @@ test('old finished chapter checkpoints unlock the next boss without altering ear
   assert.equal(state.ward,1);
   assert.equal(local.getItem(SAVE_KEY),raw);
   assert.equal(next(victory(state,3)).name,'Nightshear, the Hollow Crown');
+});
+
+test('rematches unlock at exactly 60 seconds and never duplicate progress or gold',()=>{
+  const t=370000;
+  const first=resolveEncounter(initial(),0,t);
+  assert.equal(first.defeated,1);
+  assert.equal(first.gold,55);
+  assert.equal(respawnIn(first,0,t+59999),1);
+  assert.equal(resolveEncounter(first,0,t+59999),first);
+  assert.equal(respawnIn(first,0,t+60000),0);
+  const rematch=resolveEncounter(first,0,t+60000);
+  assert.equal(rematch.defeated,1);
+  assert.equal(rematch.gold,55);
+  assert.equal(respawnIn(rematch,0,t+60000),60000);
+  assert.equal(respawnIn(rematch,1,t+70000),Infinity);
 });

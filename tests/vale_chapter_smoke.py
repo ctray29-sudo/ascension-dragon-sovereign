@@ -24,6 +24,9 @@ with sync_playwright() as p:
     errors = []
     page.on("pageerror",lambda exc:errors.append(str(exc)))
     page.add_init_script("""{
+      const origNow=Date.now.bind(Date);let advance=0;
+      Date.now=()=>origNow()+advance;
+      window.advanceBossClock=ms=>{advance+=ms;};
       localStorage.setItem('ascension2','disposable legacy sentinel');
       const render=window.requestAnimationFrame.bind(window);
       let next, clock=0, frames=0, stepping=false;
@@ -62,6 +65,14 @@ with sync_playwright() as p:
         click("reset"); step(1)
     assert "Ash Wyrmling" in page.inner_text("#goal")
     assert page.locator("#forge").is_disabled()
+    # Real touch events, not synthetic click dispatch, on the visible controls.
+    for name,expected in [("Strike","Practice swing"),("Assault","30 Bond"),
+                          ("Dragon form","enter a boss fight"),("Dodge","Dodge!")]:
+        b=page.get_by_role("button",name=name,exact=True).bounding_box()
+        assert b,name
+        page.touchscreen.tap(b["x"]+b["width"]/2,b["y"]+b["height"]/2)
+        assert expected in page.inner_text("#action-note"),name
+    click("reset"); step(1)
     move("w",20)
     def enemy_hp(): return int(re.search(r"(\d+) HP",page.inner_text("#battle")).group(1))
     previous=enemy_hp()
@@ -117,6 +128,15 @@ with sync_playwright() as p:
     assert "Hollow Crown" in page.inner_text("#gear")
     assert page.locator("#boss-marker").is_hidden()
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).defeated",KEY)==5
+    assert "Nightshear returns in" in page.inner_text("#respawn")
+    prior=page.evaluate("key=>JSON.parse(localStorage.getItem(key))",KEY)
+    page.evaluate("advanceBossClock(60001)")
+    step(4)
+    assert "Rematch · Nightshear" in page.inner_text("#goal")
+    step(850)
+    following=page.evaluate("key=>JSON.parse(localStorage.getItem(key))",KEY)
+    assert following["defeated"]==5 and following["gold"]==prior["gold"]
+    assert following["defeatedAt"][4]>prior["defeatedAt"][4]
     page.set_viewport_size({"width":844,"height":390})
     assert page.get_by_role("button",name="Dodge").is_visible()
     assert not errors,errors

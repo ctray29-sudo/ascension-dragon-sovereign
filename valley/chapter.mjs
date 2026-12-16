@@ -20,6 +20,22 @@ export function victory(s, encounterIndex) {
   return s.defeated!==encounterIndex || !next(s) ? s :
     {...s,gold:s.gold+next(s).gold, defeated:s.defeated+1};
 }
+export const RESPAWN_MS = 60_000;
+export function respawnIn(s,index,now) {
+  if(index<0||index>=s.defeated)return Infinity;
+  const defeatedAt=s.defeatedAt?.[index];
+  if(defeatedAt===undefined)return 0; // Completed checkpoints from older builds.
+  return Math.max(0,RESPAWN_MS-Math.max(0,now-defeatedAt));
+}
+export function resolveEncounter(s,index,now) {
+  if(!Number.isInteger(index)||index<0||index>=encounters.length)return s;
+  const first=index===s.defeated;
+  if(!first&&respawnIn(s,index,now)>0)return s;
+  const progress=first?victory(s,index):s, defeatedAt=[...(s.defeatedAt??[])];
+  while(defeatedAt.length<=index)defeatedAt.push(0);
+  defeatedAt[index]=now;
+  return {...progress,defeatedAt};
+}
 export function readChapter(storage) {
   try {
     const raw=storage.getItem(SAVE_KEY);
@@ -27,7 +43,7 @@ export function readChapter(storage) {
     const s=JSON.parse(raw);
     if(s?.version!==1 || !['defeated','gold','ward'].every(k=>own(s,k)) ||
        !finiteInt(s.defeated, encounters.length) || !finiteInt(s.gold, 10000) ||
-       !finiteInt(s.ward, 3)) return {state:initial(),writable:false};
+       !finiteInt(s.ward, 3) || (s.defeatedAt!==undefined && (!Array.isArray(s.defeatedAt) || s.defeatedAt.length>s.defeated || s.defeatedAt.some(x=>!finiteInt(x,Number.MAX_SAFE_INTEGER))))) return {state:initial(),writable:false};
     return {state:s,writable:true};
   } catch { return {state:initial(), writable:false}; }
 }

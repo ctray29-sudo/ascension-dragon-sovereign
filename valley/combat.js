@@ -1,6 +1,6 @@
 import * as T from './three.js'
 import {loadDragonboundHead} from './dragonbound.js?v=dragonbound1'
-import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs?v=dragonbound1'
+import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=responsive1'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -400,9 +400,12 @@ export async function start(){
  });
  const pulse=mesh(scene,new T.TorusGeometry(1,.06,6,32),new T.MeshBasicMaterial({color:0xffc36a}));pulse.rotation.x=-PI/2;pulse.visible=false;
  const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
- let {state:quest,writable}=readChapter(storage),active=next(quest), engaged=false;
+ let {state:quest,writable}=readChapter(storage),active=next(quest), activeIndex=quest.defeated, engaged=false;
  let hp=0,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,flash=0,dodge=0,breath=0,mode=0;
  const modes=['Manual','Assist','Auto'];
+ let actionUntil=0;
+ function sayAction(text){$('action-note').textContent=text;actionUntil=performance.now()+2100;}
+
  const campZ=12, campX=path(campZ);
  const forgeX=campX+2.39,forgeZ=campZ+.25;
  const camp=mesh(scene,new T.CylinderGeometry(.78,.92,.36,9),horn,forgeX,height(forgeX,forgeZ)+.18,forgeZ);
@@ -416,9 +419,9 @@ export async function start(){
  if(!writable)$('save-note').textContent='Session only · existing save protected';
  function finish(){
   if(!active || hp>0)return;
-  const {gold,name}=active;
-  quest=victory(quest,quest.defeated);save();
-  $('log').textContent=name+' defeated · +'+gold+' gold'+(quest.defeated===3?' · Embercrest earned. Continue past the gate.':!next(quest)?' · Hollow Crown earned':'');
+  const {gold,name}=active,replay=activeIndex<quest.defeated;
+  quest=resolveEncounter(quest,activeIndex,Date.now());save();
+  $('log').textContent=name+(replay?' defeated in rematch · returns in 60s':' defeated · +'+gold+' gold'+(quest.defeated===3?' · Embercrest earned':!next(quest)?' · Hollow Crown earned':''));
   placeEncounter();
  }
  function strike(skill){
@@ -428,20 +431,44 @@ export async function start(){
   cd=skill?1.35:.62;heroGesture=.42;flash=.3;finish();
  }
  function transform(){if(engaged&&bond>=100&&form<=0&&health[0]){bond=0;form=8;}}
- function evade(){if(engaged&&health[0]&&!dodge)dodge=.92;}
- $('attack').onclick=()=>strike(false);$('skill').onclick=()=>strike(true);$('ult').onclick=transform;$('dodge').onclick=evade;
+ function evade(){if(health[0]&&!dodge)dodge=.92;}
+ function manualStrike(skill){
+  if(!health[0])return sayAction('Return to camp to recover.');
+  if(!engaged||!active||distanceToEnemy()>4.8){
+   if(skill)return sayAction('Assault needs a nearby boss and 30 Bond.');
+   if(!heroGesture)heroGesture=.42;
+   return sayAction('Practice swing · get closer to a boss to hit.');
+  }
+  if(cd>0)return sayAction('Recovering · '+cd.toFixed(1)+'s');
+  if(skill&&bond<30)return sayAction('Assault needs 30 Bond · you have '+bond+'.');
+  strike(skill);sayAction(skill?'Assault!':'Strike!');
+ }
+ $('attack').onclick=()=>manualStrike(false);
+ $('skill').onclick=()=>manualStrike(true);
+ $('ult').onclick=()=>{
+  if(!health[0])return sayAction('Return to camp to recover.');
+  if(!engaged)return sayAction('Dragon Form is a combat ability · enter a boss fight.');
+  if(form>0)return sayAction('Dragon Form is already active.');
+  if(bond<100)return sayAction('Dragon Form needs 100 Bond · you have '+bond+'.');
+  transform();sayAction('Dragon Form unleashed.');
+ };
+ $('dodge').onclick=()=>{
+  if(!health[0])return sayAction('Return to camp to recover.');
+  if(dodge>0)return sayAction('Wait a moment before dodging again.');
+  evade();sayAction('Dodge!');
+ };
  $('auto').onclick=()=>{$('auto').textContent=modes[mode=(mode+1)%modes.length];};
  $('forge').onclick=()=>{
   const previous=quest;quest=forge(quest,atCamp()&&!engaged);
   if(quest!==previous){save();$('log').textContent='Ember ward forged · enemy damage reduced';}
  };
- function placeEncounter(){
-  active=next(quest);hp=active?.hp??0;engaged=false;tick=breath=flash=0;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=0;});
+ function placeEncounter(index=quest.defeated){
+  activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=0;});
   if(active){
    const z=active.z;enemy.position.set(path(z),height(path(z),z),z);
-   enemy.scale.setScalar([.84,1.18,1.55,1.37,1.62][quest.defeated]);
-   ember.color.setHex([0x74392e,0x9c4429,0x92331e,0x514c41,0x332657][quest.defeated]);
-   for(const w of wings)w.children[0].material.color.setHex([0xa5523e,0xbc673f,0xb94425,0xd19742,0x864db4][quest.defeated]);
+   enemy.scale.setScalar([.84,1.18,1.55,1.37,1.62][index]);
+   ember.color.setHex([0x74392e,0x9c4429,0x92331e,0x514c41,0x332657][index]);
+   for(const w of wings)w.children[0].material.color.setHex([0xa5523e,0xbc673f,0xb94425,0xd19742,0x864db4][index]);
   }
   enemy.visible=active!==null;
  }
@@ -522,19 +549,37 @@ export async function start(){
   marker.hidden=!inView;
   if(inView)marker.style.transform='translate3d('+((projected.x*.5+.5)*innerWidth).toFixed(0)+'px,'+((.5-projected.y*.5)*innerHeight).toFixed(0)+'px,0)';
  }
+ let lastScan=-Infinity,nearbyRematch=-1;
+ function checkRespawn(now){
+  if(now-lastScan<160)return;
+  lastScan=now;
+  if(activeIndex<quest.defeated&&active&&distanceToEnemy()>12)placeEncounter();
+  const p=hero.position,time=Date.now();
+  let found=-1, distance=9;
+  for(let i=0;i<quest.defeated;i++){
+   const z=encounters[i].z,d=Math.hypot(p.x-path(z),p.z-z);
+   if(d<distance){found=i;distance=d;}
+  }
+  nearbyRematch=found;
+  if(engaged||activeIndex<quest.defeated||active&&distanceToEnemy()<9)return;
+  if(found>=0&&respawnIn(quest,found,time)===0)placeEncounter(found);
+ }
  const updateText=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value;};
  function updateHUD(){
   const campNow=atCamp();
-  updateText('goal',active?'Fight '+(quest.defeated+1)+'/'+encounters.length+' · '+active.name+' · '+Math.ceil(distanceToEnemy())+' m':'Route complete · The Vale is safe');
+  if(actionUntil&&performance.now()>actionUntil){actionUntil=0;$('action-note').textContent='';}
+  updateText('goal',active?(activeIndex<quest.defeated?'Rematch':'Fight '+(quest.defeated+1)+'/'+encounters.length)+' · '+active.name+' · '+Math.ceil(distanceToEnemy())+' m':'Route complete · Boss rematches available');
   const target=active?.name.split(',')[0];
   updateText('boss-marker',target?'◆ '+target:'');
   updateText('route',active
     ?(distanceToEnemy()<5?'Boss ahead':(active.z<hero.position.z?'North toward the Sun Gate':'South toward Emberwatch')+(quest.defeated===3?' · Ashfang is behind the gate':quest.defeated===4?' · Nightshear is past camp':''))
-    :'All five bosses defeated');
+    :'All five bosses defeated · Revisit their lairs for rematches');
+  const wait=nearbyRematch<0?0:respawnIn(quest,nearbyRematch,Date.now());
+  updateText('respawn',wait>0?encounters[nearbyRematch].name.split(',')[0]+' returns in '+Math.ceil(wait/1000)+'s':'');
   updateText('battle',!health[0]?'Defeated · return to Emberwatch':active&&engaged?(breath>0?'DODGE · Dragonfire incoming':active.name+' · '+hp+' HP'):'Follow the trail into the Vale');
   updateText('party','Party HP '+health.map(Math.ceil).join(' · ')+' | Bond '+bond+(form>0?' | Dragon '+Math.ceil(form)+'s':''));
   updateText('pawns',companions.map((a,i)=>['Vanguard','Ranger','Warden'][i]+': '+(a.poseTimer>0?['Slash','Loose arrow','Cast heal'][i]:a.intent)).join(' · '));
-  updateText('gear',quest.gold+' gold · Ward '+quest.ward+(quest.defeated>=3?' · Embercrest relic':'')+(!active?' · Hollow Crown relic':''));
+  updateText('gear',quest.gold+' gold · Ward '+quest.ward+(quest.defeated>=3?' · Embercrest relic':'')+(quest.defeated===encounters.length?' · Hollow Crown relic':''));
   const b=$('forge');b.disabled=!canForge(quest,campNow&&!engaged);
   updateText('forge',quest.ward>=3?'Ward maxed':'Forge ward · '+wardCost(quest)+' G');
  }
@@ -544,6 +589,7 @@ export async function start(){
   const ms=last?now-last:0,dt=min(.08,ms/1000);last=now
   let x=dx+keys.has('KeyD')-keys.has('KeyA'),z=dy+keys.has('KeyS')-keys.has('KeyW')
   const p=hero.position;
+  checkRespawn(now);
   if(active && distanceToEnemy()<5 && health[0])engaged=true;
   if(engaged && health[0] && mode===2){
    const range=distanceToEnemy();
