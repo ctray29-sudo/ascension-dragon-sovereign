@@ -1,0 +1,2 @@
+# Portrait iPad smoke test — 2026-12-15
+User reports all five checks passed on the published portraits preview: female loads, male loads, touch rotation, zoom, FPS above 30. Exact runtime revision, test duration, frame-time distribution, thermal behavior and visual quality not independently verified. This validates a head portrait experiment only, not full-body rigs, armor, animation or four-member combat. No additional Codex usage for preview publication.
