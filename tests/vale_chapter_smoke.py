@@ -55,6 +55,7 @@ with sync_playwright() as p:
         page.keyboard.up(code)
     load()
     page.wait_for_function("document.querySelector('#view').dataset.character==='dragonbound' && document.querySelector('#view').dataset.vanguard==='textured' && document.querySelector('#view').dataset.ranger==='textured' && document.querySelector('#view').dataset.warden==='textured'",timeout=20000)
+    assert int(page.locator("#view").get_attribute("data-rig-batches"))>=20
     if os.environ.get("VALE_SCREENSHOT"):
         page.mouse.move(1070,460)
         page.mouse.down()

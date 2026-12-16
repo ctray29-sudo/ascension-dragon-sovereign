@@ -1,5 +1,6 @@
 import * as T from './three.js'
 import {makeMantle} from './mantle.mjs'
+import {batchRig} from './rig-batches.mjs'
 import {buildFieldKit} from './field-kits.mjs'
 import {buildRaiment} from './warden-raiment.mjs'
 import {buildDuelist} from './duelist.mjs'
@@ -364,7 +365,8 @@ function traveler(role=0){
   if(fieldKit)fieldKit.materials.shell.color.setHex(spec.dye==='original'?(role===1?0x687781:0x3e5946):palette[0]);
   skin.color.setHex(skins[spec.skin]??originals[4]);hair.color.setHex(hairColors[spec.hair]??originals[5]);
  }
- return {hero,headPivot,placeholder,tailor,pose(dt,speed,time,action=0,dodgePose=0,roll=0,variant=null){
+ const batched=batchRig(T,rig,new Set([cape,duelistFur]));
+ return {hero,headPivot,placeholder,tailor,batched,pose(dt,speed,time,action=0,dodgePose=0,roll=0,variant=null){
   stride+=dt*speed*10
     legs.forEach((leg,i)=>{
    const swing=sin(stride+i*PI);
@@ -441,7 +443,9 @@ export async function start(){
  const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),leader=traveler();
  const {hero,pose}=leader;canvas.dataset.dragonboundKit='duelist';
  const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow',action:'',special:0}));
- const party=[leader,...companions],portraitLabels=['character','vanguard','ranger','warden'];
+ const party=[leader,...companions];
+ canvas.dataset.rigBatches=String(party.reduce((sum,pawn)=>sum+pawn.batched,0));
+ const portraitLabels=['character','vanguard','ranger','warden'];
  const portraits={female:null,male:null};
  const headSlots=party.map(()=>({female:null,male:null}));
  const portraitSkin={warm:0xe5bd9a,deep:0x98694c};
@@ -1005,7 +1009,8 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    'p95 '+p95.toFixed(1)+' ms · '+info.render.calls+' calls',
    'View '+Math.round(yaw*180/PI)+'° / '+Math.round(pitch*180/PI)+'°',
    info.render.triangles+' triangles · '+info.memory.textures+' textures',
-   'First frame '+Math.round(loaded)+' ms · losses '+losses
+   'First frame '+Math.round(loaded)+' ms · losses '+losses,
+   canvas.dataset.rigBatches+' static rig draws combined'
   ].join('\n')
   fast=average<25?fast+1:0
   const next=clamp(scale+(average>36?-.1:fast>=3?.05:0),.6,1)

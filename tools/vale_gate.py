@@ -9,7 +9,7 @@ p = argparse.ArgumentParser()
 p.add_argument("--site", type=Path, help="staged static output (does not deploy)")
 args = p.parse_args()
 checks = [
-    ("combat and save regressions", ["node", "--test", "tests/chapter.mjs", "tests/game.mjs", "tests/vale_chains.mjs", "tests/glassfire.mjs", "tests/impact.mjs", "tests/crucible.mjs", "tests/appearance.mjs", "tests/mantle.mjs", "tests/duelist.mjs", "tests/warden-raiment.mjs", "tests/field-kits.mjs"]),
+    ("combat and save regressions", ["node", "--test", "tests/chapter.mjs", "tests/game.mjs", "tests/vale_chains.mjs", "tests/glassfire.mjs", "tests/impact.mjs", "tests/crucible.mjs", "tests/appearance.mjs", "tests/mantle.mjs", "tests/duelist.mjs", "tests/warden-raiment.mjs", "tests/field-kits.mjs", "tests/rig-batches.mjs"]),
     ("checkpoint integrity", ["python3", "-B", "tools/checkpoint.py"]),
     ("checkpoint regressions", ["python3", "-B", "tests/checkpoint_test.py"]),
     ("patch whitespace", ["git", "diff", "--check"]),
@@ -18,7 +18,7 @@ checks = [
 start = time.monotonic()
 if args.site:
     mapping = {"valley/combat.html": "index.html"}
-    for name in ("combat.js", "ashfang.mjs", "glassfire.mjs", "impact.mjs", "crucible.mjs", "appearance.mjs", "mantle.mjs", "duelist.mjs", "warden-raiment.mjs", "field-kits.mjs", "chapter.mjs", "chains.mjs", "dragonbound.js", "three.js", "THREE-LICENSE.txt",
+    for name in ("combat.js", "ashfang.mjs", "glassfire.mjs", "impact.mjs", "crucible.mjs", "appearance.mjs", "mantle.mjs", "duelist.mjs", "warden-raiment.mjs", "field-kits.mjs", "rig-batches.mjs", "chapter.mjs", "chains.mjs", "dragonbound.js", "three.js", "THREE-LICENSE.txt",
                  "aerial_grass_rock.webp", "rocky_trail.webp", "dusk.webp"):
         mapping["valley/" + name] = name
     for name in ("female.bin", "young_lightskinned_female_diffuse.webp", "bluegreen_eye.webp",

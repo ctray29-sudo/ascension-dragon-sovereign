@@ -30,3 +30,6 @@ The Dragonbound duelist outfit replaces bulky torso and shoulder pieces with a s
 Warden now wears fitted ivory-and-blue raiment with independently moving skirt panels. Sanctuary has a distinct two-arm staff cast and a rising secondary sigil, suppressed in reduced motion. Healing, timing and save rules are unchanged.
 
 Vanguard wears a fitted steel-and-slate kit with an articulated kite shield that lifts for Intercept. Ranger wears a slimmer green field coat with a visible quiver strap and short drape that does not get in the way of the bow. Their in-game dye options still apply to the new outer shells.
+
+## Rendering budget
+For the same all-four-portraits opening view (Balanced, 1180×820, fixed simulation time, Chromium/WebGL), static joint batching reduced draw calls from 236 to 216 with the same 186,912 rendered triangles. The rig construction combined 56 static parts across the full party. Dyes, articulated joints and effects remain separate where needed. This metric is not FPS, device compatibility, or a thermal test. To repeat it, run `CHROMIUM_EXECUTABLE=/path/to/chromium python3 -B tests/rig_render_measure.py /path/to/6c2a3fd-checkout /path/to/candidate-checkout`.
