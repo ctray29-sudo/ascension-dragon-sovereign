@@ -34,3 +34,6 @@ Begin as an ordinary adventurer and ascend toward godlike power, challenging anc
 
 ## Approved hybrid endgame
 Combine character leveling, equipment and skill mastery, prestige bonuses and unlimited Ascension ranks. Preserve earned progression; avoid mandatory daily chores and repetitive grinding. Favor meaningful mechanical unlocks and bounded combat scaling over uncontrolled stat inflation. Proposed activities: Infinite Abyss, Sovereign Hunts, Divine Raids, Realm Conquest, Ascension Trials and Dimensional Rifts. Develop after core gameplay stability; exact thresholds, rewards and balance pending. Not implemented.
+
+## Approved combat controls
+Landscape touch interface with instant switching between manual control, assisted automatic basic attacks with manual movement and skills, and fully automatic combat including positioning, targeting, skills and defensive actions. Manual input overrides automation. All modes share combat rules. Proposed rotatable third-person camera, adjustable zoom, lock-on and customizable button placement. Exploration remains player-directed initially. Test touch ergonomics, mode transitions and iPad performance. Not implemented in integrated gameplay.
