@@ -9,4 +9,14 @@ Design references: WORLD-PROGRESSION.md, CLASS-COMBAT-DESIGN.md, CHARACTER-CUSTO
 5. Progression: hybrid equipment, crafting, earned summons, mastery, flexible class evolution, dragon companions.
 6. Expansion: regions, story Rise of the Sovereign, mounts, flight, aerial combat, hybrid infinite endgame. Flight gated on device performance.
 
-Execution: bounded Codex batches, maximum two concurrent agents, no paid credits or new paid services, preserve main branch, document tests and blockers. Quota is not programmatically monitored. Start with engine feasibility and minimal playable slice, not all features simultaneously. Existing 2D prototypes are not proof of 3D readiness. Roadmap is proposed implementation ordering, not completed work.
+## Next playable milestones (approved direction)
+
+These are three new milestones, separate from the existing current-preview progress bar. They are targets, not completed features. Use the private Vale and actual gameplay screenshots or clips as evidence, not a separate character gallery.
+
+1. **Presentable high-fantasy visuals.** Use Aion 2 and Dragon’s Dogma as art direction, not a promise of matching their detail. Improve character silhouettes, fitted armor and robes, faces/hair and lighting in the actual Vale. First finish the Ranger and Warden visual pass; then verify all four characters are recognizable at gameplay distance and that outfits hold together while idle, walking, attacking and dodging. Retain independent customization goals and the iPad performance target.
+2. **Distinct skills and readable, flashy combos.** Add timed skill chains with visible starts, hits and finishes, not repeated basic swings. First get two mechanically distinct combo chains working in the same encounter. Then show that each pawn uses a recognizable role skill on its own. Manual and Auto use the same cooldowns and hit rules. Verify touch activation, hit feedback, readable effects at reduced quality, damage/interrupt behavior, and that Auto never takes steering away from the player.
+3. **Distinct bosses.** Start by rebuilding one existing dragon’s silhouette, animations, and one unmistakable telegraphed attack or phase. Verify the fight in Manual and Auto, with a fair dodge window and the existing rematch and save behavior. After that proof, apply different silhouettes and mechanics to the other bosses rather than recoloring the same model.
+
+Keep scope contained by validating one polished encounter before rolling these patterns across the Vale. Bring the existing iPad acceptance check forward before calling a build release-ready.
+
+Execution: use bounded direct Dot batches, no Codex or ChatGPT Work delegation without Tre’s explicit permission, no paid services or assets, preserve main and existing saves. Follow VALE-OPERATIONS.md for verification. Keep process work to at most 10% of development effort. Report tested outcomes, not progress guesses.
