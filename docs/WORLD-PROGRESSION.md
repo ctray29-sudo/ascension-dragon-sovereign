@@ -28,3 +28,6 @@ Proposed bosses: climbable dragons, breakable titan armor, summoning sorcerers, 
 
 ## Approved pawn recruitment
 Support all three approaches: create all three pawns, recruit authored companions through exploration and quests, or freely mix custom and recruited pawns. Party remains hero plus permanent main pawn and two interchangeable companions. All support independent appearance customization, equipment and class mastery. Proposed personality tendencies: aggressive, protective, supportive, balanced. Proposed bonds, companion quests, enemy knowledge and coordinated attacks. Preserve companion progression when benched. No online recruitment dependency required. Implementation and balancing pending.
+
+## Approved story direction: Rise of the Sovereign
+Begin as an ordinary adventurer and ascend toward godlike power, challenging ancient deities, dragons and rival sovereigns. Story supports any class, gender and appearance. Proposed narrative pacing: skippable dialogue, minimal interruption to exploration, meaningful milestones. Detailed lore, quests and implementation pending.
