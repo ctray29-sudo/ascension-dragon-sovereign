@@ -1,0 +1,2 @@
+# Approved character aesthetic
+Modern realistic rendering, medieval high-fantasy outfits only. Dragon's Dogma and Aion 2 are visual inspirations. Ornate armor, leather, robes, enchanted accessories and distinct class silhouettes. No contemporary streetwear, modern military or futuristic clothing. User liked Mint visual examples, considered Ara acceptable, rejected shown Sketchfab examples. These are visual preferences, not approval of specific asset licenses or imports. Preserve independently customizable male/female characters and require visual approval before expansion.
