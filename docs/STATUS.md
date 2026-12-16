@@ -1,5 +1,9 @@
 # Development status
 
+## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
+
+Direct development batch, about 5 active minutes. The existing valley combat entry now has one continuous three-encounter route, camp upgrades, Manual/Assist/Auto, boss telegraphs and an isolated autosave. [Gameplay, test evidence and limitations](VALE-CHAPTER.md). Five new Node tests, eleven existing game tests and one Chromium functional smoke passed. No production deployment. Realistic rigged characters, full customization/class evolution, flight and physical iPad sign-off remain open. Next bounded batch: one improved rigged character in the playable Vale, approximately 20–25 active minutes for the first art integration pass. The cross-project percentages below are historical and do not represent game release readiness.
+
 **2026-12-16 · 77% complete · 23 of 30 milestones · 420–845 active minutes remaining**
 
 Earlier cycle only · Titan independently reviewed changes since the [development baseline](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/70af5db04d1ba540276063149450aacead5c0cf7). **56 automated tests passed, 0 failed.** The Chromium smoke suite also passed. Physical iPad Safari testing remains open. No production deployment.

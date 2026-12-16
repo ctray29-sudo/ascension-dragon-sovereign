@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14232c">
-<title>Ascension · Vale Combat Lab</title>
+<title>ASCENSION · Vale of Embers</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#14232c;color:#fff9e6;font:14px system-ui;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -13,7 +13,7 @@ header,footer{position:absolute;left:max(22px,env(safe-area-inset-left));right:m
 header{top:max(16px,env(safe-area-inset-top))}footer{bottom:max(18px,env(safe-area-inset-bottom));align-items:end}
 small{letter-spacing:.28em;color:#ffdea1;font-size:11px;font-weight:bold}
 h1{font:normal clamp(20px,3vw,34px) Georgia,serif;margin:3px 0 6px}
-#goal{font-size:13px}
+#goal{font-size:13px;color:#ffe098} #party,#gear,#log{font-size:12px;margin-top:3px} #log{color:#ffc784} button:disabled{opacity:.53;cursor:default} #save-note{letter-spacing:0}
 nav,button{pointer-events:auto}
 nav{text-align:right}
 button{min-height:44px;padding:0 14px;color:#fff5da;background:#0f1b29b8;border:1px solid #f6dba560;border-radius:6px;font:600 13px system-ui;cursor:pointer}
@@ -29,12 +29,12 @@ button[aria-pressed=true]{background:#f9dda4;color:#35261b}
 <body>
 <canvas id="view" aria-label="Third-person valley. Drag to look, move using the joystick or WASD."></canvas>
 <main>
-<header><div><small>ASCENSION</small><h1>Vale of Embers</h1><div id="goal"></div><div id="battle"></div></div>
+<header><div><small>ASCENSION</small><h1>Vale of Embers</h1><div id="goal"></div><div id="battle"></div><div id="party"></div><div id="gear"></div><div id="log" role="status"></div><small id="save-note"></small></div>
 <nav aria-label="Graphics quality"><button>Performance</button> <button aria-pressed="true">Balanced</button> <button>Cinematic</button>
 <div><output id="fps">Measuring frames…</output> <button id="stats" aria-expanded="false">Stats</button></div>
 <div id="metrics" hidden></div></nav></header>
 <footer><div id="pad" role="group" aria-label="Movement joystick"><div id="stick"></div></div>
-<div><button id="attack">Strike</button> <button id="skill">Assault</button> <button id="ult">Dragon form</button> <button id="auto">Auto: off</button></div><button id="reset">Return to trail</button></footer>
+<div><button id="attack">Strike</button> <button id="skill">Assault</button> <button id="ult">Dragon form</button> <button id="dodge">Dodge</button> <button id="auto">Manual</button></div><div><button id="forge">Forge ward</button> <button id="reset">Return to camp</button></div></footer>
 <div id="notice" role="status">Lighting the valley…</div>
 </main>
 <script type="module">

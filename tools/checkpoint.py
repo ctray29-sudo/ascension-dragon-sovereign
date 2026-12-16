@@ -10,7 +10,9 @@ MANIFEST = ROOT / 'docs' / 'checkpoint.json'
 FILES = ('AGENTS.md', 'phaser-lab.html', 'docs/ENGINE.md', 'docs/NOVA-2.md',
          'docs/RESUME.md', 'docs/STATUS.md', 'docs/PROGRESS.md', 'docs/SCOUT.md', 'docs/SKILLS.md',
          'docs/SKILL-SECURITY.md', 'tests/game.mjs', 'tests/smoke.py', 'tests/capabilities.mjs',
-         'tools/checkpoint.py', 'tests/checkpoint_test.py')
+         'tools/checkpoint.py', 'tests/checkpoint_test.py', 'docs/VALE-CHAPTER.md',
+         'valley/combat.html', 'valley/combat.js', 'valley/chapter.mjs',
+         'tests/chapter.mjs', 'tests/vale_chapter_smoke.py')
 TYPES = {'assets': {'.webp', '.png', '.md'}, 'nova': {'.html', '.mjs', '.css'}}
 
 

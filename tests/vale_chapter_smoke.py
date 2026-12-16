@@ -1,0 +1,83 @@
+"""Run from the repo root using Python Playwright and system Chromium."""
+import json
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1] / "valley"
+ORIGIN = "https://vale-test.invalid/"
+KEY = "ascension:vale-chapter:v1"
+
+def route(r):
+    path = (ROOT / r.request.url.removeprefix(ORIGIN)).resolve()
+    if r.request.url.startswith(ORIGIN) and path.parent == ROOT and path.is_file():
+        r.fulfill(path=path)
+    else:
+        r.abort()
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE","/usr/bin/chromium"), args=["--enable-unsafe-swiftshader"])
+    page = browser.new_page(viewport={"width":1180,"height":820},has_touch=True)
+    page.route("**/*",route)
+    errors = []
+    page.on("pageerror",lambda exc:errors.append(str(exc)))
+    page.add_init_script("""{
+      localStorage.setItem('ascension2','disposable legacy sentinel');
+      const render=window.requestAnimationFrame.bind(window);
+      let next, clock=0, frames=0, stepping=false;
+      const real=WebGL2RenderingContext.prototype;
+      for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
+        const fn=real[name];real[name]=function(...args){if(!stepping)return fn.apply(this,args);};
+      }
+      window.requestAnimationFrame=f=>{
+        if(f.name!=='frame')return render(f);
+        if(frames++<2)return render(t=>{clock=t;f(t);});
+        next=f;
+      };
+      window.steppingReady=()=>!!next;
+      window.step=n=>{stepping=true;for(let i=0;i<n;i++)next(clock+=80);stepping=false;};
+    }""")
+    def load():
+        page.goto(ORIGIN+"combat.html",wait_until="domcontentloaded")
+        page.wait_for_function("window.steppingReady()",timeout=60000)
+        assert not errors,errors
+    def step(n): page.evaluate("n=>step(n)",n)
+    def click(id): page.locator("#"+id).dispatch_event("click")
+    def move(code,n):
+        page.keyboard.down(code)
+        step(n)
+        page.keyboard.up(code)
+    load()
+    if os.environ.get("VALE_SCREENSHOT"): page.screenshot(path=os.environ["VALE_SCREENSHOT"])
+    assert "Ash Wyrmling" in page.inner_text("#goal")
+    assert page.locator("#forge").is_disabled()
+    move("w",20)
+    assert "510 HP" in page.inner_text("#battle")
+    click("attack"); step(1)
+    assert "478 HP" in page.inner_text("#battle")
+    click("auto"); assert page.inner_text("#auto")=="Assist"
+    click("auto"); assert page.inner_text("#auto")=="Auto"
+    step(420)
+    assert "Cinder Drake" in page.inner_text("#goal"),page.inner_text("#battle")
+    assert "55 gold" in page.inner_text("#gear")
+    click("reset"); step(1); assert page.locator("#forge").is_enabled()
+    click("forge"); step(1); assert "5 gold · Ward 1" in page.inner_text("#gear")
+    assert page.evaluate("localStorage.getItem('ascension2')")=="disposable legacy sentinel"
+    saved=json.loads(page.evaluate("key=>localStorage.getItem(key)",KEY))
+    assert (saved["defeated"],saved["ward"])==(1,1)
+    page.reload()
+    page.wait_for_function("window.steppingReady()",timeout=60000)
+    assert "Cinder Drake" in page.inner_text("#goal")
+    assert "5 gold · Ward 1" in page.inner_text("#gear")
+    click("auto"); click("auto")
+    move("w",49); move("a",13); step(460)
+    assert "Vhalar" in page.inner_text("#goal"),page.inner_text("#battle")
+    move("w",27); move("d",7); step(620)
+    assert "Chapter complete" in page.inner_text("#goal"),page.inner_text("#battle")
+    assert "Embercrest" in page.inner_text("#gear")
+    assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).defeated",KEY)==3
+    page.set_viewport_size({"width":844,"height":390})
+    assert page.get_by_role("button",name="Dodge").is_visible()
+    assert not errors,errors
+    print("Vale chapter Chromium smoke passed: three encounters, rewards, forge, reload, responsive controls and legacy isolation.")
+    browser.close()

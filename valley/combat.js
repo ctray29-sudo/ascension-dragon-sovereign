@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -307,24 +308,79 @@ export async function start(){
  const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),{hero,pose}=traveler()
  const companions=[traveler(1),traveler(2),traveler(3)];
  const enemy=new T.Group();scene.add(enemy);
- const body=mesh(enemy,new T.SphereGeometry(1,16,12),lambert(0x873c36),0,1,0);body.scale.set(1.1,.85,1.7);
- mesh(enemy,new T.ConeGeometry(.5,1.5,5),lambert(0xb57b48),0,2,0);
+ const ember=lambert(0x74392e),horn=lambert(0xe1b177);
+ const body=mesh(enemy,new T.SphereGeometry(1,14,10),ember,0,1,0);body.scale.set(.78,.62,1.28);
+ const head=mesh(enemy,new T.SphereGeometry(.48,12,8),ember,0,1.43,1.07);head.scale.set(.88,.8,1.3);
+ for(const side of [-1,1]){
+  mesh(enemy,new T.ConeGeometry(.11,.62,6),horn,side*.26,1.88,.95).rotation.x=-.48;
+  for(const z of [-.66,.55]){const leg=mesh(enemy,new T.BoxGeometry(.28,.8,.34),ember,side*.57,.49,z);leg.rotation.x=.16;}
+ }
+ mesh(enemy,new T.ConeGeometry(.36,2.2,8),ember,0,.95,-1.89).rotation.x=-PI/2;
+ const wings=[-1,1].map(side=>{
+  const group=new T.Group();enemy.add(group);group.position.set(side*.52,1.3,.2);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute([
+   0,0,0,side*2.06,1.18,-.5,side*1.6,.02,-1.18,
+   0,0,0,side*1.6,.02,-1.18,side*.41,-.33,-.93
+  ],3));geo.computeVertexNormals();
+  mesh(group,geo,new T.MeshLambertMaterial({color:0xa5523e,side:T.DoubleSide}));
+  return group;
+ });
  const pulse=mesh(scene,new T.TorusGeometry(1,.06,6,32),new T.MeshBasicMaterial({color:0xffc36a}));pulse.rotation.x=-PI/2;pulse.visible=false;
- let hp=1500,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,auto=false,flash=0;
- function strike(skill){if(hp<=0||!health[0]||cd>0||hero.position.distanceTo(enemy.position)>5)return;if(skill&&bond<30)return;bond=skill?bond-30:min(100,bond+15);hp=max(0,hp-(skill?65:25)*(form>0?2:1));cd=skill?1.4:.65;flash=.3;}
- $('attack').onclick=()=>strike(false);$('skill').onclick=()=>strike(true);$('ult').onclick=()=>{if(bond>=100&&form<=0&&health[0]){bond=0;form=8;}};
- $('auto').onclick=()=>{$('auto').textContent='Auto: '+((auto=!auto)?'on':'off');};
- function battleReset(){hp=1500;health=[100,100,100,100];bond=form=cd=tick=flash=0;auto=false;$('auto').textContent='Auto: off';enemy.visible=true;enemy.position.set(path(3),height(path(3),3),3);}
- battleReset();
+ const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
+ let {state:quest,writable}=readChapter(storage),active=next(quest), engaged=false;
+ let hp=0,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,flash=0,dodge=0,breath=0,mode=0;
+ const modes=['Manual','Assist','Auto'];
+ const campZ=12, campX=path(campZ);
+ const camp=mesh(scene,new T.CylinderGeometry(1.35,1.56,.44,9),horn,campX,height(campX,campZ)+.2,campZ);
+ mesh(camp,new T.OctahedronGeometry(.43),new T.MeshBasicMaterial({color:0xffd47d}),0,.83,0);
+ const atCamp=()=>Math.hypot(hero.position.x-campX,hero.position.z-campZ)<3.1;
+ const distanceToEnemy=()=>Math.hypot(hero.position.x-enemy.position.x,hero.position.z-enemy.position.z);
+ function save(){
+  writable=writeChapter(storage,quest,writable);
+  $('save-note').textContent=writable?'Checkpoint saved':'Session only · save unavailable';
+ }
+ if(!writable)$('save-note').textContent='Session only · existing save protected';
+ function finish(){
+  if(!active || hp>0)return;
+  const {gold,name}=active;
+  quest=victory(quest,quest.defeated);save();
+  $('log').textContent=name+' defeated · +'+gold+' gold'+(!next(quest)?' · Embercrest earned':'');
+  placeEncounter();
+ }
+ function strike(skill){
+  if(!engaged||!active||!health[0]||cd>0||distanceToEnemy()>4.8||skill&&bond<30)return;
+  bond=skill?bond-30:min(100,bond+15);
+  hp=max(0,hp-(skill?74:32)*(form>0?2:1));
+  cd=skill?1.35:.62;flash=.3;finish();
+ }
+ function transform(){if(engaged&&bond>=100&&form<=0&&health[0]){bond=0;form=8;}}
+ function evade(){if(engaged&&health[0]&&!dodge)dodge=.92;}
+ $('attack').onclick=()=>strike(false);$('skill').onclick=()=>strike(true);$('ult').onclick=transform;$('dodge').onclick=evade;
+ $('auto').onclick=()=>{$('auto').textContent=modes[mode=(mode+1)%modes.length];};
+ $('forge').onclick=()=>{
+  const previous=quest;quest=forge(quest,atCamp()&&!engaged);
+  if(quest!==previous){save();$('log').textContent='Ember ward forged · enemy damage reduced';}
+ };
+ function placeEncounter(){
+  active=next(quest);hp=active?.hp??0;engaged=false;tick=breath=flash=0;
+  if(active){
+   const z=active.z;enemy.position.set(path(z),height(path(z),z),z);
+   enemy.scale.setScalar([.84,1.18,1.55][quest.defeated]);
+  }
+  enemy.visible=active!==null;
+ }
+ placeEncounter();
  const keys=new Set(),stick=$('stick'),pad=$('pad')
  let yaw=0,pitch=.125,dx=0,dy=0,moveId=null,lookId=null,lx,ly
  function release(){
   moveId=lookId=null;dx=dy=0;stick.style.transform='';keys.clear()
  }
  function reset(){
-  release();yaw=0;pitch=.125;hero.position.set(path(9),0,9);hero.rotation.y=0
+  release();yaw=0;pitch=.125;hero.position.set(campX,height(campX,campZ),campZ);hero.rotation.y=0;
+  companions.forEach(({hero: pawn},i)=>{const x=campX+(i-1)*1.1,z=campZ+1.8;pawn.position.set(x,height(x,z),z);});
  }
- reset();$('reset').onclick=()=>{reset();battleReset();}
+ reset();$('reset').onclick=()=>{reset();health=[100,100,100,100];bond=form=cd=dodge=0;placeEncounter();$('log').textContent='Party rested at Emberwatch';}
  function move(e){
   if(moveId!==e.pointerId)return
   const r=pad.getBoundingClientRect(),radius=r.width*.32
@@ -379,25 +435,74 @@ export async function start(){
  canvas.addEventListener('webglcontextrestored',()=>{
   paused=false;pause();$('notice').textContent=''
  })
+ const updateText=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value;};
+ function updateHUD(){
+  const campNow=atCamp();
+  updateText('goal',active?'Chapter '+(quest.defeated+1)+'/3 · '+active.name+' · '+Math.ceil(distanceToEnemy())+' m':'Chapter complete · The Vale is safe');
+  updateText('battle',!health[0]?'Defeated · return to Emberwatch':active&&engaged?(breath>0?'DODGE · Dragonfire incoming':active.name+' · '+hp+' HP'):'Follow the trail into the Vale');
+  updateText('party','Party HP '+health.map(Math.ceil).join(' · ')+' | Bond '+bond+(form>0?' | Dragon '+Math.ceil(form)+'s':''));
+  updateText('gear',quest.gold+' gold · Ward '+quest.ward+(!active?' · Embercrest relic':''));
+  const b=$('forge');b.disabled=!canForge(quest,campNow&&!engaged);
+  updateText('forge',quest.ward>=3?'Ward maxed':'Forge ward · '+wardCost(quest)+' G');
+ }
  function frame(now){
   requestAnimationFrame(frame)
   if(paused||document.hidden)return
   const ms=last?now-last:0,dt=min(.08,ms/1000);last=now
-  const x=dx+keys.has('KeyD')-keys.has('KeyA'),z=dy+keys.has('KeyS')-keys.has('KeyW')
-  const speed=min(1,Math.hypot(x,z)),p=hero.position
+  let x=dx+keys.has('KeyD')-keys.has('KeyA'),z=dy+keys.has('KeyS')-keys.has('KeyW')
+  const p=hero.position;
+  if(active && distanceToEnemy()<5 && health[0])engaged=true;
+  if(engaged && health[0] && mode===2 && Math.hypot(x,z)<.085){
+   const dir=Math.atan2(p.x-enemy.position.x,p.z-enemy.position.z)-yaw;
+   if(breath>0 && distanceToEnemy()<5){
+    x=sin(dir);z=cos(dir);if(breath<.38)evade();
+   }else if(distanceToEnemy()>3.2){x=-sin(dir);z=-cos(dir);}
+  }
+  const speed=min(1,Math.hypot(x,z))
   if(speed>.085){
    const dir=yaw+Math.atan2(-x,-z)
    hero.rotation.y+=Math.atan2(sin(dir-hero.rotation.y),cos(dir-hero.rotation.y))*min(1,dt*15)
-   p.z=clamp(p.z-cos(dir)*speed*dt*5,-31,26)
-   p.x=clamp(p.x-sin(dir)*speed*dt*5,-13,13)
+   p.z=clamp(p.z-cos(dir)*speed*dt*(dodge>.67?8:5),-31,26)
+   p.x=clamp(p.x-sin(dir)*speed*dt*(dodge>.67?8:5),-13,13)
   }
   pose(dt,speed,now*.001);jewel.rotation.y+=dt;
   companions.forEach((a,i)=>{const q=a.hero.position,tx=p.x+(i-1)*1.1,tz=p.z+1.8;const d=Math.hypot(tx-q.x,tz-q.z);q.x+=(tx-q.x)*min(1,dt*4);q.z+=(tz-q.z)*min(1,dt*4);a.hero.rotation.y=hero.rotation.y;a.hero.visible=health[i+1]>0;a.pose(dt,min(1,d),now*.001);});
-  cd=max(0,cd-dt);form=max(0,form-dt);flash=max(0,flash-dt);hero.scale.setScalar(form>0?1.25:1);
-  const near=p.distanceTo(enemy.position)<5;
-  if(hp>0&&health.some(v=>v>0)&&near){if(auto){if(bond>=100&&!form&&health[0]){bond=0;form=8;}else strike(form>0&&bond>=30);}tick+=dt;if(tick>=1.2){tick=0;hp=max(0,hp-(health[1]?20:0)-(health[2]?29:0));if(health[3]){const i=health.indexOf(Math.min(...health.filter(v=>v>0)));health[i]=min(100,health[i]+18);}const i=health[1]>0?1:health.findIndex(v=>v>0);if(i>=0)health[i]=max(0,health[i]-22);flash=.3;}}
-  enemy.visible=hp>0;pulse.visible=flash>0&&hp>0;pulse.position.copy(enemy.position);pulse.position.y+=.15;pulse.scale.setScalar(1+(.3-flash)*4);
-  $('battle').textContent=(hp===0?'Victory!':health.every(v=>!v)?'Defeat':near?'Dragon HP '+hp:'Approach the dragon')+' | Party HP '+health.join('/')+' | Bond '+bond+' | Form '+Math.ceil(form)+'s';
+  cd=max(0,cd-dt);form=max(0,form-dt);dodge=max(0,dodge-dt);flash=max(0,flash-dt);
+  hero.scale.setScalar(form>0?1.25:1);
+  if(engaged&&active&&health[0]){
+   if(mode===2&&bond>=100)transform();
+   if(mode>0&&breath===0)strike(mode===2&&bond>=30);
+   if(engaged && (tick+=dt)>=1.2){
+    tick=0;
+    if(distanceToEnemy()<6){
+     hp=max(0,hp-(health[1]?17:0)-(health[2]?24:0));flash=.3;
+    }
+    const alive=health.map((v,i)=>({v,i})).filter(x=>x.v>0).sort((a,b)=>a.v-b.v);
+    if(health[3]&&alive.length)health[alive[0].i]=min(100,alive[0].v+9);
+    finish();
+    if(engaged && distanceToEnemy()<5.3)breath=.73;
+   }
+   if(breath>0){
+    breath-=dt;
+    if(breath<=0){
+     breath=0;
+     if(active&&distanceToEnemy()<5 && dodge<=.43){
+      const damage=defense(quest,active.damage);
+      health[0]=max(0,health[0]-damage);
+      if(health[1])health[1]=max(0,health[1]-Math.ceil(damage/2));
+     }
+    }
+   }
+  }
+  wings.forEach((w,i)=>w.rotation.z=(i===0?-1:1)*(sin(now*.005)*.15+(breath>0?.34:0)));
+  const ring=breath>0;
+  pulse.visible=!!active&&(ring||flash>0);
+  if(pulse.visible){
+   pulse.position.copy(enemy.position);pulse.position.y+=.25;
+   pulse.material.color.setHex(ring?0xff5c37:0xffc36a);
+   pulse.scale.setScalar(ring?4.4:1+(.3-flash)*4);
+  }
+  updateHUD();
   const c=camera.position,r=4.2*cos(pitch)
   c.set(p.x+r*sin(yaw),p.y+1.35+4.2*sin(pitch),p.z+r*cos(yaw))
   c.y=max(c.y,height(c.x,c.z)+.52)
@@ -409,8 +514,6 @@ export async function start(){
   }
   if(ms>0){samples.push(ms);elapsed+=ms}
   if(elapsed<750&&ms>0)return
-  const meters=Math.hypot(p.x-targetX,p.z-targetZ)
-  $('goal').textContent=meters<3?'Sun gate reached ✦':'Reach the sun gate  ·  '+Math.ceil(meters)+' m'
   if(!samples.length)return
   const average=elapsed/samples.length
   samples.sort((a,b)=>a-b)
