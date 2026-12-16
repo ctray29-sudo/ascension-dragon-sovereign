@@ -1,0 +1,2 @@
+# Party combat iPad smoke test
+2026-12-15: User reports manual attacks, auto combat, independent pawn attacks, Warden healing, dragon transformation and boss defeat all passed on published party-combat.html. User-reported functional smoke test only; no independent runtime verification, FPS or thermal measurements. Temporary 2D shapes, not integrated 3D combat. Next proposed milestone: integrate party mechanics into isolated 3D valley experiment, preserve original game and avoid paid services.
