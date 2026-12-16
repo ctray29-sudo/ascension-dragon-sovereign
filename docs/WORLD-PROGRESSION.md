@@ -31,3 +31,6 @@ Support all three approaches: create all three pawns, recruit authored companion
 
 ## Approved story direction: Rise of the Sovereign
 Begin as an ordinary adventurer and ascend toward godlike power, challenging ancient deities, dragons and rival sovereigns. Story supports any class, gender and appearance. Proposed narrative pacing: skippable dialogue, minimal interruption to exploration, meaningful milestones. Detailed lore, quests and implementation pending.
+
+## Approved hybrid endgame
+Combine character leveling, equipment and skill mastery, prestige bonuses and unlimited Ascension ranks. Preserve earned progression; avoid mandatory daily chores and repetitive grinding. Favor meaningful mechanical unlocks and bounded combat scaling over uncontrolled stat inflation. Proposed activities: Infinite Abyss, Sovereign Hunts, Divine Raids, Realm Conquest, Ascension Trials and Dimensional Rifts. Develop after core gameplay stability; exact thresholds, rewards and balance pending. Not implemented.
