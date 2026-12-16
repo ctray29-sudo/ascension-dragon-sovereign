@@ -1,6 +1,6 @@
 # Development status
 
-**Region redesign branch**: [One-region direction](REGION-DIRECTION.md) supersedes the earlier roadmaps here. The current live Vale is unchanged. This branch introduces original blackglass Ashfang art, wider combat framing and the Glassfire Sweep phase. Browser coverage checks a touch roll, Auto response and pawn sidestep; the Glassheart reward introduces two camp-switchable combat perks. Physical iPad performance and full encounter polish remain open.
+**Region redesign branch**: [One-region direction](REGION-DIRECTION.md) supersedes the earlier roadmaps here. The current live Vale is unchanged. This branch introduces original blackglass Ashfang art, wider combat framing and the Glassfire Sweep phase. Browser coverage checks a touch roll, Auto response and pawn sidestep; the Glassheart reward introduces two camp-switchable combat perks. Guardbreak and Flame Arc now have distinct poses and bounded impact effects. Physical iPad performance and full encounter polish remain open.
 
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 

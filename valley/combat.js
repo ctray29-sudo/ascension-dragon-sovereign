@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {createImpact, IMPACT_SECONDS} from './impact.mjs'
 import {createAshfang} from './ashfang.mjs'
 import {SWEEP_WARNING,lockSweep,inSweep,sidestep,sweepGeometry} from './glassfire.mjs'
 import {emptyChain, pending, chainHit, assaultCost} from './chains.mjs?v=chains1'
@@ -275,10 +276,10 @@ function traveler(role=0){
  const cloth=new T.PlaneGeometry(1,1,28,24)
  surface(cloth,(p,i)=>{
   const u=p.getX(i)*2,v=.5-p.getY(i)
-  p.setXYZ(i,u*(.27+.16*v),1.43-v*(1.18-.12*u*u+.026*cos(14*u)),.146+.212*v+.055*cos(14*u)*(.5+v))
+  p.setXYZ(i,u*(.27+.16*v),-v*(1.18-.12*u*u+.026*cos(14*u)),.212*v+.036*cos(14*u)*(.5+v))
   return abs(u)>.92||v>.94||v>.83&&v<.89?[1,.59,.14]:[[.13,.31,.12,.12][role]+.06*cos(14*u),[.11,.35,.32,.24][role],[.15,.42,.13,.48][role]]
  })
- const cape=mesh(rig,cloth,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ const cape=mesh(rig,cloth,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),0,1.43,.164)
  for(let i=0;i<9;i++)oval(placeholder,hair,sin(i*2.9)*.035,-.10-i*.059,.218+i*.015,.109-i*.008,.077,.065)
  oval(rig,gilded,0,1.008,.132,.032,.026,.014)
  if(role===1){
@@ -385,7 +386,7 @@ function traveler(role=0){
  const shade=mesh(scene,new T.PlaneGeometry(1.5,1.18),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}))
  shade.rotation.x=-PI/2
  let stride=0
- return {hero,headPivot,placeholder,pose(dt,speed,time,action=0,dodgePose=0,roll=0){
+ return {hero,headPivot,placeholder,pose(dt,speed,time,action=0,dodgePose=0,roll=0,variant=null){
   stride+=dt*speed*10
     legs.forEach((leg,i)=>{
    const swing=sin(stride+i*PI);
@@ -394,20 +395,31 @@ function traveler(role=0){
    arms[i].rotation.x=-leg.rotation.x*.70;
    elbows[i].rotation.x=-.14-(.21+max(0,swing)*.56)*speed;
   });
-  const gesture=sin(Math.PI*min(1,action/.42));
+  const scripted=role===0&&variant&&action>0;
+  const age=scripted?1-min(1,action/IMPACT_SECONDS):0;
+  const gesture=scripted?sin(PI*min(1,age*1.1))**.7:sin(PI*min(1,action/.42));
+  arms[1].rotation.z=0;rig.rotation.y=0;
   if(action>0){
    elbows[1].rotation.x-=.86*gesture;
    if(role===1){arms[0].rotation.x-=.56*gesture;arms[1].rotation.x-=1.64*gesture}
    else if(role===2){arms[0].rotation.x-=1.19*gesture;arms[1].rotation.x-=.9*gesture;arms[1].rotation.z=.65*gesture}
    else if(role===3){arms[0].rotation.x-=.9*gesture;arms[1].rotation.x-=1.35*gesture}
-   else{arms[1].rotation.x-=1.75*gesture}
+   else if(scripted&&variant==='guardbreak'){
+    arms[0].rotation.x-=.98*gesture;arms[1].rotation.x-=2.05*gesture;
+    elbows[0].rotation.x-=.48*gesture;knees[0].rotation.x+=.38*gesture;
+   }else if(scripted&&variant==='flamearc'){
+    rig.rotation.y=(.66-1.56*age)*gesture;
+    arms[1].rotation.x-=(1.13+age*.51)*gesture;
+    arms[1].rotation.z=(.74-age*1.64)*gesture;
+    elbows[1].rotation.x+=.51*gesture;
+   }else{arms[1].rotation.x-=1.75*gesture}
   }else arms[1].rotation.z=0;
   headPivot.rotation.y=role===0?sin(time*.81)*.057:0;
   const phase=roll>0?1-min(1,roll/.48):0,theta=-2*PI*phase;
   rig.rotation.z=role===0&&!roll&&dodgePose>0?.19*sin(PI*min(1,dodgePose/.54)):0;
   rig.rotation.x=roll>0?theta:(role===1?.11:.055)*gesture;
   rig.position.y=roll>0?.77*(1-cos(theta))-.29*sin(PI*phase):0;
-  rig.position.z=roll>0?-.77*sin(theta):0;
+  rig.position.z=roll>0?-.77*sin(theta):scripted&&variant==='guardbreak'?-.27*gesture:0;
   if(roll>0){
    legs.forEach((leg,i)=>{leg.rotation.x=-.75*sin(PI*phase);knees[i].rotation.x=1.34*sin(PI*phase);arms[i].rotation.x=-1.3*sin(PI*phase);elbows[i].rotation.x=-.89*sin(PI*phase);});
   }
@@ -461,7 +473,7 @@ export async function start(){
  });
  const vanguard=1,ranger=2,warden=3;
  const followSlots=[[-1.42,1.55],[-.67,.46],[1.33,1.65]];
- let heroGesture=0;
+ let heroGesture=0,heroAction=null;
  function showPawnAction(i,from,to,strong=false){
   const e=pawnFX[i];e.life=e.duration=strong?.52:.38;
   e.fx.material.color.setHex((strong?[0x9be3ff,0xf6ff9b,0xded1ff]:[0xffce79,0xa9ed75,0x79ddff])[i]);
@@ -500,9 +512,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   return group;
  });
  const reduceFX=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const arc=mesh(scene,new T.TorusGeometry(1.25,.085,6,28,Math.PI*1.52),
-  new T.MeshBasicMaterial({color:0xffbc69,transparent:true,depthWrite:false}));
- arc.visible=false;
+ const impact=createImpact(T);scene.add(impact.root);
  const pulse=mesh(scene,new T.TorusGeometry(1,.06,6,32),new T.MeshBasicMaterial({color:0xffc36a}));pulse.rotation.x=-PI/2;pulse.visible=false;
  const glassfire=sweepGeometry(T,height);scene.add(glassfire.mesh);
  const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
@@ -539,7 +549,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   const result=chainHit(chain,skill?'assault':'strike',fightTime);
   chain=result.next;bond=skill?bond-cost:min(100,bond+15);
   if(result.type){
-   comboType=result.type;comboFlash=.56;
+   comboType=result.type;comboFlash=IMPACT_SECONDS;
    if(comboType==='guardbreak'){
     const interrupted=breath>0;
     const attack=sweep?'Glassfire Sweep':'Dragonfire';
@@ -548,7 +558,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    }else sayAction('Flame Arc · heavy finisher!');
   }
   hp=max(0,hp-((skill?74:32)+result.bonus+(result.type==='flamearc'?perks.arcBonus:0))*(form>0?2:1));
-  cd=skill?1.35:.62;heroGesture=result.type?.56:.42;flash=.3;finish();
+  cd=skill?1.35:.62;heroAction=result.type;heroGesture=result.type?IMPACT_SECONDS:.42;flash=.3;finish();
   return result.type;
 
  }
@@ -558,7 +568,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   if(!health[0])return sayAction('Return to camp to recover.');
   if(!engaged||!active||distanceToEnemy()>4.8){
    if(skill)return sayAction('Assault needs a nearby boss and 30 Bond.');
-   if(!heroGesture)heroGesture=.42;
+   if(!heroGesture){heroAction=null;heroGesture=.42;}
    return sayAction('Practice swing · get closer to a boss to hit.');
   }
   if(cd>0)return sayAction('Recovering · '+cd.toFixed(1)+'s');
@@ -612,7 +622,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   sayAction(style==='edge'?'Glassheart: Ember Edge · stronger, cheaper Flame Arc':'Glassheart: Kin Ward · stronger, faster Intercept');
  };
  function placeEncounter(index=quest.defeated){
-  activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;chain=emptyChain();stagger=comboFlash=opening=cover=sweepFlash=phaseBeat=0;sweep=null;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=a.special=0;a.action='';pawnFX[i].life=0;});
+  activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;chain=emptyChain();stagger=comboFlash=opening=cover=sweepFlash=phaseBeat=0;heroAction=null;heroGesture=0;sweep=null;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=a.special=0;a.action='';pawnFX[i].life=0;});
   if(active){
    const z=active.z;enemy.position.set(path(z),height(path(z),z),z);
    enemy.scale.setScalar([.84,1.18,1.55,1.37,1.62][index]);
@@ -783,7 +793,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   heroGesture=max(0,heroGesture-dt);
   const moving=roll>0?'roll':dodge>0?'dodge':speed>.085?'walk':'idle';
   if(canvas.dataset.motion!==moving)canvas.dataset.motion=moving;
-  pose(dt,speed,now*.001,heroGesture,dodge,roll);jewel.rotation.y+=dt;
+  pose(dt,speed,now*.001,heroGesture,dodge,roll,heroAction);jewel.rotation.y+=dt;
   const isFighting=active&&engaged&&health[0]&&distanceToEnemy()<13;
   const formation=[p,...companions.map(a=>a.hero.position)];
   companions.forEach((a,index)=>{
@@ -893,14 +903,11 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    pulse.material.color.setHex(ring?0xff5c37:0xffc36a);
    pulse.scale.setScalar(ring?4.4:1+(.3-flash)*4);
   }
-  arc.visible=!!active&&comboFlash>0&&!reduceFX;
-  if(arc.visible){
-   const t=1-comboFlash/.56;
-   arc.position.copy(enemy.position);arc.position.y+=comboType==='guardbreak'?.49:1.3;
-   arc.rotation.set(comboType==='guardbreak'?-PI/2:-.58,0,t*2.2);
-   arc.scale.setScalar(.7+t*1.5);arc.material.opacity=.82*(1-t);
-   arc.material.color.setHex(comboType==='guardbreak'?0x8ae6ff:0xffbd62);
-  }
+  const effectType=active&&comboFlash>0?comboType:null;
+  const showing=impact.update(effectType,1-comboFlash/IMPACT_SECONDS,
+   enemy.position,Math.atan2(hero.position.x-enemy.position.x,hero.position.z-enemy.position.z),preset,reduceFX);
+  const effectLabel=showing?effectType:'none';
+  if(canvas.dataset.comboEffect!==effectLabel)canvas.dataset.comboEffect=effectLabel;
   updateHUD();
   // Pull back smoothly as the blackglass dragon fills the screen. Yaw is still entirely player-controlled.
   const framing=ashfang.root.visible?1-T.MathUtils.smoothstep(distanceToEnemy(),3.5,8):0;

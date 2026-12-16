@@ -134,6 +134,7 @@ with sync_playwright() as p:
     assert "Dragonfire incoming" in page.inner_text("#battle"),page.inner_text("#battle")
     click("skill"); step(1)
     assert "Dragonfire interrupted" in page.inner_text("#action-note")
+    assert page.locator("#view").get_attribute("data-combo-effect")=="guardbreak"
     assert "Dragonfire incoming" not in page.inner_text("#battle")
     followups = []
     for _ in range(18):
@@ -145,6 +146,12 @@ with sync_playwright() as p:
     assert "Strike for Flame Arc" in page.inner_text("#combo-guide"),page.inner_text("#battle")
     click("attack"); step(1)
     assert "Flame Arc" in page.inner_text("#action-note")
+    assert page.locator("#view").get_attribute("data-combo-effect")=="flamearc"
+    if os.environ.get("VALE_COMBO_SCREENSHOT"):
+        page.evaluate("drawStep()")
+        page.screenshot(path=os.environ["VALE_COMBO_SCREENSHOT"])
+    step(9)
+    assert page.locator("#view").get_attribute("data-combo-effect")=="none"
     click("reset"); step(1)
     move("w",96)
     # Hold still in Manual: block a blast, then let the Warden use its crisis heal.

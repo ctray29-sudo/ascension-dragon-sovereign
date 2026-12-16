@@ -14,3 +14,5 @@ At 64% health or less, Ashfang alternates normal breath with a heavier sweep. A 
 
 ## First fight-changing reward: Glassheart
 Ashfang's first clear unlocks a toggle at Emberwatch: Ember Edge lowers the Flame Arc opener's Assault cost from 15 to 5 Bond and adds 18 finishing damage, or Kin Ward makes Vanguard Intercept available every 3.75 seconds rather than 5 and reduces intercepted damage to 40% rather than 55%. Neither is required. Switch at camp, not mid-fight; older saves with four clears unlock the relic without a replay. This is the first reward choice, not a full equipment system. Continue encounter art, party feel and skill effects before expanding the route.
+
+Guardbreak now drives a low blue shockwave and forward brace; Flame Arc has a distinct rotated slash pose and two amber ribbons. A fixed pool of sparks adds hit feedback without spawning objects as hits land. Cape motion now pivots at the shoulders to avoid passing through the body during strikes. The reduced-motion setting suppresses these effects, not the strike, HUD or lane warning.
