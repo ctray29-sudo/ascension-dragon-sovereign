@@ -47,6 +47,11 @@ with sync_playwright() as p:
         page.goto(ORIGIN+"valley/combat.html",wait_until="domcontentloaded")
         page.wait_for_function("window.steppingReady()",timeout=60000)
         assert not errors,errors
+        if os.environ.get("VALE_PERFORMANCE"):
+            quality = page.get_by_role("button",name="Performance",exact=True)
+            quality.click()
+            assert quality.get_attribute("aria-pressed")=="true"
+            page.evaluate("drawStep()")
     def step(n): page.evaluate("n=>step(n)",n)
     def click(id): page.locator("#"+id).dispatch_event("click")
     def move(code,n):

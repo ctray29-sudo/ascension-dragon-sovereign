@@ -48,10 +48,30 @@ function surface(geo,fn){
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.computeVertexNormals();return geo
 }
+// Keep the original sample grid under the playable corridor. Only distant
+// shoulders lose vertices; copying attributes preserves shading and scenery RNG.
+function lighterTerrain(dense,columns,rows){
+ const keep=[];
+ for(let x=0;x<=columns;x++){
+  if(x%2===0||Math.abs(x/columns*100-50)<=15||x===columns)keep.push(x)
+ }
+ const geo=new T.PlaneGeometry(100,110,keep.length-1,rows)
+ for(const [name,source] of Object.entries(dense.attributes)){
+  const size=source.itemSize, data=new Float32Array(keep.length*(rows+1)*size)
+  let offset=0
+  for(let z=0;z<=rows;z++)for(const x of keep){
+   const index=(z*(columns+1)+x)*size
+   for(let k=0;k<size;k++)data[offset++]=source.array[index+k]
+  }
+  geo.setAttribute(name,new T.Float32BufferAttribute(data,size))
+ }
+ return geo
+}
 function landscape([grass,trail,sky]){
  const dome=mesh(scene,new T.SphereGeometry(207,40,20),new T.MeshBasicMaterial({map:sky,side:T.BackSide,fog:false}))
  dome.rotation.y=1.12
- const floor=new T.PlaneGeometry(100,110,134,146).rotateX(-PI/2)
+ const columns=134,rows=146
+ const floor=new T.PlaneGeometry(100,110,columns,rows).rotateX(-PI/2)
  // Bake slope light, soil tint and winding path mask once per terrain vertex.
  const blend=[],basalt=[]
  surface(floor,(p,i)=>{
@@ -80,7 +100,11 @@ function landscape([grass,trail,sky]){
    vec3 mineral=mix(vec3(.10,.083,.105),vec3(.39,.29,.29),rock.r);
    diffuseColor*=mix(meadow,vec4(mineral,1.),blackglass);`)
  }
- mesh(scene,floor,earth)
+ const ground=mesh(scene,floor,earth)
+ let reducedFloor
+ function terrainQuality(index){
+  ground.geometry=index===0?(reducedFloor??=lighterTerrain(floor,columns,rows)):floor
+ }
  // Distant ridges have sparse silhouettes and baked snow bands.
  for(let k=0;k<2;k++){
   const ridge=new T.CylinderGeometry(1,1,1,192,13,true)
@@ -96,7 +120,7 @@ function landscape([grass,trail,sky]){
   })
   mesh(scene,ridge,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
  }
- return dome
+ return {dome,terrainQuality}
 }
 function canvasMap(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -440,7 +464,7 @@ export async function start(){
  const portraitKey=new T.DirectionalLight(0xffddba,1.65),portraitRim=new T.DirectionalLight(0xbed8ff,1.15);
  scene.add(portraitKey,portraitRim);portraitKey.visible=portraitRim.visible=false;
  scene.add(buildCrucible(T,height,crucibleX));
- const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),leader=traveler();
+ const {dome,terrainQuality}=landscape(textures),layers=forest(textures[1]),jewel=shrine(),leader=traveler();
  const {hero,pose}=leader;canvas.dataset.dragonboundKit='duelist';
  const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow',action:'',special:0}));
  const party=[leader,...companions];
@@ -733,6 +757,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
  const buttons=[...document.querySelectorAll('nav > button')]
  function quality(index){
   preset=index;scale=1
+  terrainQuality(index)
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
   layers.forEach(m=>m.count=Math.floor(m.instanceMatrix.count*profiles[index][1]))
   resize()
