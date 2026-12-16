@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {createAshfang} from './ashfang.mjs'
 import {emptyChain, pending, chainHit, assaultCost} from './chains.mjs?v=chains1'
 import {loadDragonboundHead} from './dragonbound.js?v=party-art1'
 import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=party-art1'
@@ -477,16 +478,18 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
  }
 
  const enemy=new T.Group();scene.add(enemy);
+ const classic=new T.Group();enemy.add(classic);
+ const ashfang=createAshfang(T);enemy.add(ashfang.root);
  const ember=lambert(0x74392e),horn=lambert(0xe1b177);
- const body=mesh(enemy,new T.SphereGeometry(1,14,10),ember,0,1,0);body.scale.set(.78,.62,1.28);
- const head=mesh(enemy,new T.SphereGeometry(.48,12,8),ember,0,1.43,1.07);head.scale.set(.88,.8,1.3);
+ const body=mesh(classic,new T.SphereGeometry(1,14,10),ember,0,1,0);body.scale.set(.78,.62,1.28);
+ const head=mesh(classic,new T.SphereGeometry(.48,12,8),ember,0,1.43,1.07);head.scale.set(.88,.8,1.3);
  for(const side of [-1,1]){
-  mesh(enemy,new T.ConeGeometry(.11,.62,6),horn,side*.26,1.88,.95).rotation.x=-.48;
-  for(const z of [-.66,.55]){const leg=mesh(enemy,new T.BoxGeometry(.28,.8,.34),ember,side*.57,.49,z);leg.rotation.x=.16;}
+  mesh(classic,new T.ConeGeometry(.11,.62,6),horn,side*.26,1.88,.95).rotation.x=-.48;
+  for(const z of [-.66,.55]){const leg=mesh(classic,new T.BoxGeometry(.28,.8,.34),ember,side*.57,.49,z);leg.rotation.x=.16;}
  }
- mesh(enemy,new T.ConeGeometry(.36,2.2,8),ember,0,.95,-1.89).rotation.x=-PI/2;
+ mesh(classic,new T.ConeGeometry(.36,2.2,8),ember,0,.95,-1.89).rotation.x=-PI/2;
  const wings=[-1,1].map(side=>{
-  const group=new T.Group();enemy.add(group);group.position.set(side*.52,1.3,.2);
+  const group=new T.Group();classic.add(group);group.position.set(side*.52,1.3,.2);
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute([
    0,0,0,side*2.06,1.18,-.5,side*1.6,.02,-1.18,
@@ -606,6 +609,9 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    for(const w of wings)w.children[0].material.color.setHex([0xa5523e,0xbc673f,0xb94425,0xd19742,0x864db4][index]);
   }
   enemy.visible=active!==null;
+  ashfang.root.visible=activeIndex===3&&!!active;
+  classic.visible=!!active&&!ashfang.root.visible;
+  canvas.dataset.bossDesign=ashfang.root.visible?'blackglass':classic.visible?'classic':'none';
  }
  placeEncounter();
  const keys=new Set(),stick=$('stick'),pad=$('pad')
@@ -842,6 +848,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    }
   }
   wings.forEach((w,i)=>w.rotation.z=(i===0?-1:1)*(sin(now*.005)*.15+(breath>0?.34:0)));
+  if(ashfang.root.visible)ashfang.animate(now*.001,breath>0,stagger>0);
   const ring=breath>0;
   pulse.visible=!!active&&(ring||flash>0);
   if(pulse.visible){
@@ -858,10 +865,15 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    arc.material.color.setHex(comboType==='guardbreak'?0x8ae6ff:0xffbd62);
   }
   updateHUD();
-  const c=camera.position,r=4.2*cos(pitch)
-  c.set(p.x+r*sin(yaw),p.y+1.35+4.2*sin(pitch),p.z+r*cos(yaw))
+  // Pull back smoothly as the blackglass dragon fills the screen. Yaw is still entirely player-controlled.
+  const framing=ashfang.root.visible?1-T.MathUtils.smoothstep(distanceToEnemy(),3.5,8):0;
+  const c=camera.position,boom=4.2+2.2*framing,r=boom*cos(pitch)
+  c.set(p.x+r*sin(yaw),p.y+1.35+.8*framing+boom*sin(pitch),p.z+r*cos(yaw))
+  if(framing>0&&p.z<targetZ-.75)c.z=min(c.z,targetZ-.75);
   c.y=max(c.y,height(c.x,c.z)+.52)
-  camera.lookAt(p.x,p.y+1.32,p.z);camera.updateMatrixWorld();updateMarker();dome.position.copy(c)
+  const focus=.33*framing;
+  camera.lookAt(p.x+(enemy.position.x-p.x)*focus,p.y+1.32+.63*framing,p.z+(enemy.position.z-p.z)*focus);
+  camera.updateMatrixWorld();updateMarker();dome.position.copy(c)
   if(pendingResize){resize();pendingResize=false}
   renderer.render(scene,camera)
   if(!loaded){

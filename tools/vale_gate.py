@@ -18,7 +18,7 @@ checks = [
 start = time.monotonic()
 if args.site:
     mapping = {"valley/combat.html": "index.html"}
-    for name in ("combat.js", "chapter.mjs", "chains.mjs", "dragonbound.js", "three.js", "THREE-LICENSE.txt",
+    for name in ("combat.js", "ashfang.mjs", "chapter.mjs", "chains.mjs", "dragonbound.js", "three.js", "THREE-LICENSE.txt",
                  "aerial_grass_rock.webp", "rocky_trail.webp", "dusk.webp"):
         mapping["valley/" + name] = name
     for name in ("female.bin", "young_lightskinned_female_diffuse.webp", "bluegreen_eye.webp",

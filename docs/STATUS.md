@@ -1,5 +1,7 @@
 # Development status
 
+**Region redesign branch**: [One-region direction](REGION-DIRECTION.md) supersedes the earlier roadmaps here. The current live Vale is unchanged. This branch introduces original blackglass Ashfang art; the signature attack and iPad proof remain open.
+
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 
 Pawn skill pass: the Vanguard uses Intercept to reduce nearby dragonfire damage, the Ranger follows Guardbreak with Piercing Arrow, and the Warden uses Sanctuary on critically wounded allies. Chromium verifies all three in the Ashfang encounter and clears the five-boss route. Full class kits, combat animation/VFX polish and physical iPad performance remain open.

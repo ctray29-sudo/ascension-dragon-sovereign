@@ -121,8 +121,12 @@ with sync_playwright() as p:
     assert "Ashfang is behind the gate" in page.inner_text("#route")
     assert page.locator("#boss-marker").text_content()=="◆ Ashfang"
     assert "Ward 1" in page.inner_text("#gear")
+    assert page.locator("#view").get_attribute("data-boss-design")=="blackglass"
     # Same Ashfang fight, two genuinely different outcomes from legal input.
     move("w",96)
+    if os.environ.get("ASHFANG_SCREENSHOT"):
+        page.evaluate("drawStep()")
+        page.screenshot(path=os.environ["ASHFANG_SCREENSHOT"])
     click("attack"); step(9)
     click("attack"); step(9)
     assert "Assault for Guardbreak" in page.inner_text("#combo-guide"),page.inner_text("#battle")
@@ -161,6 +165,7 @@ with sync_playwright() as p:
     move("s",19); move("a",6); step(850)
     assert "Route complete" in page.inner_text("#goal"),page.inner_text("#battle")
     assert "Hollow Crown" in page.inner_text("#gear")
+    assert page.locator("#view").get_attribute("data-boss-design")=="none"
     assert page.locator("#boss-marker").is_hidden()
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).defeated",KEY)==5
     assert "Nightshear returns in" in page.inner_text("#respawn")
