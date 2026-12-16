@@ -1,5 +1,5 @@
 # World and progression proposal
-Pending player approval; not implemented.
+Hybrid world approved by player; not implemented.
 
 - Interconnected explorable regions with towns, wilderness, hidden dungeons and roaming large monsters.
 - Four-member party travels together; pawns follow, fight and assist exploration.
@@ -10,4 +10,7 @@ Pending player approval; not implemented.
 - Manual and optional automated combat; exploration remains player-directed initially.
 - First vertical slice: one town, one wilderness region, one dungeon and one boss. Profile on iPad before expanding.
 
-World structure, difficulty, death penalties and loot pacing remain open for player approval. Main branch unchanged.
+Difficulty, death penalties and loot pacing remain open for player approval. Main branch unchanged.
+
+## Approved world architecture
+Large interconnected regions with separately loaded dungeons. Prioritize cinematic vistas, giant monsters, dramatic weather and lighting using baked lighting, distant impostors, level-of-detail meshes, bounded asset streaming and adaptive resolution/effects. Target stable 30 FPS on physical 10th-generation iPad first; offer 60 FPS only if sustained testing supports it. Test memory pressure, thermal behavior and repeated region transitions before expanding. No guarantee against crashes until device validation. Start with one region and boss.
