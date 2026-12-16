@@ -1,0 +1,2 @@
+# Party appearance review
+2026-12-15: User reports class distinction and appearance failed; performance above 30 FPS passed. Exact cached JS revision unverified. Do not spend further iterations on recolors of the same procedural traveler. Retain working combat and terrain. Next asset gate: genuinely distinct silhouettes, faces, hair, body proportions and medieval fantasy equipment; verify license, free export, mobile mesh budget and visual approval before integration. No paid services or Codex use without user approval.
