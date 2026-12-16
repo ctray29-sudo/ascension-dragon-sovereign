@@ -20,3 +20,8 @@ Crafting is the primary equipment acquisition system, not gacha. Monsters and ex
 
 ## Approved equipment progression
 Hybrid: boss drops, material crafting and free equipment summons using earned currency. Rarities: Common, Rare, Epic, Legendary, Mythic, Sovereign. Guarantee meaningful milestone rewards and deterministic crafting paths; duplicate summons convert into useful crafting materials. Higher rarities introduce class-specific mechanics rather than only stat inflation. No paid power or mandatory repetitive grinding. Exact drop rates, crafting costs and pity thresholds remain to be balanced. Not implemented.
+
+## Approved combat difficulty
+Player-selectable Power Fantasy, Tactical and Hardcore modes, switchable outside combat. No forced dynamic scaling. Power Fantasy emphasizes forgiving combat; Tactical emphasizes positioning and party coordination; Hardcore emphasizes demanding enemy mechanics. Preserve progression when switching. Exact tuning and reward policy remain open.
+
+Proposed bosses: climbable dragons, breakable titan armor, summoning sorcerers, regenerating hydras, dueling sovereigns and multi-stage world serpents. Pawn weakness recognition and monster climbing require implementation and physical iPad validation. Not implemented.
