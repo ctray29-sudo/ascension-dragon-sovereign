@@ -25,3 +25,6 @@ Hybrid: boss drops, material crafting and free equipment summons using earned cu
 Player-selectable Power Fantasy, Tactical and Hardcore modes, switchable outside combat. No forced dynamic scaling. Power Fantasy emphasizes forgiving combat; Tactical emphasizes positioning and party coordination; Hardcore emphasizes demanding enemy mechanics. Preserve progression when switching. Exact tuning and reward policy remain open.
 
 Proposed bosses: climbable dragons, breakable titan armor, summoning sorcerers, regenerating hydras, dueling sovereigns and multi-stage world serpents. Pawn weakness recognition and monster climbing require implementation and physical iPad validation. Not implemented.
+
+## Approved pawn recruitment
+Support all three approaches: create all three pawns, recruit authored companions through exploration and quests, or freely mix custom and recruited pawns. Party remains hero plus permanent main pawn and two interchangeable companions. All support independent appearance customization, equipment and class mastery. Proposed personality tendencies: aggressive, protective, supportive, balanced. Proposed bonds, companion quests, enemy knowledge and coordinated attacks. Preserve companion progression when benched. No online recruitment dependency required. Implementation and balancing pending.
