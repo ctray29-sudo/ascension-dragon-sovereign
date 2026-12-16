@@ -5,6 +5,8 @@ on:
     paths:
       - 'nova/**'
       - '.github/workflows/nova-security.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +24,25 @@ jobs:
           sparse-checkout: |
             nova
             .github/workflows/nova-security.yml
+      - name: Check public source for credential patterns
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          patterns = [r'gh[pousr]_[A-Za-z0-9]{30,}', r'github_pat_[A-Za-z0-9_]{40,}', r'sk-(?:proj-)?[A-Za-z0-9_-]{30,}', r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----', r'AKIA[A-Z0-9]{16}']
+          bad = []
+          for p in pathlib.Path('nova').rglob('*'):
+              if p.is_file():
+                  if p.is_symlink():
+                      bad.append(str(p))
+                      continue
+                  data = p.read_bytes().decode('utf-8', errors='ignore')
+                  if any(re.search(x, data) for x in patterns):
+                      bad.append(str(p))
+          if bad:
+              print('Potential secret or unsafe symlink in:', *bad, sep='\n')
+              sys.exit(1)
+          print('Basic credential-pattern check passed; not exhaustive.')
+          PY
       - name: Initialize Socket Firewall Free
         uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f
         with:
