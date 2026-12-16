@@ -1,6 +1,7 @@
 """Run from the repo root using Python Playwright and system Chromium."""
 import json
 import os
+import re
 from urllib.parse import urlsplit
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -53,9 +54,15 @@ with sync_playwright() as p:
     assert "Ash Wyrmling" in page.inner_text("#goal")
     assert page.locator("#forge").is_disabled()
     move("w",20)
-    assert "510 HP" in page.inner_text("#battle")
+    def enemy_hp(): return int(re.search(r"(\d+) HP",page.inner_text("#battle")).group(1))
+    previous=enemy_hp()
     click("attack"); step(1)
-    assert "478 HP" in page.inner_text("#battle")
+    assert enemy_hp()<previous
+    # In Manual, release input and confirm three independent combat animations.
+    actions=page.evaluate("""()=>{let samples=[];for(let i=0;i<44;i++){step(1);samples.push(document.querySelector('#pawns').textContent);}return samples;}""")
+    assert any("Vanguard: Slash" in x for x in actions),actions[-1]
+    assert any("Ranger: Loose arrow" in x for x in actions),actions[-1]
+    assert any("Warden: Cast heal" in x for x in actions),actions[-1]
     click("auto"); assert page.inner_text("#auto")=="Assist"
     click("auto"); assert page.inner_text("#auto")=="Auto"
     for _ in range(40):

@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs?v=wayfinder1'
+import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs?v=party1'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -280,15 +280,25 @@ function traveler(role=0){
  const shade=mesh(scene,new T.PlaneGeometry(1.5,1.18),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}))
  shade.rotation.x=-PI/2
  let stride=0
- return {hero,pose(dt,speed,time){
+ return {hero,pose(dt,speed,time,action=0,dodgePose=0){
   stride+=dt*speed*10
   legs.forEach((leg,i)=>{
    leg.rotation.x=sin(stride+i*PI)*.61*speed
    arms[i].rotation.x=-leg.rotation.x*.7
   })
-  cape.rotation.x=-.31*speed+.033*sin(time*3)
+  const gesture=sin(Math.PI*min(1,action/.42));
+  if(action>0){
+   if(role===1){arms[0].rotation.x-=.56*gesture;arms[1].rotation.x-=1.64*gesture}
+   else if(role===2){arms[0].rotation.x-=1.19*gesture;arms[1].rotation.x-=.9*gesture;arms[1].rotation.z=.65*gesture}
+   else if(role===3){arms[0].rotation.x-=.9*gesture;arms[1].rotation.x-=1.35*gesture}
+   else{arms[1].rotation.x-=1.75*gesture}
+  }else arms[1].rotation.z=0;
+  hero.rotation.z=(role===0&&dodgePose>0?.19*Math.sin(Math.PI*min(1,dodgePose/.54)):0);
+  hero.rotation.x=(role===1?.11:.055)*gesture;
+  cape.rotation.x=-.31*speed+.033*sin(time*3)-.16*gesture;
+
   const {x,z}=hero.position
-  hero.position.y=height(x,z)+.034*abs(sin(stride))*speed
+  hero.position.y=height(x,z)+.034*abs(sin(stride))*speed+.009*sin(time*2.5+role)-.16*(dodgePose>.43?1:0)
   shade.position.set(x,height(x,z)+.048,z)
  }}
 }
@@ -306,7 +316,27 @@ export async function start(){
  const sun=new T.DirectionalLight(0xffdc9e,2.4)
  sun.position.set(-5,6,-4);scene.add(sun)
  const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),{hero,pose}=traveler()
- const companions=[traveler(1),traveler(2),traveler(3)];
+ const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow'}));
+ const pawnFX=companions.map((_,i)=>{
+  const fx=mesh(scene,i===1?new T.SphereGeometry(.09,8,6):new T.TorusGeometry(.47,.038,5,18),new T.MeshBasicMaterial({color:[0xffce79,0xa9ed75,0x79ddff][i]}));
+  fx.visible=false;if(i!==1)fx.rotation.x=-PI/2;
+  return {fx,life:0,from:new T.Vector3(),to:new T.Vector3()};
+ });
+ const vanguard=1,ranger=2,warden=3;
+ let heroGesture=0;
+ function showPawnAction(i,from,to){
+  const e=pawnFX[i];e.life=.38;e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
+ }
+ function updatePawnFX(dt){
+  for(const [i,e] of pawnFX.entries()){
+   e.life=max(0,e.life-dt);e.fx.visible=e.life>0;
+   if(!e.fx.visible)continue;
+   const t=1-e.life/.38;
+   if(i===1)e.fx.position.lerpVectors(e.from,e.to,t);
+   else {e.fx.position.copy(e.to);e.fx.scale.setScalar(.7+t*1.35);}
+  }
+ }
+
  const enemy=new T.Group();scene.add(enemy);
  const ember=lambert(0x74392e),horn=lambert(0xe1b177);
  const body=mesh(enemy,new T.SphereGeometry(1,14,10),ember,0,1,0);body.scale.set(.78,.62,1.28);
@@ -352,7 +382,7 @@ export async function start(){
   if(!engaged||!active||!health[0]||cd>0||distanceToEnemy()>4.8||skill&&bond<30)return;
   bond=skill?bond-30:min(100,bond+15);
   hp=max(0,hp-(skill?74:32)*(form>0?2:1));
-  cd=skill?1.35:.62;flash=.3;finish();
+  cd=skill?1.35:.62;heroGesture=.42;flash=.3;finish();
  }
  function transform(){if(engaged&&bond>=100&&form<=0&&health[0]){bond=0;form=8;}}
  function evade(){if(engaged&&health[0]&&!dodge)dodge=.92;}
@@ -363,7 +393,7 @@ export async function start(){
   if(quest!==previous){save();$('log').textContent='Ember ward forged · enemy damage reduced';}
  };
  function placeEncounter(){
-  active=next(quest);hp=active?.hp??0;engaged=false;tick=breath=flash=0;
+  active=next(quest);hp=active?.hp??0;engaged=false;tick=breath=flash=0;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=0;});
   if(active){
    const z=active.z;enemy.position.set(path(z),height(path(z),z),z);
    enemy.scale.setScalar([.84,1.18,1.55,1.37,1.62][quest.defeated]);
@@ -460,6 +490,7 @@ export async function start(){
     :'All five bosses defeated');
   updateText('battle',!health[0]?'Defeated · return to Emberwatch':active&&engaged?(breath>0?'DODGE · Dragonfire incoming':active.name+' · '+hp+' HP'):'Follow the trail into the Vale');
   updateText('party','Party HP '+health.map(Math.ceil).join(' · ')+' | Bond '+bond+(form>0?' | Dragon '+Math.ceil(form)+'s':''));
+  updateText('pawns',companions.map((a,i)=>['Vanguard','Ranger','Warden'][i]+': '+(a.poseTimer>0?['Slash','Loose arrow','Cast heal'][i]:a.intent)).join(' · '));
   updateText('gear',quest.gold+' gold · Ward '+quest.ward+(quest.defeated>=3?' · Embercrest relic':'')+(!active?' · Hollow Crown relic':''));
   const b=$('forge');b.disabled=!canForge(quest,campNow&&!engaged);
   updateText('forge',quest.ward>=3?'Ward maxed':'Forge ward · '+wardCost(quest)+' G');
@@ -488,8 +519,48 @@ export async function start(){
    p.z=clamp(p.z-cos(dir)*speed*dt*(dodge>.67?8:5),-31,26)
    p.x=clamp(p.x-sin(dir)*speed*dt*(dodge>.67?8:5),-13,13)
   }
-  pose(dt,speed,now*.001);jewel.rotation.y+=dt;
-  companions.forEach((a,i)=>{const q=a.hero.position,tx=p.x+(i-1)*1.1,tz=p.z+1.8;const d=Math.hypot(tx-q.x,tz-q.z);q.x+=(tx-q.x)*min(1,dt*4);q.z+=(tz-q.z)*min(1,dt*4);a.hero.rotation.y=hero.rotation.y;a.hero.visible=health[i+1]>0;a.pose(dt,min(1,d),now*.001);});
+  heroGesture=max(0,heroGesture-dt);
+  pose(dt,speed,now*.001,heroGesture,dodge);jewel.rotation.y+=dt;
+  const isFighting=active&&engaged&&health[0]&&distanceToEnemy()<13;
+  const formation=[p,...companions.map(a=>a.hero.position)];
+  companions.forEach((a,index)=>{
+   const id=index+1,q=a.hero.position,e=enemy.position;
+   a.cd=max(0,a.cd-dt);a.poseTimer=max(0,a.poseTimer-dt);
+   a.hero.visible=health[id]>0;
+   if(!health[id]){a.intent='Down';return;}
+   let tx=p.x+(index-1)*1.12,tz=p.z+1.7,face=null,aid=-1;
+   a.intent='Follow';
+   if(isFighting&&active){
+    const distance=Math.hypot(q.x-e.x,q.z-e.z);
+    if(id===vanguard){tx=e.x-1.26;tz=e.z+1.24;face=e;a.intent='Close in';}
+    if(id===ranger){
+     const angle=Math.atan2(p.z-e.z,p.x-e.x)+.68;
+     tx=e.x+Math.cos(angle)*4.65;tz=e.z+Math.sin(angle)*4.65;face=e;
+     a.intent=distance<3.3?'Make space':'Hold range';
+    }
+    if(id===warden){
+     for(let i=0;i<health.length;i++)if(health[i]>0&&health[i]<=92&&(aid<0||health[i]<health[aid]))aid=i;
+     if(aid>=0){
+      face=formation[aid];const aDist=Math.hypot(face.x-q.x,face.z-q.z);a.intent='Aid '+['Hero','Vanguard','Ranger','Warden'][aid];
+      if(aid===id||aDist<4.4){tx=q.x;tz=q.z;if(!a.cd){health[aid]=min(100,health[aid]+18);a.cd=1.35;a.poseTimer=.42;showPawnAction(index,q,face);}}
+      else{tx=face.x+(q.x-face.x)*2.3/aDist;tz=face.z+(q.z-face.z)*2.3/aDist;}
+     } else {a.intent='Watch allies';tx=p.x+1.55;tz=p.z+2.05;face=e;}
+    }else if(!a.cd&&distance<=(id===vanguard?2.35:6.2)&&(id!==ranger||distance>=2.6)){
+     a.cd=id===vanguard?1.28:1.35;a.poseTimer=.42;
+     hp=max(0,hp-(id===vanguard?21:29));flash=.3;showPawnAction(index,q,e);finish();
+    }
+   }
+   tx=clamp(tx,-13,13);tz=clamp(tz,-31,26);
+   const vx=tx-q.x,vz=tz-q.z,d=Math.hypot(vx,vz),pace=id===vanguard?4.6:id===ranger?4.05:3.65;
+   if(d>.12){const stride=min(1,dt*pace/d);q.x+=vx*stride;q.z+=vz*stride;}
+   const fx=face?face.x-q.x:vx,fz=face?face.z-q.z:vz;
+   if(Math.hypot(fx,fz)>.1){
+    const dir=Math.atan2(-fx,-fz);
+    a.hero.rotation.y+=Math.atan2(sin(dir-a.hero.rotation.y),cos(dir-a.hero.rotation.y))*min(1,dt*12);
+   }
+   a.pose(dt,min(1,d),now*.001,a.poseTimer);
+  });
+  updatePawnFX(dt);
   cd=max(0,cd-dt);form=max(0,form-dt);dodge=max(0,dodge-dt);flash=max(0,flash-dt);
   hero.scale.setScalar(form>0?1.25:1);
   if(engaged&&active&&health[0]){
@@ -497,12 +568,6 @@ export async function start(){
    if(mode>0&&breath===0)strike(mode===2&&bond>=30);
    if(engaged && (tick+=dt)>=(active.cadence??1.2)){
     tick=0;
-    if(distanceToEnemy()<6){
-     hp=max(0,hp-(health[1]?17:0)-(health[2]?24:0));flash=.3;
-    }
-    const alive=health.map((v,i)=>({v,i})).filter(x=>x.v>0).sort((a,b)=>a.v-b.v);
-    if(health[3]&&alive.length)health[alive[0].i]=min(100,alive[0].v+9);
-    finish();
     if(engaged && distanceToEnemy()<5.3)breath=active.warning??.73;
    }
    if(breath>0){

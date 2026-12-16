@@ -2,6 +2,8 @@
 
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 
+Pawn milestone: three roles choose positioning and act without hero input. Procedural combat poses and reusable hit/heal effects are integrated. Chromium verified their independent actions in Manual and cleared the full five-boss route. Realistic rigged character art and real iPad performance remain open.
+
 Route extension: Ashfang and Nightshear bring the route to five dragon fights. The six chapter-state tests and full Chromium smoke verify that existing three-win saves keep their gear and continue directly to Ashfang.
 
 Playtest fix: Auto now times a stationary dodge during dragonfire instead of repeatedly retreating and re-approaching. No save format changes. The Chromium smoke includes a regression check during the telegraph.
