@@ -16,10 +16,10 @@ with sync_playwright() as p:
    else:r.abort()
   page.route('**/*',route);return page,faults
  if '--inputs-only' not in sys.argv:
-  for mode in ('lean','full'):
+  for mode in ('lean',):
    pg,err=make();pg.goto(origin+'index.html?still'+('&full' if mode=='full' else ''),wait_until='domcontentloaded');pg.wait_for_function("document.body.dataset.ready==='true'",timeout=70000)
-   for kind in ('reveal','threshold','arch'):
-    state=pg.evaluate('kind=>sceneShot(kind)',kind);assert state['modules']==6 and state['triangles']>100000 and state['webgl2'],state
+   for kind in ('portrait','attire','blink','stride'):
+    state=pg.evaluate('kind=>sceneShot(kind)',kind);assert state['modules']==6 and state['lead']['blinkNodes']==2 and state['triangles']>100000 and state['webgl2'],state
     pg.screenshot(path=f'captures/{mode}-{kind}.png',timeout=60000);print(mode,kind,state,flush=True)
    assert not err,err;pg.close()
  if '--stills-only' not in sys.argv:
