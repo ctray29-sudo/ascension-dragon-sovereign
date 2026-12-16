@@ -1,0 +1,2 @@
+# Physical iPad review
+User reports two crashes, missing Apply Changes control, and slow character loading. Exact deployed revision and crash cause unverified. Reject current Ara runtime integration for promotion. Investigate pre-generated optimized rigged GLB assets, local rendering, bounded texture sizes and morph targets. Require visual approval and physical device stability before expanding. Character graphics remain first priority; existing game and trading untouched.
