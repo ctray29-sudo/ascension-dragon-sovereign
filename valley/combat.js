@@ -1,5 +1,6 @@
 import * as T from './three.js'
-import {makeMantle,addStitching} from './mantle.mjs'
+import {makeMantle} from './mantle.mjs'
+import {buildDuelist} from './duelist.mjs'
 import {defaultParty,looks,readParty,writeParty} from './appearance.mjs'
 import {CRUCIBLE_Z,arenaMask,buildCrucible} from './crucible.mjs'
 import {createImpact, IMPACT_SECONDS} from './impact.mjs'
@@ -214,6 +215,7 @@ function shrine(){
 }
 
 function traveler(role=0){
+ let duelist=null,duelistFur=null,duelistMaterial=null;
  const hero=new T.Group(),rig=new T.Group();hero.add(rig);scene.add(hero)
  const gilded=lambert([0xeabd65,0xbac8d4,0xbda45e,0xd4c6a1][role]),hide=lambert([0x171923,0x343c49,0x243d2a,0x233c69][role]),skin=lambert([0x9d6345,0xd3a080,0x875338,0xb98060][role])
  const scarlet=lambert([0x29252d,0x566575,0x426d3d,0x315f9c][role]),hair=lambert([0x211817,0x593b26,0x201914,0x382b24][role])
@@ -339,24 +341,14 @@ function traveler(role=0){
   mesh(staff,new T.TorusGeometry(.126,.011,7,23),gold,0,.906,0);
   mesh(rig,new T.OctahedronGeometry(.045),gold,0,1.315,-.163);
  }else{
-  const bronze=new T.MeshStandardMaterial({color:0xb98b56,roughness:.49,metalness:.34});
-  const leather=new T.MeshStandardMaterial({color:0x34271f,map:fitted.map,roughness:.85});
-  for(const side of [-1,1]){
-   const plate=oval(rig,leather,side*.217,1.365,.011,.118,.078,.166);
-   plate.rotation.z=side*.18;
-   const fillet=mesh(rig,new T.TorusGeometry(.079,.006,5,15,PI*.7),bronze,side*.216,1.352,-.143);
-   fillet.rotation.z=side===1?.42:PI-.42;
-   for(let n=0;n<4;n++){
-    const scale=oval(rig,n%2?leather:bronze,side*(.069+n*.012),1.25-n*.053,-.11,.063,.031,.014);
-    scale.rotation.z=-side*.37;
-   }
-   for(let n=0;n<4;n++){
-    const skirt=oval(rig,n%2?leather:bronze,side*(.119+n*.017),.92-n*.054,.007+n*.012,.091,.083,.142);
-    skirt.rotation.z=side*.4;
-   }
-  }
-  rig.add(makeMantle(T));addStitching(T,rig);
-  const buckle=mesh(rig,new T.OctahedronGeometry(.067),bronze,0,.97,-.194);buckle.scale.set(1,.74,.43);
+  const bronze=new T.MeshStandardMaterial({color:0xb6935d,roughness:.56,metalness:.31,side:T.DoubleSide});
+  duelistMaterial=new T.MeshStandardMaterial({color:0x412b23,map:fitted.map,roughness:.8,side:T.DoubleSide});
+  const lining=new T.MeshStandardMaterial({color:0x221c25,roughness:.91,side:T.DoubleSide});
+  duelist=buildDuelist(T,rig,arms,{leather:duelistMaterial,lining,bronze});
+  duelistFur=makeMantle(T);duelistFur.geometry.translate(0,-1.42,0);duelistFur.position.y=1.42;rig.add(duelistFur);
+  // The shaped linen neckband covers the portrait crop beneath the chin.
+  localShell(rig,lining,[[1.44,.096,.092],[1.49,.083,.077],[1.534,.073,.074],[1.551,.071,.066]]);
+  const buckle=mesh(rig,new T.OctahedronGeometry(.049),bronze,0,.997,-.149);buckle.scale.set(.95,.72,.31);
   const arm=elbows[1];
   mesh(arm,new T.BoxGeometry(.038,.61,.019),bronze,0,-.48,-.052).rotation.x=.24;
   mesh(arm,new T.BoxGeometry(.13,.025,.038),bronze,0,-.307,-.046);
@@ -392,6 +384,7 @@ function traveler(role=0){
   const skins={warm:0xbc805f,deep:0x69402f},hairColors={ebony:0x2d2023,copper:0xa14f27,silver:0xb9adc5};
   const palette=dyes[spec.dye]??originals;
   [fitted,hide,trimMat,cape.material].forEach((m,i)=>m.color.setHex(palette[i]));
+  if(duelistMaterial)duelistMaterial.color.setHex(spec.dye==='original'?0x412b23:palette[0]);
   skin.color.setHex(skins[spec.skin]??originals[4]);hair.color.setHex(hairColors[spec.hair]??originals[5]);
  }
  return {hero,headPivot,placeholder,tailor,pose(dt,speed,time,action=0,dodgePose=0,roll=0,variant=null){
@@ -432,6 +425,9 @@ function traveler(role=0){
    legs.forEach((leg,i)=>{leg.rotation.x=-.75*sin(PI*phase);knees[i].rotation.x=1.34*sin(PI*phase);arms[i].rotation.x=-1.3*sin(PI*phase);elbows[i].rotation.x=-.89*sin(PI*phase);});
   }
   cape.rotation.x=-.31*speed+.033*sin(time*3)-.16*gesture;
+  duelist?.animate(speed,time,gesture,roll);
+  if(duelistFur)duelistFur.rotation.x=.009*sin(time*6)*speed-.027*gesture;
+
 
   const {x,z}=hero.position
   hero.position.y=height(x,z)+.034*abs(sin(stride))*speed+.009*sin(time*2.5+role)-.16*(dodgePose>.43?1:0)
@@ -455,7 +451,7 @@ export async function start(){
  scene.add(portraitKey,portraitRim);portraitKey.visible=portraitRim.visible=false;
  scene.add(buildCrucible(T,height,crucibleX));
  const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),leader=traveler();
- const {hero,pose}=leader;
+ const {hero,pose}=leader;canvas.dataset.dragonboundKit='duelist';
  const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow',action:'',special:0}));
  const party=[leader,...companions],portraitLabels=['character','vanguard','ranger','warden'];
  const portraits={female:null,male:null};

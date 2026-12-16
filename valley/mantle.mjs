@@ -1,7 +1,7 @@
 // Original layered fur cards for the Dragonbound collar. No textures or per-frame allocations.
 export function makeMantle(T){
  const verts=[],colors=[];
- const shades=[0x49372c,0x755744,0xad8666,0xd2b193,0xe4d1b5].map(c=>new T.Color(c));
+ const shades=[0x49372c,0x755744,0xa98062,0xc3a487,0xd2bc9e].map(c=>new T.Color(c));
  const noise=k=>{const v=Math.sin(k*173.821+53.193)*45875.513;return v-Math.floor(v);};
  function vertex(x,y,z,color,light){
   verts.push(x,y,z);colors.push(color.r*light,color.g*light,color.b*light);
@@ -11,7 +11,7 @@ export function makeMantle(T){
   const ca=Math.cos(angle),sa=Math.sin(angle),layer=noise(i*9+2);
   const x=ca*(.177+.174*layer),z=sa*(.134+.073*layer)+.018;
   const y=1.478-.064*layer-.04*Math.abs(ca)-.024*noise(i*9+3);
-  const w=.012+.012*noise(i*9+4),length=.043+.071*noise(i*9+5);
+  const w=.012+.012*noise(i*9+4),length=.037+.055*noise(i*9+5);
   const tx=-sa*w,tz=ca*w;
   const bx=x+ca*length*.62,bz=z+sa*length*.64,by=y-length*.64;
   const shade=shades[Math.floor(noise(i*9+6)*4)];

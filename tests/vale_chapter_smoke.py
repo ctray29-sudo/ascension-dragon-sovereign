@@ -71,6 +71,7 @@ with sync_playwright() as p:
     page.touchscreen.tap(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
     wardrobe=page.get_by_role("dialog",name="Party style")
     assert wardrobe.is_visible()
+    assert page.locator("#view").get_attribute("data-dragonbound-kit")=="duelist"
     wardrobe.get_by_role("button",name="Face close-up").click()
     assert wardrobe.get_by_role("button",name="Full body").get_attribute("aria-pressed")=="true"
     if os.environ.get("DRAGONBOUND_SCREENSHOT"):

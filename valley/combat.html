@@ -60,7 +60,7 @@ body:has(#party-style[open]) main{visibility:hidden}
 </div><p id="style-note" role="status"></p>
 <form method="dialog"><button type="button" id="style-preview">Front view</button><button type="button" id="style-zoom">Face close-up</button><button type="button" id="style-reset">Reset member</button><button id="style-done">Done</button></form></dialog>
 <script type="module">
-import('./combat.js?v=mantle1').then(m=>m.start()).catch(e=>{
+import('./combat.js?v=duelist1').then(m=>m.start()).catch(e=>{
  document.querySelector('#notice').textContent='Unable to load the valley. Check WebGL2 and local assets, then reload.'
  console.error(e)
 })
