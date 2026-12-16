@@ -29,7 +29,7 @@ button{touch-action:manipulation} button:active{filter:brightness(1.4)} #relic-i
 <body>
 <canvas id="view" aria-label="Third-person valley. Drag to look, move using the joystick or WASD."></canvas>
 <main>
-<header><div><small>ASCENSION · 5-BOSS ROUTE</small><h1>Vale of Embers</h1><div id="goal"></div><div id="route"></div><div id="respawn"></div><div id="battle"></div><div id="party"></div><div id="pawns"></div><div id="combo-guide"></div><div id="gear"></div><div id="relic-info"></div><button id="attune" hidden>Attune Glassheart</button><div id="log" role="status"></div><div id="action-note" role="status"></div><small id="save-note"></small></div>
+<header><div><small>ASCENSION · 5-BOSS ROUTE</small><h1 id="region-name">Vale of Embers</h1><div id="goal"></div><div id="route"></div><div id="respawn"></div><div id="battle"></div><div id="party"></div><div id="pawns"></div><div id="combo-guide"></div><div id="gear"></div><div id="relic-info"></div><button id="attune" hidden>Attune Glassheart</button><div id="log" role="status"></div><div id="action-note" role="status"></div><small id="save-note"></small></div>
 <nav aria-label="Graphics quality"><button>Performance</button> <button aria-pressed="true">Balanced</button> <button>Cinematic</button>
 <div><output id="fps">Measuring frames…</output> <button id="stats" aria-expanded="false">Stats</button></div>
 <div id="metrics" hidden></div></nav></header>
@@ -38,7 +38,7 @@ button{touch-action:manipulation} button:active{filter:brightness(1.4)} #relic-i
 <div id="boss-marker" aria-hidden="true" hidden></div><div id="notice" role="status">Lighting the valley…</div>
 </main>
 <script type="module">
-import('./combat.js?v=impact1').then(m=>m.start()).catch(e=>{
+import('./combat.js?v=crucible1').then(m=>m.start()).catch(e=>{
  document.querySelector('#notice').textContent='Unable to load the valley. Check WebGL2 and local assets, then reload.'
  console.error(e)
 })

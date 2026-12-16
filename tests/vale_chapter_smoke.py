@@ -125,6 +125,7 @@ with sync_playwright() as p:
     assert page.locator("#view").get_attribute("data-boss-design")=="blackglass"
     # Same Ashfang fight, two genuinely different outcomes from legal input.
     move("w",96)
+    assert "Blackglass Crucible" in page.inner_text("#region-name")
     if os.environ.get("ASHFANG_SCREENSHOT"):
         page.evaluate("drawStep()")
         page.screenshot(path=os.environ["ASHFANG_SCREENSHOT"])

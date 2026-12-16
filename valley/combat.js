@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {CRUCIBLE_Z,arenaMask,buildCrucible} from './crucible.mjs'
 import {createImpact, IMPACT_SECONDS} from './impact.mjs'
 import {createAshfang} from './ashfang.mjs'
 import {SWEEP_WARNING,lockSweep,inSweep,sidestep,sweepGeometry} from './glassfire.mjs'
@@ -12,6 +13,7 @@ const random=()=> (seed=Math.imul(seed,16807)>>>0)/4294967296
 const range=(a,b)=>a+random()*(b-a)
 const path=z=>3.4*sin(.165*z)+1.6*sin(.31*z)
 const distance=(x,z)=>abs(x-path(z))
+const crucibleX=path(CRUCIBLE_Z)
 function height(x,z){
  const d=distance(x,z)
  return .65*sin(.15*z)+.23*cos(.27*x)+.11*sin(.6*z+.3*x)+
@@ -45,10 +47,10 @@ function landscape([grass,trail,sky]){
  dome.rotation.y=1.12
  const floor=new T.PlaneGeometry(100,110,134,146).rotateX(-PI/2)
  // Bake slope light, soil tint and winding path mask once per terrain vertex.
- const blend=[]
+ const blend=[],basalt=[]
  surface(floor,(p,i)=>{
   const x=p.getX(i),z=p.getZ(i),y=height(x,z)
-  p.setY(i,y)
+  p.setY(i,y);basalt.push(arenaMask(x,z,crucibleX))
   let light=clamp(.9+(y-height(x-1,z-1))*.38+.08*sin(.8*x+z*.6),.42,1.2)
   // Static contact shading at the trail lamps and the edges of the canopy.
   const lampZ=clamp(Math.round(z/6)*6,-18,12)
@@ -59,14 +61,18 @@ function landscape([grass,trail,sky]){
   return [light*.81,light,light*.84]
  })
  floor.setAttribute('wild',new T.Float32BufferAttribute(blend,1))
+ floor.setAttribute('basalt',new T.Float32BufferAttribute(basalt,1))
  for(const tex of [grass,trail]) tex.wrapS=tex.wrapT=T.RepeatWrapping
  const earth=new T.MeshLambertMaterial({map:grass,vertexColors:true})
  earth.onBeforeCompile=s=>{
   s.uniforms.stone={value:trail}
-  s.vertexShader='attribute float wild; varying float field;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfield=wild;')
-  s.fragmentShader='uniform sampler2D stone; varying float field;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.vertexShader='attribute float wild; attribute float basalt; varying float field; varying float blackglass;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfield=wild; blackglass=basalt;')
+  s.fragmentShader='uniform sampler2D stone; varying float field; varying float blackglass;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    vec2 uvRock=vMapUv*vec2(22.,24.);
-   diffuseColor*=mix(texture2D(stone,uvRock),texture2D(map,uvRock*.7)*vec4(.65,1.,.95,1.),field);`)
+   vec4 rock=texture2D(stone,uvRock);
+   vec4 meadow=mix(rock,texture2D(map,uvRock*.7)*vec4(.65,1.,.95,1.),field);
+   vec3 mineral=mix(vec3(.10,.083,.105),vec3(.39,.29,.29),rock.r);
+   diffuseColor*=mix(meadow,vec4(mineral,1.),blackglass);`)
  }
  mesh(scene,floor,earth)
  // Distant ridges have sparse silhouettes and baked snow bands.
@@ -110,7 +116,7 @@ function forest(trailTexture){
  const trees=[],rocks=[],herbs=[]
  for(let i=0;i<1120;i++){
   const x=range(-40,40),z=range(-46,46),d=distance(x,z),y=height(x,z)
-  if(d<4.7||abs(x)<5&&z<0||d<10&&random()<.76)continue
+  if(arenaMask(x,z,crucibleX)>.42||d<4.7||abs(x)<5&&z<0||d<10&&random()<.76)continue
   const h=range(3,11),w=h*range(.32,.47)
   trees.push([x,y+h*.43,z,w,h,1,0])
   if(d<15)trees.push([x,y+h*.43,z,w,h,1,PI/2])
@@ -125,7 +131,7 @@ function forest(trailTexture){
  stone.computeVertexNormals()
  for(let i=0;i<600;i++){
   const x=range(-29,29),z=range(-38,38),d=distance(x,z)
-  if(d<2)continue
+  if(d<2||arenaMask(x,z,crucibleX)>.54)continue
   const r=range(.1,.65)*(d>9?4:1)
   rocks.push([x,height(x,z)-r*.24,z,r,range(.4,1.6)*r,r*.87,i,random()<.5?'#6f726c':'#746961'])
  }
@@ -139,7 +145,7 @@ function forest(trailTexture){
  })
  for(let i=0;i<5400;i++){
   const z=range(-35,31),x=path(z)+range(-10,10),d=distance(x,z)
-  if(d<range(1.25,2.1))continue
+  if(d<range(1.25,2.1)||arenaMask(x,z,crucibleX)>.48)continue
   const h=range(.25,.76)
   herbs.push([x,height(x,z)+h*.26,z,h*1.15,h,1,i,'#d5db96'])
  }
@@ -147,7 +153,7 @@ function forest(trailTexture){
  const blooms=[]
  for(let i=0;i<1200;i++){
   const x=range(-8,8),z=range(-32,25)
-  if(distance(x,z)<1.65)continue
+  if(distance(x,z)<1.65||arenaMask(x,z,crucibleX)>.42)continue
   const r=range(.028,.079)
   blooms.push([x,height(x,z)+range(.2,.46),z,r,r*1.75,r,i,['#ffca67','#ba80eb','#ebdefc'][i%3]])
  }
@@ -443,6 +449,7 @@ export async function start(){
  scene.add(new T.HemisphereLight(0xfff4ef,0xc3afbf,1.85))
  const sun=new T.DirectionalLight(0xffdc9e,2.4)
  sun.position.set(-5,6,-4);scene.add(sun)
+ scene.add(buildCrucible(T,height,crucibleX));
  const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),{hero,pose,headPivot,placeholder}=traveler()
  canvas.dataset.character='fallback';
  const femaleHead=loadDragonboundHead(loader);
@@ -734,6 +741,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   updateText('goal',active?(activeIndex<quest.defeated?'Rematch':'Fight '+(quest.defeated+1)+'/'+encounters.length)+' · '+active.name+' · '+Math.ceil(distanceToEnemy())+' m':(ready>=0?'Rematch ready · Tap Rematch':'Route complete · Next rematch in '+rematchWait(time)+'s'));
   const target=active?.name.split(',')[0];
   updateText('boss-marker',target?'◆ '+target:'');
+  updateText('region-name',arenaMask(hero.position.x,hero.position.z,crucibleX)>.55?'Blackglass Crucible':'Vale of Embers');
   updateText('route',active
     ?(distanceToEnemy()<5?'Boss ahead':(active.z<hero.position.z?'North toward the Sun Gate':'South toward Emberwatch')+(quest.defeated===3?' · Ashfang is behind the gate':quest.defeated===4?' · Nightshear is past camp':''))
     :(ready>=0?'Tap Rematch to travel straight to '+encounters[ready].name.split(',')[0]:'Stay here or explore; bosses return after 60 seconds'));
