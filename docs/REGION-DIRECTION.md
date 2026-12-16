@@ -26,3 +26,5 @@ At Emberwatch, edit the hero and all three pawns independently. Feminine or masc
 Dragonbound close-up pass: the live rig uses an original layered fur collar, leather texture on the shoulder plates and instanced hand stitching. Party Style can zoom to the face and uses separate warm key and cool rim lights only in the editor. Aligned the imported eye UVs with the actual iris texture so the close-up no longer shows the blank atlas corner. The gameplay renderer keeps its existing light budget. This is an art increment, not a reference-quality or device-performance sign-off.
 
 The Dragonbound duelist outfit replaces bulky torso and shoulder pieces with a shaped leather coat, muted metal piping, an articulated single pauldron and split hip panels. The collar softens the neck seam and moves with the existing hero rig; armor dye remains cosmetic.
+
+Warden now wears fitted ivory-and-blue raiment with independently moving skirt panels. Sanctuary has a distinct two-arm staff cast and a rising secondary sigil, suppressed in reduced motion. Healing, timing and save rules are unchanged.

@@ -1,5 +1,6 @@
 import * as T from './three.js'
 import {makeMantle} from './mantle.mjs'
+import {buildRaiment} from './warden-raiment.mjs'
 import {buildDuelist} from './duelist.mjs'
 import {defaultParty,looks,readParty,writeParty} from './appearance.mjs'
 import {CRUCIBLE_Z,arenaMask,buildCrucible} from './crucible.mjs'
@@ -215,7 +216,7 @@ function shrine(){
 }
 
 function traveler(role=0){
- let duelist=null,duelistFur=null,duelistMaterial=null;
+ let duelist=null,duelistFur=null,duelistMaterial=null,raiment=null,wardenCloth=null;
  const hero=new T.Group(),rig=new T.Group();hero.add(rig);scene.add(hero)
  const gilded=lambert([0xeabd65,0xbac8d4,0xbda45e,0xd4c6a1][role]),hide=lambert([0x171923,0x343c49,0x243d2a,0x233c69][role]),skin=lambert([0x9d6345,0xd3a080,0x875338,0xb98060][role])
  const scarlet=lambert([0x29252d,0x566575,0x426d3d,0x315f9c][role]),hair=lambert([0x211817,0x593b26,0x201914,0x382b24][role])
@@ -317,25 +318,12 @@ function traveler(role=0){
   const sash=oval(rig,yew,-.012,1.19,-.126,.029,.254,.018);sash.rotation.z=.53;
   hero.scale.setScalar(.94);
  }else if(role===3){
-  const ivory=new T.MeshStandardMaterial({color:0xe0dbcc,roughness:.87});
-  const royal=new T.MeshStandardMaterial({color:0x3e5689,roughness:.89});
-  const gold=new T.MeshStandardMaterial({color:0xbca371,metalness:.43,roughness:.46});
-  const weave=new T.PlaneGeometry(1,1,20,14);
-  surface(weave,(pos,i)=>{
-   const u=pos.getX(i)*2,w=1-(pos.getY(i)+.5);
-   // A slit keeps legs visible during walking rather than hiding them in a cone.
-   const slit=.078*w*w*Math.sign(u||1);
-   pos.setXYZ(i,u*(.149+.158*w)+slit,1.01-w*.78-.044*cos(u*3.4),
-    -.119-.07*w-.018*cos(u*22)*(.3+w));
-   return abs(u)>.90||w<.05||w>.92?[.71,.49,.22]:abs(u)<.24?[.25,.33,.58]:[.78,.73,.62];
-  });
-  mesh(rig,weave,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.84}));
-  for(const side of [-1,1]){
-   oval(rig,ivory,side*.164,1.33,.023,.083,.094,.115).rotation.z=side*.40;
-   oval(rig,gold,side*.106,1.207,-.107,.035,.078,.014).rotation.z=side*.36;
-   oval(rig,royal,side*.194,1.356,.026,.077,.044,.123).rotation.z=side*.43;
-  }
-  const staff=new T.Group();staff.position.set(.009,-.274,-.084);staff.rotation.z=.09;elbows[1].add(staff);
+  const ivory=new T.MeshStandardMaterial({color:0xe3dbcf,roughness:.89,side:T.DoubleSide});
+  const royal=new T.MeshStandardMaterial({color:0x3c527c,roughness:.84,side:T.DoubleSide});
+  const gold=new T.MeshStandardMaterial({color:0xb99a59,metalness:.3,roughness:.52,side:T.DoubleSide});
+  wardenCloth=ivory;
+  raiment=buildRaiment(T,rig,arms,ivory,royal,gold);
+  const staff=new T.Group();staff.position.set(.009,-.274,-.084);staff.rotation.z=-.13;elbows[1].add(staff);
   mesh(staff,new T.CylinderGeometry(.023,.028,1.31,9),gold,0,.109,0);
   mesh(staff,new T.OctahedronGeometry(.104),new T.MeshStandardMaterial({color:0x8bcfff,emissive:0x17466f,roughness:.33}),0,.904,0);
   mesh(staff,new T.TorusGeometry(.126,.011,7,23),gold,0,.906,0);
@@ -366,8 +354,6 @@ function traveler(role=0){
   }
  }else if(role===2){
   for(const side of [-1,1]){const lock=mesh(rig,new T.SphereGeometry(.12,8,8),hair,side*.12,1.43,.09);lock.scale.set(.65,2.8,.7);}
- }else{
-  for(const side of [-1,1])mesh(rig,new T.ConeGeometry(.15,.38,8),scarlet,side*.32,1.03,0);
  }
  const shadow=canvasMap(64,64,c=>{
   const g=c.createRadialGradient(32,32,0,32,32,32)
@@ -385,6 +371,7 @@ function traveler(role=0){
   const palette=dyes[spec.dye]??originals;
   [fitted,hide,trimMat,cape.material].forEach((m,i)=>m.color.setHex(palette[i]));
   if(duelistMaterial)duelistMaterial.color.setHex(spec.dye==='original'?0x412b23:palette[0]);
+  if(wardenCloth)wardenCloth.color.setHex(spec.dye==='original'?0xe3dbcf:palette[0]);
   skin.color.setHex(skins[spec.skin]??originals[4]);hair.color.setHex(hairColors[spec.hair]??originals[5]);
  }
  return {hero,headPivot,placeholder,tailor,pose(dt,speed,time,action=0,dodgePose=0,roll=0,variant=null){
@@ -399,12 +386,18 @@ function traveler(role=0){
   const scripted=role===0&&variant&&action>0;
   const age=scripted?1-min(1,action/IMPACT_SECONDS):0;
   const gesture=scripted?sin(PI*min(1,age*1.1))**.7:sin(PI*min(1,action/.42));
-  arms[1].rotation.z=0;rig.rotation.y=0;
+  arms[0].rotation.z=-.11;arms[1].rotation.z=role===3?.11:0;rig.rotation.y=0;
   if(action>0){
    elbows[1].rotation.x-=.86*gesture;
    if(role===1){arms[0].rotation.x-=.56*gesture;arms[1].rotation.x-=1.64*gesture}
    else if(role===2){arms[0].rotation.x-=1.19*gesture;arms[1].rotation.x-=.9*gesture;arms[1].rotation.z=.65*gesture}
-   else if(role===3){arms[0].rotation.x-=.9*gesture;arms[1].rotation.x-=1.35*gesture}
+   else if(role===3){
+    const sanctuary=variant==='Sanctuary';
+    arms[0].rotation.x-=(sanctuary?1.25:.58)*gesture;
+    arms[1].rotation.x-=(sanctuary?1.72:1.08)*gesture;
+    arms[0].rotation.z-=.5*gesture;arms[1].rotation.z+=(sanctuary?.52:.19)*gesture;
+    elbows[1].rotation.x+=.52*gesture;rig.rotation.y=.27*gesture;
+   }
    else if(scripted&&variant==='guardbreak'){
     arms[0].rotation.x-=.98*gesture;arms[1].rotation.x-=2.05*gesture;
     elbows[0].rotation.x-=.48*gesture;knees[0].rotation.x+=.38*gesture;
@@ -414,7 +407,7 @@ function traveler(role=0){
     arms[1].rotation.z=(.74-age*1.64)*gesture;
     elbows[1].rotation.x+=.51*gesture;
    }else{arms[1].rotation.x-=1.75*gesture}
-  }else arms[1].rotation.z=0;
+  }else if(role!==3)arms[1].rotation.z=0;
   headPivot.rotation.y=role===0?sin(time*.81)*.057:0;
   const phase=roll>0?1-min(1,roll/.48):0,theta=-2*PI*phase;
   rig.rotation.z=role===0&&!roll&&dodgePose>0?.19*sin(PI*min(1,dodgePose/.54)):0;
@@ -425,7 +418,7 @@ function traveler(role=0){
    legs.forEach((leg,i)=>{leg.rotation.x=-.75*sin(PI*phase);knees[i].rotation.x=1.34*sin(PI*phase);arms[i].rotation.x=-1.3*sin(PI*phase);elbows[i].rotation.x=-.89*sin(PI*phase);});
   }
   cape.rotation.x=-.31*speed+.033*sin(time*3)-.16*gesture;
-  duelist?.animate(speed,time,gesture,roll);
+  duelist?.animate(speed,time,gesture,roll);raiment?.pose(speed,time,gesture);
   if(duelistFur)duelistFur.rotation.x=.009*sin(time*6)*speed-.027*gesture;
 
 
@@ -495,23 +488,33 @@ export async function start(){
   fx.visible=false;if(i!==1)fx.rotation.x=-PI/2;
   return {fx,life:0,duration:.38,from:new T.Vector3(),to:new T.Vector3()};
  });
+ const wardSigil=mesh(scene,new T.TorusGeometry(.43,.031,5,24),new T.MeshBasicMaterial({
+  color:0xe0d8ff,transparent:true,depthWrite:false
+ }));wardSigil.visible=false;wardSigil.rotation.x=-PI/2;
  const vanguard=1,ranger=2,warden=3;
  const followSlots=[[-1.42,1.55],[-.67,.46],[1.33,1.65]];
  let heroGesture=0,heroAction=null;
  function showPawnAction(i,from,to,strong=false){
-  const e=pawnFX[i];e.life=e.duration=strong?.52:.38;
+  const e=pawnFX[i];e.life=e.duration=strong?.52:.38;e.strong=strong;
   e.fx.material.color.setHex((strong?[0x9be3ff,0xf6ff9b,0xded1ff]:[0xffce79,0xa9ed75,0x79ddff])[i]);
   if(i===1)e.fx.scale.setScalar(strong?1.7:1);
 e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
  }
  function updatePawnFX(dt){
+  wardSigil.visible=false;let wardEffect='none';
   for(const [i,e] of pawnFX.entries()){
    e.life=max(0,e.life-dt);e.fx.visible=e.life>0;
    if(!e.fx.visible)continue;
    const t=1-e.life/e.duration;
    if(i===1)e.fx.position.lerpVectors(e.from,e.to,t);
    else {e.fx.position.copy(e.to);e.fx.scale.setScalar(.7+t*1.35);}
+   if(i===2&&e.strong){
+    wardEffect='sanctuary';
+    if(!reduceFX){wardSigil.visible=true;wardSigil.position.copy(e.to);wardSigil.position.y+=.24+t*.43;
+     wardSigil.scale.setScalar(1+t*1.3);wardSigil.material.opacity=(1-t)*.8;}
+   }
   }
+  if(canvas.dataset.wardenEffect!==wardEffect)canvas.dataset.wardenEffect=wardEffect;
  }
 
  const enemy=new T.Group();scene.add(enemy);
@@ -921,7 +924,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
     const dir=Math.atan2(-fx,-fz);
     a.hero.rotation.y+=Math.atan2(sin(dir-a.hero.rotation.y),cos(dir-a.hero.rotation.y))*min(1,dt*12);
    }
-   a.pose(dt,min(1,d),now*.001,a.poseTimer);
+   a.pose(dt,min(1,d),now*.001,a.poseTimer,0,0,a.action);
   });
   updatePawnFX(dt);
   cd=max(0,cd-dt);opening=max(0,opening-dt);cover=max(0,cover-dt);sweepFlash=max(0,sweepFlash-dt);stagger=max(0,stagger-dt);comboFlash=max(0,comboFlash-dt);form=max(0,form-dt);dodge=max(0,dodge-dt);flash=max(0,flash-dt);

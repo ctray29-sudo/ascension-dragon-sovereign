@@ -78,6 +78,10 @@ with sync_playwright() as p:
         page.evaluate("drawStep()")
         page.screenshot(path=os.environ["DRAGONBOUND_SCREENSHOT"])
     wardrobe.get_by_role("button",name="Full body").click()
+    if os.environ.get("WARDEN_SCREENSHOT"):
+        wardrobe.get_by_label("Party member").select_option("3")
+        page.evaluate("drawStep()")
+        page.screenshot(path=os.environ["WARDEN_SCREENSHOT"])
     for i,face in enumerate(["male","female","male","male"]):
         wardrobe.get_by_label("Party member").select_option(str(i))
         wardrobe.get_by_label("Face model").select_option(face)
@@ -204,11 +208,12 @@ with sync_playwright() as p:
         step(1);
         samples.push([document.querySelector('#pawns').textContent,
                       document.querySelector('#party').textContent,
-                      document.querySelector('#action-note').textContent]);
+                      document.querySelector('#action-note').textContent,
+                      document.querySelector('#view').dataset.wardenEffect]);
     }return samples;}""")
     assert any("Vanguard: Intercept" in skills and "shielded you" in note and "Party HP 80" in hp
-               for skills, hp, note in skills),skills[-1]
-    assert any("Warden: Sanctuary" in actions for actions, _, _ in skills),skills[-1]
+               for skills, hp, note, _ in skills),skills[-1]
+    assert any("Warden: Sanctuary" in actions and fx=="sanctuary" for actions, _, _, fx in skills),skills[-1]
     click("reset"); step(1)
 
     click("auto"); click("auto")
