@@ -71,6 +71,12 @@ with sync_playwright() as p:
     page.touchscreen.tap(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
     wardrobe=page.get_by_role("dialog",name="Party style")
     assert wardrobe.is_visible()
+    wardrobe.get_by_role("button",name="Face close-up").click()
+    assert wardrobe.get_by_role("button",name="Full body").get_attribute("aria-pressed")=="true"
+    if os.environ.get("DRAGONBOUND_SCREENSHOT"):
+        page.evaluate("drawStep()")
+        page.screenshot(path=os.environ["DRAGONBOUND_SCREENSHOT"])
+    wardrobe.get_by_role("button",name="Full body").click()
     for i,face in enumerate(["male","female","male","male"]):
         wardrobe.get_by_label("Party member").select_option(str(i))
         wardrobe.get_by_label("Face model").select_option(face)

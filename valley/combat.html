@@ -58,9 +58,9 @@ body:has(#party-style[open]) main{visibility:hidden}
 <label>Hair color<select id="style-hair"><option value="original">Original</option><option value="ebony">Ebony</option><option value="copper">Copper</option><option value="silver">Silver</option></select></label>
 <label>Armor dye<select id="style-dye"><option value="original">Original</option><option value="ember">Ember</option><option value="moon">Moon</option><option value="forest">Forest</option></select></label>
 </div><p id="style-note" role="status"></p>
-<form method="dialog"><button type="button" id="style-preview">Front view</button><button type="button" id="style-reset">Reset member</button><button id="style-done">Done</button></form></dialog>
+<form method="dialog"><button type="button" id="style-preview">Front view</button><button type="button" id="style-zoom">Face close-up</button><button type="button" id="style-reset">Reset member</button><button id="style-done">Done</button></form></dialog>
 <script type="module">
-import('./combat.js?v=partystyle1').then(m=>m.start()).catch(e=>{
+import('./combat.js?v=mantle1').then(m=>m.start()).catch(e=>{
  document.querySelector('#notice').textContent='Unable to load the valley. Check WebGL2 and local assets, then reload.'
  console.error(e)
 })

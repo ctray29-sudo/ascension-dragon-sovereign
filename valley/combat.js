@@ -1,11 +1,12 @@
 import * as T from './three.js'
+import {makeMantle,addStitching} from './mantle.mjs'
 import {defaultParty,looks,readParty,writeParty} from './appearance.mjs'
 import {CRUCIBLE_Z,arenaMask,buildCrucible} from './crucible.mjs'
 import {createImpact, IMPACT_SECONDS} from './impact.mjs'
 import {createAshfang} from './ashfang.mjs'
 import {SWEEP_WARNING,lockSweep,inSweep,sidestep,sweepGeometry} from './glassfire.mjs'
 import {emptyChain, pending, chainHit, assaultCost} from './chains.mjs?v=chains1'
-import {loadDragonboundHead} from './dragonbound.js?v=party-art1'
+import {loadDragonboundHead} from './dragonbound.js?v=iris1'
 import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter, attune, relicPerks} from './chapter.mjs?v=glassheart1'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
@@ -277,7 +278,7 @@ function traveler(role=0){
  oval(rig,scarlet,0,1.443,.016,.137,.052,.104)
  if(role===0){
   const diadem=mesh(rig,new T.TorusGeometry(.117,.007,5,21,Math.PI),gilded,0,1.789,-.037);diadem.rotation.x=PI/2;diadem.scale.y=.94;
-  const crest=mesh(rig,new T.OctahedronGeometry(.024),gilded,0,1.782,-.15);crest.scale.y=1.6;
+  const crest=mesh(rig,new T.OctahedronGeometry(.018),gilded,0,1.782,-.15);crest.scale.y=1.6;
  }
  // Tailored cape with a scalloped hem, woven highlights and gold border.
  const cloth=new T.PlaneGeometry(1,1,28,24)
@@ -338,16 +339,15 @@ function traveler(role=0){
   mesh(staff,new T.TorusGeometry(.126,.011,7,23),gold,0,.906,0);
   mesh(rig,new T.OctahedronGeometry(.045),gold,0,1.315,-.163);
  }else{
-  const bronze=new T.MeshStandardMaterial({color:0xb9874b,roughness:.46,metalness:.45});
-  const leather=new T.MeshStandardMaterial({color:0x2c221b,roughness:.91});
-  const mantle=new T.MeshLambertMaterial({color:0xc2a88c,flatShading:true});
+  const bronze=new T.MeshStandardMaterial({color:0xb98b56,roughness:.49,metalness:.34});
+  const leather=new T.MeshStandardMaterial({color:0x34271f,map:fitted.map,roughness:.85});
   for(const side of [-1,1]){
-   const plate=oval(rig,leather,side*.211,1.37,.009,.147,.107,.207);
+   const plate=oval(rig,leather,side*.217,1.365,.011,.118,.078,.166);
    plate.rotation.z=side*.18;
-   const fillet=mesh(rig,new T.TorusGeometry(.101,.008,5,15,PI*.7),bronze,side*.224,1.353,-.169);
+   const fillet=mesh(rig,new T.TorusGeometry(.079,.006,5,15,PI*.7),bronze,side*.216,1.352,-.143);
    fillet.rotation.z=side===1?.42:PI-.42;
    for(let n=0;n<4;n++){
-    const scale=oval(rig,n%2?leather:bronze,side*(.069+n*.012),1.25-n*.056,-.11,.071,.045,.023);
+    const scale=oval(rig,n%2?leather:bronze,side*(.069+n*.012),1.25-n*.053,-.11,.063,.031,.014);
     scale.rotation.z=-side*.37;
    }
    for(let n=0;n<4;n++){
@@ -355,16 +355,7 @@ function traveler(role=0){
     skirt.rotation.z=side*.4;
    }
   }
-  const pelts=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),mantle,32),dummy=new T.Object3D();
-  for(let i=0;i<32;i++){
-   const angle=-1.1+i*.115;
-   dummy.position.set(sin(angle)*.295,1.41+.037*cos(i*2.29),.018+cos(angle)*.181);
-   dummy.rotation.set(i*.87,angle,i*1.71);
-   dummy.scale.set(.079,.027+(i%5)*.009,.048+(i%3)*.012);
-   dummy.updateMatrix();pelts.setMatrixAt(i,dummy.matrix);
-   pelts.setColorAt(i,new T.Color(i%3===0?0x8b7364:i%3===1?0xc7b29c:0xe0d2ba));
-  }
-  rig.add(pelts);
+  rig.add(makeMantle(T));addStitching(T,rig);
   const buckle=mesh(rig,new T.OctahedronGeometry(.067),bronze,0,.97,-.194);buckle.scale.set(1,.74,.43);
   const arm=elbows[1];
   mesh(arm,new T.BoxGeometry(.038,.61,.019),bronze,0,-.48,-.052).rotation.x=.24;
@@ -372,7 +363,7 @@ function traveler(role=0){
  }
  // Distinct role silhouette. Dragonbound's torso keeps its ornaments, not a bulky helmet.
  if(role===0){
-  const gem=mesh(rig,new T.OctahedronGeometry(.055),new T.MeshStandardMaterial({color:0x82371d,emissive:0x321005}),0,1.32,-.19);
+  const gem=mesh(rig,new T.OctahedronGeometry(.041),new T.MeshStandardMaterial({color:0x82371d,emissive:0x321005}),0,1.32,-.19);
   gem.scale.y=1.3;
  }else if(role===1){
   for(const side of [-1,1]){
@@ -459,7 +450,9 @@ export async function start(){
  scene.fog=new T.FogExp2(0xc1b4bb,.016)
  scene.add(new T.HemisphereLight(0xfff4ef,0xc3afbf,1.85))
  const sun=new T.DirectionalLight(0xffdc9e,2.4)
- sun.position.set(-5,6,-4);scene.add(sun)
+ sun.position.set(-5,6,-4);scene.add(sun);
+ const portraitKey=new T.DirectionalLight(0xffddba,1.65),portraitRim=new T.DirectionalLight(0xbed8ff,1.15);
+ scene.add(portraitKey,portraitRim);portraitKey.visible=portraitRim.visible=false;
  scene.add(buildCrucible(T,height,crucibleX));
  const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),leader=traveler();
  const {hero,pose}=leader;
@@ -657,11 +650,13 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   sayAction(style==='edge'?'Glassheart: Ember Edge · stronger, cheaper Flame Arc':'Glassheart: Kin Ward · stronger, faster Intercept');
  };
  const wardrobe=$('party-style'),styleFields=['face','shape','frame','skin','hair','dye'];
- let memberIndex=0,viewIndex=0;
+ let memberIndex=0,viewIndex=0,closeup=false;
  function showStyle(){
   const spec=partyLook.members[memberIndex];
   styleFields.forEach(field=>{$('style-'+field).value=spec[field];});
   $('style-note').textContent=lookWritable?'Cosmetics only · saved on this device':'Session only · existing appearance data protected';
+  $('style-zoom').textContent=closeup?'Full body':'Face close-up';
+  $('style-zoom').setAttribute('aria-pressed',String(closeup));
   $('style-preview').textContent=['Front','Three-quarter','Back'][viewIndex]+' view';
  }
  $('customize').onclick=()=>{
@@ -677,6 +672,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
  }
  styleFields.forEach(field=>{$('style-'+field).onchange=e=>updateStyle({[field]:e.target.value});});
  $('style-reset').onclick=()=>updateStyle(defaultParty().members[memberIndex]);
+ $('style-zoom').onclick=()=>{closeup=!closeup;showStyle();};
  $('style-preview').onclick=()=>{viewIndex=(viewIndex+1)%3;showStyle();};
  wardrobe.addEventListener('close',()=>{release();$('customize').focus();});
  function placeEncounter(index=quest.defeated){
@@ -825,13 +821,21 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   if(wardrobe.open){
    const subject=party[memberIndex].hero,q=subject.position;
    const a=subject.rotation.y+[0,.86,Math.PI][viewIndex];
-   camera.position.set(q.x-2.77*sin(a),q.y+1.37,q.z-2.77*cos(a));
-   camera.lookAt(q.x,q.y+1.05,q.z);camera.updateMatrixWorld();
+   const frame=partyLook.members[memberIndex].frame,scale=frame==='tall'?1.09:frame==='compact'?.91:1;
+   const zNear=closeup?1.13:2.77,focus=(closeup?1.58:1.05)*scale;
+   camera.position.set(q.x-zNear*sin(a),q.y+focus+(closeup?.09:.32),q.z-zNear*cos(a));
+   camera.lookAt(q.x,q.y+focus,q.z);camera.updateMatrixWorld();
    marker.hidden=true;dome.position.copy(camera.position);
    // Hide other rigs in this camera render only; they never change location or gameplay visibility.
    const visible=party.map(({hero:pawn})=>pawn.visible);
    party.forEach(({hero:pawn},i)=>{pawn.visible=i===memberIndex;});
-   try{renderer.render(scene,camera);}finally{party.forEach(({hero:pawn},i)=>{pawn.visible=visible[i];});}
+   portraitKey.position.set(-sin(a+.68),1.2,-cos(a+.68));
+   portraitRim.position.set(sin(a-.51),.8,cos(a-.51));
+   camp.visible=false;portraitKey.visible=portraitRim.visible=true;
+   try{renderer.render(scene,camera);}finally{
+    camp.visible=true;portraitKey.visible=portraitRim.visible=false;
+    party.forEach(({hero:pawn},i)=>{pawn.visible=visible[i];});
+   }
    return;
   }
   let x=dx+keys.has('KeyD')-keys.has('KeyA'),z=dy+keys.has('KeyS')-keys.has('KeyW')

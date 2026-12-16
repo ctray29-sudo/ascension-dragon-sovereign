@@ -1,5 +1,23 @@
 import * as T from './three.js';
 
+// Project the two eye surfaces onto the actual iris atlas. The packed OBJ's
+// leading UVs sample a corner marking rather than an iris on this texture.
+export function alignIris(points){
+ const axis=[null,null];
+ for(let i=0;i<points.length;i+=3){
+  const side=points[i]<0?0:1;
+  if(!axis[side]||points[i+2]>axis[side][2])axis[side]=points.slice(i,i+3);
+ }
+ const result=[];
+ for(let i=0;i<points.length;i+=3){
+  const side=points[i]<0?0:1,center=side?.705:.295;
+  const dx=points[i]-axis[side][0],dy=points[i+1]-axis[side][1];
+  const edge=v=>Math.max(-.225,Math.min(.225,v*1.49));
+  result.push(center+edge(dx),center+edge(dy));
+ }
+ return result;
+}
+
 // Licensed MakeHuman portrait, deployed as an optional skin in the Vale.
 // Only the head is imported: outfit and motion stay on the game's existing rig.
 export async function loadDragonboundHead(loader, sex="female") {
@@ -34,7 +52,7 @@ export async function loadDragonboundHead(loader, sex="female") {
     filtered.push(map.get(j));
    }
   }
-  layers.push({p,uv,filtered});
+  layers.push({p,uv:layer===1?alignIris(p):uv,filtered});
  }
  const textures=await Promise.allSettled(src.map(name=>loader.loadAsync(new URL(name,url).href)));
  if(textures.some(t=>t.status!=='fulfilled')){
