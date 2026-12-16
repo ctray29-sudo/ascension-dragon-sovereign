@@ -26,3 +26,19 @@ Player-selectable pawn tendencies: aggressive, balanced, protective, supportive.
 
 ## Initial tuning and acceptance gates
 Provisional cooldowns: basic 0.5–1.2 seconds, mobility 4–8 seconds, specials 6–15 seconds. Ultimates use class resources; no paid combat advantages. Tune against real-time encounter tests rather than assuming balance. Validate resource bounds, death/revival, targeting, cooldowns, four-member autonomy, class switching and save compatibility. Keep main branch untouched until tested. Visual customization requires a separate model pipeline.
+
+## Approved flexible class evolution
+Unlock both specializations per base class through mastery; switch freely outside combat, preserving independent mastery, appearance and equipment inventory. Applies to hero and all three pawns. No permanent choices or class fusion in current scope.
+
+| Base | Evolution A | Evolution B |
+|---|---|---|
+| Vanguard | Divine Sentinel | Dread Knight |
+| Strider | Phantom Blade | Storm Dancer |
+| Ranger | Celestial Archer | Beastmaster |
+| Arcanist | Gravity Sovereign | Chronomancer |
+| Warden | Seraph | Soul Weaver |
+| Reaver | Titan Shaper | Worldbreaker |
+| Dragonbound | Dragon Monarch | Eclipse Drake |
+| Bloodforged | Crimson Emperor | Abyssal Berserker |
+
+24 planned classes including eight base classes. Unlock thresholds, advanced ability kits and balance remain provisional. Not implemented.
