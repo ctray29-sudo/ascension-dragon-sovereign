@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14232c">
+<title>Ascension · Vale of Embers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14232c;color:#fff9e6;font:14px system-ui;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas,main{position:fixed;inset:0;width:100%;height:100%}
+main{pointer-events:none;background:linear-gradient(#0613239c,transparent 20%,transparent 73%,#09152d73);text-shadow:0 2px 5px #000}
+header,footer{position:absolute;left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+header{top:max(16px,env(safe-area-inset-top))}footer{bottom:max(18px,env(safe-area-inset-bottom));align-items:end}
+small{letter-spacing:.28em;color:#ffdea1;font-size:11px;font-weight:bold}
+h1{font:normal clamp(20px,3vw,34px) Georgia,serif;margin:3px 0 6px}
+#goal{font-size:13px}
+nav,button{pointer-events:auto}
+nav{text-align:right}
+button{min-height:44px;padding:0 14px;color:#fff5da;background:#0f1b29b8;border:1px solid #f6dba560;border-radius:6px;font:600 13px system-ui;cursor:pointer}
+button[aria-pressed=true]{background:#f9dda4;color:#35261b}
+#metrics{font:12px/1.6 ui-monospace,monospace;white-space:pre;padding:8px 12px;background:#0d1a26c7;border-left:2px solid #eab677}
+#pad{pointer-events:auto;position:relative;width:clamp(96px,15vw,144px);aspect-ratio:1;border:2px solid #ffeace7a;background:radial-gradient(#0d19292e,#10202c57);border-radius:100%;margin:0 0 6px 2vw}
+#stick{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:#efe2ba66;border:2px solid #ffeac4bc;box-shadow:0 2px 14px #08182660}
+#help{font-size:13px;padding:10px;background:#0d1a2669;border-radius:6px}
+#notice{position:absolute;inset:42% 10% auto;text-align:center;font:20px Georgia}
+@media(max-width:760px),(max-height:500px){button{padding:0 7px;font-size:11px}#metrics{font-size:10px}header,footer{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}#help{font-size:11px}}
+@media(orientation:portrait){header{flex-direction:column}nav{text-align:left}#metrics{white-space:pre-wrap}#help{max-width:40vw}}
+</style></head>
+<body>
+<canvas id="view" aria-label="Third-person valley. Drag to look, move using the joystick or WASD."></canvas>
+<main>
+<header><div><small>ASCENSION</small><h1>Vale of Embers</h1><div id="goal"></div></div>
+<nav aria-label="Graphics quality"><button>Performance</button> <button aria-pressed="true">Balanced</button> <button>Cinematic</button>
+<div><output id="fps">Measuring frames…</output> <button id="stats" aria-expanded="false">Stats</button></div>
+<div id="metrics" hidden></div></nav></header>
+<footer><div id="pad" role="group" aria-label="Movement joystick"><div id="stick"></div></div>
+<span id="help">Drag to look around · Joystick or WASD to move</span><button id="reset">Return to trail</button></footer>
+<div id="notice" role="status">Lighting the valley…</div>
+</main>
+<script type="module">
+import('./valley.js').then(m=>m.start()).catch(e=>{
+ document.querySelector('#notice').textContent='Unable to load the valley. Check WebGL2 and local assets, then reload.'
+ console.error(e)
+})
+</script></body></html>
