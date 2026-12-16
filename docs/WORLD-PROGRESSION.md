@@ -16,9 +16,6 @@ Difficulty, death penalties and loot pacing remain open for player approval. Mai
 Large interconnected regions with separately loaded dungeons. Prioritize cinematic vistas, giant monsters, dramatic weather and lighting using baked lighting, distant impostors, level-of-detail meshes, bounded asset streaming and adaptive resolution/effects. Target stable 30 FPS on physical 10th-generation iPad first; offer 60 FPS only if sustained testing supports it. Test memory pressure, thermal behavior and repeated region transitions before expanding. No guarantee against crashes until device validation. Start with one region and boss.
 
 ## Approved equipment progression
-Crafting is the primary equipment acquisition system, not gacha. Monsters and exploration provide materials; boss victories unlock recipes. Proposed tiers: Common, Rare, Epic, Legendary, Mythic, Sovereign. Higher tiers introduce class-specific mechanical effects. Show recipe requirements and material sources; guarantee meaningful boss material rewards, avoid mandatory repetitive farming, and allow equipment upgrades. No paid power. Exact recipes, costs and reward rates remain provisional. Not implemented.
-
-## Approved equipment progression
 Hybrid: boss drops, material crafting and free equipment summons using earned currency. Rarities: Common, Rare, Epic, Legendary, Mythic, Sovereign. Guarantee meaningful milestone rewards and deterministic crafting paths; duplicate summons convert into useful crafting materials. Higher rarities introduce class-specific mechanics rather than only stat inflation. No paid power or mandatory repetitive grinding. Exact drop rates, crafting costs and pity thresholds remain to be balanced. Not implemented.
 
 ## Approved combat difficulty
