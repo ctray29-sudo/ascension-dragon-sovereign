@@ -12,7 +12,7 @@
   "docs/SCOUT.md": "4c687000b397701b1c5648c54e98922d397d8cf685db603da9aeb187258fb70a",
   "docs/SKILL-SECURITY.md": "5c3c6489aec95e8584bf21b74e7c2ae46be0326ad46329b5e2ea84d81543cb34",
   "docs/SKILLS.md": "94c21ecb0b3ec36e7a884f259f72d011fa2d5a43ff98c38c43fa5a94b6b4c0e2",
-  "docs/STATUS.md": "6ef23c2462326a214ddfa4422fb94e24d038527b11a6153d0335fdcffa4c8f93",
+  "docs/STATUS.md": "12d43896942bee5c2eaea4b9ceb4d698f69b7c8b5677144b72eade9f83c9d2ec",
   "docs/VALE-CHAPTER.md": "ea274eb9f0b5c0c5860277a7e3d5faff2c0ae3629455fda944cce2c002580ffe",
   "docs/VALE-OPERATIONS.md": "d1cf4051c9175a32cc639ac1df43d787cedc61992c255119fda228853635cd94",
   "nova/app.mjs": "beace390d86c3eb548b62450e521d7ef0f6ad2c714cf0a4ee7dd7d62e0c63e31",
@@ -41,11 +41,11 @@
   "tests/checkpoint_test.py": "2dc53cdacff9a24f98f1fcc4e850a28534310f046dc044d1b2e6e94a4db025c3",
   "tests/game.mjs": "6db50b611d1a8b11f1d74d894dc872ac57063e280f01d58f07dcc85a26c71788",
   "tests/smoke.py": "7c00434c6952cf7bce0b7409216b94cc7d07ef1aedaa67f0c1ea19f2ef2b8941",
-  "tests/vale_chapter_smoke.py": "dc28a1ecab56285c73e209d510e35684dc1194ff0ac5a4844af760fc10d57aa5",
+  "tests/vale_chapter_smoke.py": "4cea00764e31f19615a046c9ab5f62c64ee78e2bedb2036a5fc07f833c7b2bd5",
   "tools/checkpoint.py": "b8d757af3dd357f3362961b67595a61ce85e0b374b2ce2fde385cc0dfe9ce618",
   "tools/vale_gate.py": "aa031e1c8c4025052034547ea191b044dacb279afe454172a58b1d4453a2353d",
   "valley/chapter.mjs": "2f2fe31eb879c7747415e1da385a53488f18670b956064eb5078c7f9c8b6f6fd",
-  "valley/combat.html": "c3b3cba633a5022ca426d3b0fec603814527fa70dd37c359b1f4bc96aecdc85d",
-  "valley/combat.js": "6cfce13542f054742faacc09732dfddfe78052e1c935fc39a7c371ad817e91cc",
+  "valley/combat.html": "23d0a4735654d929f995afd07bf9c2e3dd30130e132f39270c829f33bdb25c12",
+  "valley/combat.js": "bf42ebdc8574afee70bd192fc1005a25cc9ee516244766855ea4893f57628d2c",
   "valley/dragonbound.js": "f01409e7ff4fc934ce739b623294151706878990470605e4f89c5f4622e5f8f5"
 }

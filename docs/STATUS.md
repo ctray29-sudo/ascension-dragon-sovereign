@@ -2,6 +2,8 @@
 
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 
+Ranger and Warden art pass: distinct green/leather and ivory/sapphire costumes, all four textured faces, and a hand-mounted bow and staff that move with the existing attack and heal animations. New polished-encounter milestones remain separate; final art and physical iPad checks are open.
+
 Body and motion pass: custom tapered torso and limbs, independent elbows and knees, fitted armor and boots, plus a textured Vanguard face. The portrait sources were already in the repo; real-device performance and final costumes remain open. The new [Vale release gate](VALE-OPERATIONS.md) automates the existing regressions and rejects stale staged builds.
 
 Playtest follow-up: the Rematch button takes returning players directly to a ready boss. It shows the wait when all are cooling down. Manual Dodge now performs a forward roll while Auto still dodges in place.

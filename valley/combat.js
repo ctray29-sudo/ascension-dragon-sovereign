@@ -1,6 +1,6 @@
 import * as T from './three.js'
-import {loadDragonboundHead} from './dragonbound.js?v=vale-rig1'
-import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=vale-rig1'
+import {loadDragonboundHead} from './dragonbound.js?v=party-art1'
+import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=party-art1'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -264,10 +264,7 @@ function traveler(role=0){
  oval(placeholder,skin,0,-.05,.022,.141,.205,.158);
  oval(placeholder,hair,0,.02,.065,.168,.187,.171);
  oval(rig,scarlet,0,1.443,.016,.137,.052,.104)
- if(role>=2){
-  mesh(rig,new T.TorusGeometry(.17,.017,6,24),gilded,0,1.754,.032).rotation.x=PI/2;
-  for(let i=-2;i<=2;i++)mesh(rig,new T.ConeGeometry(.035,.17-abs(i)*.029,5),gilded,.077*i,1.809,.186-i*i*.02);
- }else if(role===0){
+ if(role===0){
   const diadem=mesh(rig,new T.TorusGeometry(.117,.007,5,21,Math.PI),gilded,0,1.789,-.037);diadem.rotation.x=PI/2;diadem.scale.y=.94;
   const crest=mesh(rig,new T.OctahedronGeometry(.024),gilded,0,1.782,-.15);crest.scale.y=1.6;
  }
@@ -286,13 +283,49 @@ function traveler(role=0){
  const boss=mesh(rig,new T.OctahedronGeometry(.13),hide,-.43,.98,-.26);
  hero.scale.setScalar(1.12);
  }else if(role===2){
- const bow=mesh(rig,new T.TorusGeometry(.46,.035,6,24,PI*1.45),gilded,.38,1.03,-.16);bow.rotation.z=-PI*.72;
- mesh(rig,new T.CylinderGeometry(.07,.09,.62,8),hide,.23,1.18,.26).rotation.z=.3;
- hero.scale.setScalar(.94);
+  // The bow lives on the left forearm, so aiming and walking move the weapon.
+  const yew=new T.MeshStandardMaterial({color:0x614325,roughness:.68});
+  const linen=lambert(0x82946a),leaves=lambert(0x294936);
+  const grip=new T.Group();grip.position.set(0,-.286,-.085);grip.rotation.y=-.62;elbows[0].add(grip);
+  const stave=new T.CatmullRomCurve3([[.12,-.42],[-.075,-.28],[-.136,0],[-.075,.28],[.12,.42]].map(([x,y])=>new T.Vector3(x,y,0)));
+  mesh(grip,new T.TubeGeometry(stave,18,.017,6,false),yew);
+  mesh(grip,new T.CylinderGeometry(.003,.003,.84,5),linen,.12,0,0);
+  for(const y of [-.35,0,.35])mesh(grip,new T.CylinderGeometry(.025,.025,.048,6),gilded,y===0?-.136:.013,y,0);
+  const quiver=new T.Group();quiver.position.set(.126,1.155,.209);quiver.rotation.z=-.28;rig.add(quiver);
+  mesh(quiver,new T.CylinderGeometry(.072,.044,.56,9),yew);
+  mesh(quiver,new T.TorusGeometry(.069,.012,5,12),gilded,0,.275,0).rotation.x=PI/2;
+  for(const side of [-1,1]){
+   const guard=oval(rig,leaves,side*.189,1.377,.002,.092,.071,.119);guard.rotation.z=side*.41;
+   oval(rig,linen,side*.142,.887,.013,.061,.141,.096).rotation.z=side*.21;
+   mesh(quiver,new T.CylinderGeometry(.008,.008,.35,5),linen,side*.023,.29,.019*side);
+  }
+  const collar=localShell(rig,leaves,[[1.359,.141,.127,.026],[1.408,.132,.109,.019],[1.458,.106,.079]]);
+  const sash=oval(rig,yew,-.012,1.19,-.126,.029,.254,.018);sash.rotation.z=.53;
+  hero.scale.setScalar(.94);
  }else if(role===3){
- mesh(rig,new T.CylinderGeometry(.025,.035,1.65,8),gilded,.43,.86,-.13);
- mesh(rig,new T.OctahedronGeometry(.17),new T.MeshBasicMaterial({color:0x81cfff}),.43,1.78,-.13);
- mesh(rig,new T.ConeGeometry(.33,.68,12,1,true),scarlet,0,.55,0);
+  const ivory=new T.MeshStandardMaterial({color:0xe0dbcc,roughness:.87});
+  const royal=new T.MeshStandardMaterial({color:0x3e5689,roughness:.89});
+  const gold=new T.MeshStandardMaterial({color:0xbca371,metalness:.43,roughness:.46});
+  const weave=new T.PlaneGeometry(1,1,20,14);
+  surface(weave,(pos,i)=>{
+   const u=pos.getX(i)*2,w=1-(pos.getY(i)+.5);
+   // A slit keeps legs visible during walking rather than hiding them in a cone.
+   const slit=.078*w*w*Math.sign(u||1);
+   pos.setXYZ(i,u*(.149+.158*w)+slit,1.01-w*.78-.044*cos(u*3.4),
+    -.119-.07*w-.018*cos(u*22)*(.3+w));
+   return abs(u)>.90||w<.05||w>.92?[.71,.49,.22]:abs(u)<.24?[.25,.33,.58]:[.78,.73,.62];
+  });
+  mesh(rig,weave,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.84}));
+  for(const side of [-1,1]){
+   oval(rig,ivory,side*.164,1.33,.023,.083,.094,.115).rotation.z=side*.40;
+   oval(rig,gold,side*.106,1.207,-.107,.035,.078,.014).rotation.z=side*.36;
+   oval(rig,royal,side*.194,1.356,.026,.077,.044,.123).rotation.z=side*.43;
+  }
+  const staff=new T.Group();staff.position.set(.009,-.274,-.084);staff.rotation.z=.09;elbows[1].add(staff);
+  mesh(staff,new T.CylinderGeometry(.023,.028,1.31,9),gold,0,.109,0);
+  mesh(staff,new T.OctahedronGeometry(.104),new T.MeshStandardMaterial({color:0x8bcfff,emissive:0x17466f,roughness:.33}),0,.904,0);
+  mesh(staff,new T.TorusGeometry(.126,.011,7,23),gold,0,.906,0);
+  mesh(rig,new T.OctahedronGeometry(.045),gold,0,1.315,-.163);
  }else{
   const bronze=new T.MeshStandardMaterial({color:0xb9874b,roughness:.46,metalness:.45});
   const leather=new T.MeshStandardMaterial({color:0x2c221b,roughness:.91});
@@ -338,11 +371,8 @@ function traveler(role=0){
    oval(rig,gilded,side*.14,1.27,-.118,.06,.075,.022);
   }
  }else if(role===2){
-  mesh(rig,new T.ConeGeometry(.25,.29,12),scarlet,0,1.84,.015);
   for(const side of [-1,1]){const lock=mesh(rig,new T.SphereGeometry(.12,8,8),hair,side*.12,1.43,.09);lock.scale.set(.65,2.8,.7);}
  }else{
-  mesh(rig,new T.ConeGeometry(.25,.48,12),scarlet,0,1.99,0);
-  mesh(rig,new T.CylinderGeometry(.25,.46,.76,12),scarlet,0,.53,0);
   for(const side of [-1,1])mesh(rig,new T.ConeGeometry(.15,.38,8),scarlet,side*.32,1.03,0);
  }
  const shadow=canvasMap(64,64,c=>{
@@ -400,11 +430,22 @@ export async function start(){
  sun.position.set(-5,6,-4);scene.add(sun)
  const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),{hero,pose,headPivot,placeholder}=traveler()
  canvas.dataset.character='fallback';
- loadDragonboundHead(loader).then(head=>{
-  headPivot.add(head);placeholder.visible=false;
-  canvas.dataset.character='dragonbound';
+ const femaleHead=loadDragonboundHead(loader);
+ femaleHead.then(head=>{
+  headPivot.add(head);placeholder.visible=false;canvas.dataset.character='dragonbound';
  }).catch(()=>{canvas.dataset.character='fallback';});
  const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow'}));
+ for(const [i,label,scale,tint,skinTint] of [[1,'ranger',[.143,.149,.138],0xb77b4c,0xe3c0aa],[2,'warden',[.127,.147,.144],0xdbe4ff,0xf4e5e0]]){
+  canvas.dataset[label]='fallback';
+  femaleHead.then(base=>{
+   const pawn=companions[i],head=base.clone(true);
+   head.scale.set(...scale);head.position.y=i===1?.005:-.012;
+   head.children[0].material=head.children[0].material.clone();head.children[0].material.color.setHex(skinTint);
+   head.children[4].material=head.children[4].material.clone();head.children[4].material.color.setHex(tint);
+   pawn.headPivot.add(head);pawn.placeholder.visible=false;canvas.dataset[label]='textured';
+  }).catch(()=>{canvas.dataset[label]='fallback';});
+ }
+
  canvas.dataset.vanguard='fallback';
  loadDragonboundHead(loader,'male').then(head=>{
   const pawn=companions[0];head.scale.setScalar(.136);head.position.set(0,-.007,-.016);
@@ -416,6 +457,7 @@ export async function start(){
   return {fx,life:0,from:new T.Vector3(),to:new T.Vector3()};
  });
  const vanguard=1,ranger=2,warden=3;
+ const followSlots=[[-1.42,1.55],[-.67,.46],[1.33,1.65]];
  let heroGesture=0;
  function showPawnAction(i,from,to){
   const e=pawnFX[i];e.life=.38;e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
@@ -525,7 +567,7 @@ export async function start(){
   placeEncounter(choice);release();yaw=0;pitch=.125;
   const z=encounters[choice].z+3.65,x=path(encounters[choice].z);
   hero.position.set(x,height(x,z),z);hero.rotation.y=0;
-  companions.forEach(({hero:pawn},i)=>{const px=x+(i-1)*1.12,pz=z+1.55;pawn.position.set(px,height(px,pz),pz);});
+  companions.forEach(({hero:pawn},i)=>{const px=x+followSlots[i][0],pz=z+followSlots[i][1];pawn.position.set(px,height(px,pz),pz);});
   sayAction('Rematch · '+encounters[choice].name);
  };
  $('auto').onclick=()=>{$('auto').textContent=modes[mode=(mode+1)%modes.length];};
@@ -551,7 +593,7 @@ export async function start(){
  }
  function reset(){
   release();yaw=0;pitch=.125;hero.position.set(campX,height(campX,campZ),campZ);hero.rotation.y=0;
-  companions.forEach(({hero: pawn},i)=>{const x=campX+(i-1)*1.1,z=campZ+1.8;pawn.position.set(x,height(x,z),z);});
+  companions.forEach(({hero: pawn},i)=>{const x=campX+followSlots[i][0],z=campZ+followSlots[i][1];pawn.position.set(x,height(x,z),z);});
  }
  reset();$('reset').onclick=()=>{reset();health=[100,100,100,100];bond=form=cd=dodge=roll=0;placeEncounter();$('log').textContent='Party rested at Emberwatch';}
  function move(e){
@@ -695,7 +737,7 @@ export async function start(){
    a.cd=max(0,a.cd-dt);a.poseTimer=max(0,a.poseTimer-dt);
    a.hero.visible=health[id]>0;
    if(!health[id]){a.intent='Down';return;}
-   let tx=p.x+(index-1)*1.12,tz=p.z+1.7,face=null,aid=-1;
+   let tx=p.x+followSlots[index][0],tz=p.z+followSlots[index][1],face=null,aid=-1;
    a.intent='Follow';
    if(isFighting&&active){
     const distance=Math.hypot(q.x-e.x,q.z-e.z);

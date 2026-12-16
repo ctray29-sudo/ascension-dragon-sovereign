@@ -54,7 +54,7 @@ with sync_playwright() as p:
         step(n)
         page.keyboard.up(code)
     load()
-    page.wait_for_function("document.querySelector('#view').dataset.character==='dragonbound' && document.querySelector('#view').dataset.vanguard==='textured'",timeout=20000)
+    page.wait_for_function("document.querySelector('#view').dataset.character==='dragonbound' && document.querySelector('#view').dataset.vanguard==='textured' && document.querySelector('#view').dataset.ranger==='textured' && document.querySelector('#view').dataset.warden==='textured'",timeout=20000)
     if os.environ.get("VALE_SCREENSHOT"):
         page.mouse.move(1070,460)
         page.mouse.down()
@@ -157,6 +157,6 @@ with sync_playwright() as p:
     fallback.route("**/*",lambda r:r.abort() if "/portraits/" in r.request.url else route(r))
     fallback.goto(ORIGIN+"valley/combat.html",wait_until="domcontentloaded")
     fallback.wait_for_function("document.querySelector('#view').dataset.character==='fallback' && document.querySelector('#goal').textContent.includes('Ash Wyrmling')",timeout=20000)
-    print("Dragonbound assets loaded successfully; blocking them kept the Vale playable.")
+    print("All four portrait assets loaded successfully; blocking them kept the Vale playable.")
     print("Vale chapter Chromium smoke passed: five encounters, rewards, forge, reload, responsive controls and legacy isolation.")
     browser.close()
