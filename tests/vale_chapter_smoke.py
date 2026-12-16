@@ -64,6 +64,42 @@ with sync_playwright() as p:
         page.screenshot(path=os.environ["VALE_SCREENSHOT"])
         click("reset"); step(1)
     assert "Ash Wyrmling" in page.inner_text("#goal")
+    # The wardrobe uses tap-sized controls and edits the 3D party inside Emberwatch.
+    primary=page.get_by_role("button",name="Party style",exact=True)
+    box=primary.bounding_box()
+    assert box and primary.is_enabled()
+    page.touchscreen.tap(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
+    wardrobe=page.get_by_role("dialog",name="Party style")
+    assert wardrobe.is_visible()
+    for i,face in enumerate(["male","female","male","male"]):
+        wardrobe.get_by_label("Party member").select_option(str(i))
+        wardrobe.get_by_label("Face model").select_option(face)
+        wardrobe.get_by_label("Armor dye").select_option(["ember","moon","forest","moon"][i])
+    wardrobe.get_by_label("Body frame").select_option("tall")
+    wardrobe.get_by_label("Face shape").select_option("angular")
+    wardrobe.get_by_label("Hair color").select_option("silver")
+    wardrobe.get_by_role("button",name="Front view").click()
+    assert wardrobe.get_by_role("button",name="Three-quarter view").is_visible()
+    if os.environ.get("VALE_STYLE_SCREENSHOT"):
+        page.evaluate("drawStep()")
+        page.screenshot(path=os.environ["VALE_STYLE_SCREENSHOT"])
+    wardrobe.get_by_role("button",name="Done").click()
+    page.reload()
+    page.wait_for_function("window.steppingReady()",timeout=60000)
+    page.wait_for_function("""()=>['character','vanguard','ranger','warden'].every(
+        (k,i)=>document.querySelector('#view').dataset[k+'Face']===['male','female','male','male'][i] &&
+            document.querySelector('#view').dataset[k]=== (i?'textured':'dragonbound'))""",timeout=20000)
+    saved_style=page.evaluate("JSON.parse(localStorage.getItem('ascension:vale-party:v1'))")
+    assert saved_style["members"][3]["frame"]=="tall" and saved_style["members"][3]["hair"]=="silver"
+    assert saved_style["members"][2]["dye"]=="forest"
+    assert page.evaluate("key=>localStorage.getItem(key)",KEY) is None
+    primary.click()
+    wardrobe.get_by_label("Party member").select_option("3")
+    wardrobe.get_by_role("button",name="Reset member").click()
+    assert wardrobe.get_by_label("Face model").input_value()=="female"
+    assert wardrobe.get_by_label("Body frame").input_value()=="standard"
+    wardrobe.get_by_role("button",name="Done").click()
+
     assert page.locator("#forge").is_disabled()
     assert page.locator("#attune").is_hidden()
     # Real touch events, not synthetic click dispatch, on the visible controls.
@@ -78,6 +114,7 @@ with sync_playwright() as p:
     click("reset"); step(1)
     move("w",20)
     def enemy_hp(): return int(re.search(r"(\d+) HP",page.inner_text("#battle")).group(1))
+    assert primary.is_disabled()
     previous=enemy_hp()
     click("attack"); step(1)
     assert enemy_hp()<previous
@@ -237,6 +274,12 @@ with sync_playwright() as p:
     assert page.evaluate("localStorage.getItem('ascension2')")=="disposable legacy sentinel"
     page.set_viewport_size({"width":844,"height":390})
     assert page.get_by_role("button",name="Dodge").is_visible()
+    primary.click()
+    bounds=wardrobe.bounding_box()
+    assert bounds and bounds["y"]>=0 and bounds["y"]+bounds["height"]<=390
+    assert wardrobe.get_by_label("Body frame").is_visible()
+    wardrobe.get_by_role("button",name="Done").click()
+    page.get_by_role("button",name="Dodge").wait_for(state="visible",timeout=3000)
     assert not errors,errors
     fallback=browser.new_page(viewport={"width":844,"height":390})
     fallback.route("**/portraits/**",lambda r:r.abort())

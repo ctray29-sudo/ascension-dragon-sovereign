@@ -25,20 +25,42 @@ button{touch-action:manipulation} button:active{filter:brightness(1.4)} #relic-i
 #notice{position:absolute;inset:42% 10% auto;text-align:center;font:20px Georgia}
 @media(max-width:760px),(max-height:500px){button{padding:0 7px;font-size:11px}#metrics{font-size:10px}header,footer{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}#help{font-size:11px}}
 @media(orientation:portrait){header{flex-direction:column}nav{text-align:left}#metrics{white-space:pre-wrap}#help{max-width:40vw}}
+
+#party-style{position:fixed;inset:0 max(14px,env(safe-area-inset-right)) 0 auto;width:min(325px,46vw);max-height:calc(100dvh - 20px);padding:14px;margin:auto 0;border:1px solid #b99a63;border-radius:12px;background:#101a28f5;color:#fff2da;overflow:auto;touch-action:pan-y;text-shadow:none}
+#party-style::backdrop{background:#090e1e16}
+body:has(#party-style[open]) main{visibility:hidden}
+#party-style h2{font:normal 22px Georgia;margin:0 0 8px;color:#ffe4b3}
+#party-style label{display:grid;gap:4px;font-size:12px;color:#f7ddb1}
+#party-style select{width:100%;min-height:44px;color:#fff8e7;background:#1e2836;border:1px solid #796d60;border-radius:5px;padding:0 5px;font:inherit}
+#styling-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#style-note{font-size:11px;line-height:1.3;margin:7px 0}
+#party-style form{display:flex;gap:5px;flex-wrap:wrap}
+@media(orientation:portrait){#party-style{inset:auto 0 0;width:100vw;max-width:none;max-height:54dvh;margin:0}}
 </style></head>
 <body>
 <canvas id="view" aria-label="Third-person valley. Drag to look, move using the joystick or WASD."></canvas>
 <main>
 <header><div><small>ASCENSION · 5-BOSS ROUTE</small><h1 id="region-name">Vale of Embers</h1><div id="goal"></div><div id="route"></div><div id="respawn"></div><div id="battle"></div><div id="party"></div><div id="pawns"></div><div id="combo-guide"></div><div id="gear"></div><div id="relic-info"></div><button id="attune" hidden>Attune Glassheart</button><div id="log" role="status"></div><div id="action-note" role="status"></div><small id="save-note"></small></div>
 <nav aria-label="Graphics quality"><button>Performance</button> <button aria-pressed="true">Balanced</button> <button>Cinematic</button>
-<div><output id="fps">Measuring frames…</output> <button id="stats" aria-expanded="false">Stats</button></div>
+<div><output id="fps">Measuring frames…</output> <button id="customize" disabled>Party style</button> <button id="stats" aria-expanded="false">Stats</button></div>
 <div id="metrics" hidden></div></nav></header>
 <footer><div id="pad" role="group" aria-label="Movement joystick"><div id="stick"></div></div>
 <div><button id="attack">Strike</button> <button id="skill">Assault</button> <button id="ult">Dragon form</button> <button id="dodge">Dodge</button> <button id="auto">Manual</button></div><div><button id="rematch" hidden>Rematch</button> <button id="forge">Forge ward</button> <button id="reset">Return to camp</button></div></footer>
 <div id="boss-marker" aria-hidden="true" hidden></div><div id="notice" role="status">Lighting the valley…</div>
 </main>
+<dialog id="party-style" aria-labelledby="style-title"><h2 id="style-title">Party style</h2>
+<label>Party member<select id="style-member"><option value="0">Dragonbound</option><option value="1">Vanguard</option><option value="2">Ranger</option><option value="3">Warden</option></select></label>
+<div id="styling-grid">
+<label>Face model<select id="style-face"><option value="female">Feminine</option><option value="male">Masculine</option></select></label>
+<label>Face shape<select id="style-shape"><option value="balanced">Balanced</option><option value="angular">Angular</option><option value="soft">Soft</option></select></label>
+<label>Body frame<select id="style-frame"><option value="standard">Standard</option><option value="compact">Compact</option><option value="tall">Tall</option><option value="broad">Broad</option></select></label>
+<label>Complexion<select id="style-skin"><option value="original">Original</option><option value="warm">Warm</option><option value="deep">Deep</option></select></label>
+<label>Hair color<select id="style-hair"><option value="original">Original</option><option value="ebony">Ebony</option><option value="copper">Copper</option><option value="silver">Silver</option></select></label>
+<label>Armor dye<select id="style-dye"><option value="original">Original</option><option value="ember">Ember</option><option value="moon">Moon</option><option value="forest">Forest</option></select></label>
+</div><p id="style-note" role="status"></p>
+<form method="dialog"><button type="button" id="style-preview">Front view</button><button type="button" id="style-reset">Reset member</button><button id="style-done">Done</button></form></dialog>
 <script type="module">
-import('./combat.js?v=crucible1').then(m=>m.start()).catch(e=>{
+import('./combat.js?v=partystyle1').then(m=>m.start()).catch(e=>{
  document.querySelector('#notice').textContent='Unable to load the valley. Check WebGL2 and local assets, then reload.'
  console.error(e)
 })

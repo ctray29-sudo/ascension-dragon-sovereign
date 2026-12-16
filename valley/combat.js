@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {defaultParty,looks,readParty,writeParty} from './appearance.mjs'
 import {CRUCIBLE_Z,arenaMask,buildCrucible} from './crucible.mjs'
 import {createImpact, IMPACT_SECONDS} from './impact.mjs'
 import {createAshfang} from './ashfang.mjs'
@@ -392,7 +393,17 @@ function traveler(role=0){
  const shade=mesh(scene,new T.PlaneGeometry(1.5,1.18),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}))
  shade.rotation.x=-PI/2
  let stride=0
- return {hero,headPivot,placeholder,pose(dt,speed,time,action=0,dodgePose=0,roll=0,variant=null){
+ const originals=[fitted,hide,trimMat,cape.material,skin,hair].map(m=>m.color.getHex());
+ function tailor(spec){
+  const frames={standard:[1,1,1],compact:[.94,.91,.98],tall:[.97,1.09,1.01],broad:[1.16,1.01,1.09]};
+  rig.scale.set(...frames[spec.frame]);
+  const dyes={ember:[0x6d2922,0x41252d,0xd4a369,0xff9781],moon:[0xb7bbcd,0x505c7e,0xd9e5f5,0xaecaff],forest:[0x3d644b,0x293e3b,0xc3a768,0xa5ceab]};
+  const skins={warm:0xbc805f,deep:0x69402f},hairColors={ebony:0x2d2023,copper:0xa14f27,silver:0xb9adc5};
+  const palette=dyes[spec.dye]??originals;
+  [fitted,hide,trimMat,cape.material].forEach((m,i)=>m.color.setHex(palette[i]));
+  skin.color.setHex(skins[spec.skin]??originals[4]);hair.color.setHex(hairColors[spec.hair]??originals[5]);
+ }
+ return {hero,headPivot,placeholder,tailor,pose(dt,speed,time,action=0,dodgePose=0,roll=0,variant=null){
   stride+=dt*speed*10
     legs.forEach((leg,i)=>{
    const swing=sin(stride+i*PI);
@@ -450,29 +461,46 @@ export async function start(){
  const sun=new T.DirectionalLight(0xffdc9e,2.4)
  sun.position.set(-5,6,-4);scene.add(sun)
  scene.add(buildCrucible(T,height,crucibleX));
- const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),{hero,pose,headPivot,placeholder}=traveler()
- canvas.dataset.character='fallback';
- const femaleHead=loadDragonboundHead(loader);
- femaleHead.then(head=>{
-  headPivot.add(head);placeholder.visible=false;canvas.dataset.character='dragonbound';
- }).catch(()=>{canvas.dataset.character='fallback';});
+ const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),leader=traveler();
+ const {hero,pose}=leader;
  const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow',action:'',special:0}));
- for(const [i,label,scale,tint,skinTint] of [[1,'ranger',[.143,.149,.138],0xb77b4c,0xe3c0aa],[2,'warden',[.127,.147,.144],0xdbe4ff,0xf4e5e0]]){
-  canvas.dataset[label]='fallback';
-  femaleHead.then(base=>{
-   const pawn=companions[i],head=base.clone(true);
-   head.scale.set(...scale);head.position.y=i===1?.005:-.012;
-   head.children[0].material=head.children[0].material.clone();head.children[0].material.color.setHex(skinTint);
-   head.children[4].material=head.children[4].material.clone();head.children[4].material.color.setHex(tint);
-   pawn.headPivot.add(head);pawn.placeholder.visible=false;canvas.dataset[label]='textured';
-  }).catch(()=>{canvas.dataset[label]='fallback';});
+ const party=[leader,...companions],portraitLabels=['character','vanguard','ranger','warden'];
+ const portraits={female:null,male:null};
+ const headSlots=party.map(()=>({female:null,male:null}));
+ const portraitSkin={warm:0xe5bd9a,deep:0x98694c};
+ const portraitHair={ebony:0x33272b,copper:0xb86c49,silver:0xdbe4ff};
+ const local={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
+ let {state:partyLook,writable:lookWritable}=readParty(local);
+ function styleMember(i){
+  const pawn=party[i],spec=partyLook.members[i],slot=headSlots[i],key=portraitLabels[i];
+  pawn.tailor(spec);
+  canvas.dataset[key+'Face']=spec.face;
+  canvas.dataset[key+'Dye']=spec.dye;
+  for(const existing of Object.values(slot))if(existing)existing.visible=false;
+  const base=portraits[spec.face];
+  pawn.placeholder.visible=!base;
+  if(!base){canvas.dataset[key]='fallback';return;}
+  if(!slot[spec.face]){
+   const head=base.clone(true);
+   for(const layer of [0,4])head.children[layer].material=head.children[layer].material.clone();
+   pawn.headPivot.add(head);slot[spec.face]=head;
+  }
+  const head=slot[spec.face],female=spec.face==='female';
+  const factors={balanced:[1,1,1],angular:[.94,1.04,1.05],soft:[1.07,.97,.96]}[spec.shape];
+  const dimensions=female?[[.144,.144,.144],[.142,.146,.141],[.143,.149,.138],[.127,.147,.144]][i]:[.136,.136,.136];
+  head.scale.set(...dimensions.map((x,k)=>x*factors[k]));
+  head.position.set(0,female?[0,-.004,.005,-.012][i]:-.007,female?0:-.016);
+  head.children[0].material.color.setHex(portraitSkin[spec.skin]??(female?[0xffffff,0xffffff,0xe3c0aa,0xf4e5e0][i]:0xffffff));
+  const hair=head.children[4].material;
+  hair.color.setHex(portraitHair[spec.hair]??(female?[0x54423b,0x54423b,0xb77b4c,0xdbe4ff][i]:0x4d3f36));
+  hair.emissive.setHex(spec.hair==='silver'?0x82788c:spec.hair==='copper'?0x8a321f:0x000000);
+  hair.emissiveIntensity=spec.hair==='silver'?.23:.13;
+  head.visible=true;canvas.dataset[key]=i?'textured':'dragonbound';
  }
-
- canvas.dataset.vanguard='fallback';
- loadDragonboundHead(loader,'male').then(head=>{
-  const pawn=companions[0];head.scale.setScalar(.136);head.position.set(0,-.007,-.016);
-  pawn.headPivot.add(head);pawn.placeholder.visible=false;canvas.dataset.vanguard='textured';
- }).catch(()=>{canvas.dataset.vanguard='fallback';});
+ party.forEach((_,i)=>styleMember(i));
+ for(const sex of ['female','male'])loadDragonboundHead(loader,sex).then(head=>{
+  portraits[sex]=head;party.forEach((_,i)=>{if(partyLook.members[i].face===sex)styleMember(i);});
+ }).catch(()=>{/* Procedural heads remain available. */});
  const pawnFX=companions.map((_,i)=>{
   const fx=mesh(scene,i===1?new T.SphereGeometry(.09,8,6):new T.TorusGeometry(.47,.038,5,18),new T.MeshBasicMaterial({color:[0xffce79,0xa9ed75,0x79ddff][i]}));
   fx.visible=false;if(i!==1)fx.rotation.x=-PI/2;
@@ -522,7 +550,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
  const impact=createImpact(T);scene.add(impact.root);
  const pulse=mesh(scene,new T.TorusGeometry(1,.06,6,32),new T.MeshBasicMaterial({color:0xffc36a}));pulse.rotation.x=-PI/2;pulse.visible=false;
  const glassfire=sweepGeometry(T,height);scene.add(glassfire.mesh);
- const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
+ const storage=local;
  let {state:quest,writable}=readChapter(storage),active=next(quest), activeIndex=quest.defeated, engaged=false;
  let perks=relicPerks(quest);
  const skillCost=()=>{const cost=assaultCost(chain,fightTime);return cost===15?perks.arcCost:cost;};
@@ -628,6 +656,29 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   quest=updated;perks=relicPerks(quest);save();
   sayAction(style==='edge'?'Glassheart: Ember Edge · stronger, cheaper Flame Arc':'Glassheart: Kin Ward · stronger, faster Intercept');
  };
+ const wardrobe=$('party-style'),styleFields=['face','shape','frame','skin','hair','dye'];
+ let memberIndex=0,viewIndex=0;
+ function showStyle(){
+  const spec=partyLook.members[memberIndex];
+  styleFields.forEach(field=>{$('style-'+field).value=spec[field];});
+  $('style-note').textContent=lookWritable?'Cosmetics only · saved on this device':'Session only · existing appearance data protected';
+  $('style-preview').textContent=['Front','Three-quarter','Back'][viewIndex]+' view';
+ }
+ $('customize').onclick=()=>{
+  if(!atCamp()||engaged||wardrobe.open)return;
+  release();showStyle();wardrobe.showModal();
+ };
+ $('style-member').onchange=e=>{memberIndex=Number(e.target.value);showStyle();};
+ function updateStyle(patch){
+  if(!wardrobe.open||!atCamp()||engaged)return;
+  const nextLook=looks(partyLook,memberIndex,patch);
+  if(nextLook===partyLook)return;
+  partyLook=nextLook;styleMember(memberIndex);lookWritable=writeParty(local,partyLook,lookWritable);showStyle();
+ }
+ styleFields.forEach(field=>{$('style-'+field).onchange=e=>updateStyle({[field]:e.target.value});});
+ $('style-reset').onclick=()=>updateStyle(defaultParty().members[memberIndex]);
+ $('style-preview').onclick=()=>{viewIndex=(viewIndex+1)%3;showStyle();};
+ wardrobe.addEventListener('close',()=>{release();$('customize').focus();});
  function placeEncounter(index=quest.defeated){
   activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;chain=emptyChain();stagger=comboFlash=opening=cover=sweepFlash=phaseBeat=0;heroAction=null;heroGesture=0;sweep=null;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=a.special=0;a.action='';pawnFX[i].life=0;});
   if(active){
@@ -675,7 +726,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   lx=e.clientX;ly=e.clientY
  }
  canvas.onlostpointercapture=e=>{if(e.pointerId===lookId)lookId=null}
- window.onkeydown=e=>keys.add(e.code);window.onkeyup=e=>keys.delete(e.code)
+ window.onkeydown=e=>{if(!wardrobe.open)keys.add(e.code);};window.onkeyup=e=>keys.delete(e.code)
  window.onblur=release
  const profiles=[[.78,.55],[1,.8],[1.4,1]]
  let preset=1,scale=1,pendingResize=false
@@ -763,6 +814,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   const rename=quest.attunement==='edge'?'Switch to Kin Ward':quest.attunement==='ward'?'Switch to Ember Edge':'Attune Glassheart';
   updateText('attune',rename);
   updateText('relic-info',quest.defeated<4?'':quest.attunement==='edge'?'Glassheart · Ember Edge: stronger, cheaper Flame Arc':quest.attunement==='ward'?'Glassheart · Kin Ward: stronger, quicker pawn shield':'Glassheart earned · attune at Emberwatch');
+  $('customize').disabled=!campNow||engaged;
   const b=$('forge');b.disabled=!canForge(quest,campNow&&!engaged);
   updateText('forge',quest.ward>=3?'Ward maxed':'Forge ward · '+wardCost(quest)+' G');
  }
@@ -770,6 +822,18 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   requestAnimationFrame(frame)
   if(paused||document.hidden)return
   const ms=last?now-last:0,dt=min(.08,ms/1000);last=now;fightTime+=dt
+  if(wardrobe.open){
+   const subject=party[memberIndex].hero,q=subject.position;
+   const a=subject.rotation.y+[0,.86,Math.PI][viewIndex];
+   camera.position.set(q.x-2.77*sin(a),q.y+1.37,q.z-2.77*cos(a));
+   camera.lookAt(q.x,q.y+1.05,q.z);camera.updateMatrixWorld();
+   marker.hidden=true;dome.position.copy(camera.position);
+   // Hide other rigs in this camera render only; they never change location or gameplay visibility.
+   const visible=party.map(({hero:pawn})=>pawn.visible);
+   party.forEach(({hero:pawn},i)=>{pawn.visible=i===memberIndex;});
+   try{renderer.render(scene,camera);}finally{party.forEach(({hero:pawn},i)=>{pawn.visible=visible[i];});}
+   return;
+  }
   let x=dx+keys.has('KeyD')-keys.has('KeyA'),z=dy+keys.has('KeyS')-keys.has('KeyW')
   const p=hero.position;
   checkRespawn(now);

@@ -19,3 +19,6 @@ Guardbreak now drives a low blue shockwave and forward brace; Flame Arc has a di
 
 ## Blackglass Crucible
 Ashfang now fights in a basalt clearing past the Sun Gate. The terrain uses a localized mineral palette and lowers greenery in the arena only. Original jagged columns outside the walkable bounds frame the fight; old amber seams stay distinct from the violet warning. The space reuses existing terrain maps, adds five batched scenery meshes and changes no traversal or save rules.
+
+## Party style
+At Emberwatch, edit the hero and all three pawns independently. Feminine or masculine portrait models, facial and body presets, complexion, hair color and armor dyes appear on the playable rigs. Inspect from the front, three-quarter angle, or back. A per-member reset restores their starting appearance. All options are cosmetic. An independent versioned cosmetic save preserves campaign and legacy progress, and unsupported stored data is not overwritten. Existing licensed portraits are shared between rigs. Advanced sliders, additional hair meshes and final costume/face fidelity remain open.
