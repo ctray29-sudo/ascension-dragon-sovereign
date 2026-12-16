@@ -257,6 +257,21 @@ function traveler(role=0){
  for(const side of [-1,1]){mesh(hero,new T.ConeGeometry(.09,.32,5),gilded,side*.24,1.55,0).rotation.z=-side*.45;}
  mesh(hero,new T.BoxGeometry(.09,.72,.12),gilded,.39,.75,-.13).rotation.z=-.2;
  }
+ // Distinct geometry, not just material swaps.
+ if(role===0){
+  for(const side of [-1,1]){const horn=mesh(hero,new T.ConeGeometry(.075,.34,8),gilded,side*.14,1.91,.02);horn.rotation.z=-side*.42;}
+ }else if(role===1){
+  mesh(hero,new T.BoxGeometry(.36,.32,.32),hide,0,1.68,0);
+  mesh(hero,new T.BoxGeometry(.37,.055,.35),gilded,0,1.65,-.025);
+  for(const side of [-1,1])mesh(hero,new T.BoxGeometry(.34,.23,.36),gilded,side*.29,1.39,0);
+ }else if(role===2){
+  mesh(hero,new T.ConeGeometry(.25,.29,12),scarlet,0,1.84,.015);
+  for(const side of [-1,1]){const lock=mesh(hero,new T.SphereGeometry(.12,8,8),hair,side*.12,1.43,.09);lock.scale.set(.65,2.8,.7);}
+ }else{
+  mesh(hero,new T.ConeGeometry(.25,.48,12),scarlet,0,1.99,0);
+  mesh(hero,new T.CylinderGeometry(.25,.46,.76,12),scarlet,0,.53,0);
+  for(const side of [-1,1])mesh(hero,new T.ConeGeometry(.15,.38,8),scarlet,side*.32,1.03,0);
+ }
  const shadow=canvasMap(64,64,c=>{
   const g=c.createRadialGradient(32,32,0,32,32,32)
   g.addColorStop(0,'#10091ad9');g.addColorStop(1,'#10091a00');c.fillStyle=g;c.fillRect(0,0,64,64)
@@ -380,7 +395,7 @@ export async function start(){
   companions.forEach((a,i)=>{const q=a.hero.position,tx=p.x+(i-1)*1.1,tz=p.z+1.8;const d=Math.hypot(tx-q.x,tz-q.z);q.x+=(tx-q.x)*min(1,dt*4);q.z+=(tz-q.z)*min(1,dt*4);a.hero.rotation.y=hero.rotation.y;a.hero.visible=health[i+1]>0;a.pose(dt,min(1,d),now*.001);});
   cd=max(0,cd-dt);form=max(0,form-dt);flash=max(0,flash-dt);hero.scale.setScalar(form>0?1.25:1);
   const near=p.distanceTo(enemy.position)<5;
-  if(hp>0&&health.some(v=>v>0)&&near){if(auto){if(bond>=100&&!form&&health[0]){bond=0;form=8;}else strike(bond>=30);}tick+=dt;if(tick>=1.2){tick=0;hp=max(0,hp-(health[1]?20:0)-(health[2]?29:0));if(health[3]){const i=health.indexOf(Math.min(...health.filter(v=>v>0)));health[i]=min(100,health[i]+18);}const i=health[1]>0?1:health.findIndex(v=>v>0);if(i>=0)health[i]=max(0,health[i]-22);flash=.3;}}
+  if(hp>0&&health.some(v=>v>0)&&near){if(auto){if(bond>=100&&!form&&health[0]){bond=0;form=8;}else strike(form>0&&bond>=30);}tick+=dt;if(tick>=1.2){tick=0;hp=max(0,hp-(health[1]?20:0)-(health[2]?29:0));if(health[3]){const i=health.indexOf(Math.min(...health.filter(v=>v>0)));health[i]=min(100,health[i]+18);}const i=health[1]>0?1:health.findIndex(v=>v>0);if(i>=0)health[i]=max(0,health[i]-22);flash=.3;}}
   enemy.visible=hp>0;pulse.visible=flash>0&&hp>0;pulse.position.copy(enemy.position);pulse.position.y+=.15;pulse.scale.setScalar(1+(.3-flash)*4);
   $('battle').textContent=(hp===0?'Victory!':health.every(v=>!v)?'Defeat':near?'Dragon HP '+hp:'Approach the dragon')+' | Party HP '+health.join('/')+' | Bond '+bond+' | Form '+Math.ceil(form)+'s';
   const c=camera.position,r=4.2*cos(pitch)
