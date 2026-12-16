@@ -37,3 +37,6 @@ Combine character leveling, equipment and skill mastery, prestige bonuses and un
 
 ## Approved combat controls
 Landscape touch interface with instant switching between manual control, assisted automatic basic attacks with manual movement and skills, and fully automatic combat including positioning, targeting, skills and defensive actions. Manual input overrides automation. All modes share combat rules. Proposed rotatable third-person camera, adjustable zoom, lock-on and customizable button placement. Exploration remains player-directed initially. Test touch ergonomics, mode transitions and iPad performance. Not implemented in integrated gameplay.
+
+## Approved dragon companions and traversal
+Collect multiple dragons through gameplay, each independently customizable and evolvable, with one active at a time. Support ground mounts, flying mounts across unlocked regions, free fast travel between discovered waypoints, and mounted aerial combat. Flying and aerial combat require physical iPad performance validation before full implementation. Acquisition, evolution and flight mechanics remain to be designed and implemented.
