@@ -17,3 +17,6 @@ Large interconnected regions with separately loaded dungeons. Prioritize cinemat
 
 ## Approved equipment progression
 Crafting is the primary equipment acquisition system, not gacha. Monsters and exploration provide materials; boss victories unlock recipes. Proposed tiers: Common, Rare, Epic, Legendary, Mythic, Sovereign. Higher tiers introduce class-specific mechanical effects. Show recipe requirements and material sources; guarantee meaningful boss material rewards, avoid mandatory repetitive farming, and allow equipment upgrades. No paid power. Exact recipes, costs and reward rates remain provisional. Not implemented.
+
+## Approved equipment progression
+Hybrid: boss drops, material crafting and free equipment summons using earned currency. Rarities: Common, Rare, Epic, Legendary, Mythic, Sovereign. Guarantee meaningful milestone rewards and deterministic crafting paths; duplicate summons convert into useful crafting materials. Higher rarities introduce class-specific mechanics rather than only stat inflation. No paid power or mandatory repetitive grinding. Exact drop rates, crafting costs and pity thresholds remain to be balanced. Not implemented.
