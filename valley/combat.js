@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs'
+import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs?v=wayfinder1'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -437,10 +437,27 @@ export async function start(){
  canvas.addEventListener('webglcontextrestored',()=>{
   paused=false;pause();$('notice').textContent=''
  })
+ const marker=$('boss-marker'), projected=new T.Vector3(), markerDirection=new T.Vector3(), cameraForward=new T.Vector3();
+ function updateMarker(){
+  if(!active||!health[0]){marker.hidden=true;return;}
+  const world=enemy.position;
+  projected.set(world.x,world.y+3.7*enemy.scale.y,world.z);
+  markerDirection.copy(projected).sub(camera.position);
+  camera.getWorldDirection(cameraForward);
+  projected.project(camera);
+  const inView=markerDirection.dot(cameraForward)>0&&Math.abs(projected.x)<.87&&Math.abs(projected.y)<.72;
+  marker.hidden=!inView;
+  if(inView)marker.style.transform='translate3d('+((projected.x*.5+.5)*innerWidth).toFixed(0)+'px,'+((.5-projected.y*.5)*innerHeight).toFixed(0)+'px,0)';
+ }
  const updateText=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value;};
  function updateHUD(){
   const campNow=atCamp();
   updateText('goal',active?'Fight '+(quest.defeated+1)+'/'+encounters.length+' · '+active.name+' · '+Math.ceil(distanceToEnemy())+' m':'Route complete · The Vale is safe');
+  const target=active?.name.split(',')[0];
+  updateText('boss-marker',target?'◆ '+target:'');
+  updateText('route',active
+    ?(distanceToEnemy()<5?'Boss ahead':(active.z<hero.position.z?'North toward the Sun Gate':'South toward Emberwatch')+(quest.defeated===3?' · Ashfang is behind the gate':quest.defeated===4?' · Nightshear is past camp':''))
+    :'All five bosses defeated');
   updateText('battle',!health[0]?'Defeated · return to Emberwatch':active&&engaged?(breath>0?'DODGE · Dragonfire incoming':active.name+' · '+hp+' HP'):'Follow the trail into the Vale');
   updateText('party','Party HP '+health.map(Math.ceil).join(' · ')+' | Bond '+bond+(form>0?' | Dragon '+Math.ceil(form)+'s':''));
   updateText('gear',quest.gold+' gold · Ward '+quest.ward+(quest.defeated>=3?' · Embercrest relic':'')+(!active?' · Hollow Crown relic':''));
@@ -512,7 +529,7 @@ export async function start(){
   const c=camera.position,r=4.2*cos(pitch)
   c.set(p.x+r*sin(yaw),p.y+1.35+4.2*sin(pitch),p.z+r*cos(yaw))
   c.y=max(c.y,height(c.x,c.z)+.52)
-  camera.lookAt(p.x,p.y+1.32,p.z);dome.position.copy(c)
+  camera.lookAt(p.x,p.y+1.32,p.z);camera.updateMatrixWorld();updateMarker();dome.position.copy(c)
   if(pendingResize){resize();pendingResize=false}
   renderer.render(scene,camera)
   if(!loaded){

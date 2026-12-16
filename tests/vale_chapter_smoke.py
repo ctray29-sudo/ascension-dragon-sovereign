@@ -1,6 +1,7 @@
 """Run from the repo root using Python Playwright and system Chromium."""
 import json
 import os
+from urllib.parse import urlsplit
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -9,7 +10,7 @@ ORIGIN = "https://vale-test.invalid/"
 KEY = "ascension:vale-chapter:v1"
 
 def route(r):
-    path = (ROOT / r.request.url.removeprefix(ORIGIN)).resolve()
+    path = (ROOT / urlsplit(r.request.url).path.lstrip("/")).resolve()
     if r.request.url.startswith(ORIGIN) and path.parent == ROOT and path.is_file():
         r.fulfill(path=path)
     else:
@@ -87,7 +88,9 @@ with sync_playwright() as p:
     # Start from the exact save version and completed state already used by players.
     page.reload()
     page.wait_for_function("window.steppingReady()",timeout=60000)
-    assert "Ashfang" in page.inner_text("#goal")
+    assert "Fight 4/5" in page.inner_text("#goal") and "Ashfang" in page.inner_text("#goal")
+    assert "Ashfang is behind the gate" in page.inner_text("#route")
+    assert page.locator("#boss-marker").text_content()=="◆ Ashfang"
     assert "Ward 1" in page.inner_text("#gear")
     click("auto"); click("auto")
     move("w",96); move("a",15); step(750)
@@ -96,6 +99,7 @@ with sync_playwright() as p:
     move("s",19); move("a",6); step(850)
     assert "Route complete" in page.inner_text("#goal"),page.inner_text("#battle")
     assert "Hollow Crown" in page.inner_text("#gear")
+    assert page.locator("#boss-marker").is_hidden()
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).defeated",KEY)==5
     page.set_viewport_size({"width":844,"height":390})
     assert page.get_by_role("button",name="Dodge").is_visible()
