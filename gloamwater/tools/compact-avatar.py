@@ -16,11 +16,11 @@ for i,v in enumerate(doc['bufferViews']):
  if i in images:
   ref=images[i]
   img=Image.open(BytesIO(data)); name=ref.get('name','')
-  lim=384 if name.endswith('_n.png') else 768
+  lim=384 if (name.endswith('_n.png') or '_nor_' in name) else 768
   img.thumbnail((lim,lim),Image.Resampling.LANCZOS)
   bio=BytesIO()
   # Alpha-bearing assets (skin edges, brows and lashes) stay lossless.
-  if img.mode in ('RGBA','LA') or 'transparency' in img.info or name.endswith('_n.png') or 'roughness' in name:
+  if img.mode in ('RGBA','LA') or 'transparency' in img.info or (name.endswith('_n.png') or '_nor_' in name) or 'roughness' in name:
    img.save(bio,'PNG',optimize=True);mime='image/png'
   else:
    img.convert('RGB').save(bio,'JPEG',quality=87,optimize=True);mime='image/jpeg'

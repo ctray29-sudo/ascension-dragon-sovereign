@@ -33,6 +33,7 @@ with sync_playwright() as p:
  page.goto(origin+('?look=rain' if target=='rain' else ''),wait_until='domcontentloaded')
  page.wait_for_function("document.body.dataset.ready==='true'",timeout=65000)
  assert page.locator('body').get_attribute('data-avatar')==target
+ assert page.locator('body').get_attribute('data-grove')=='10'
  assert not errors,errors
  page.wait_for_timeout(700)
  if os.environ.get('VISUAL_SCREENSHOT'):page.screenshot(path=os.environ['VISUAL_SCREENSHOT'],timeout=60000)

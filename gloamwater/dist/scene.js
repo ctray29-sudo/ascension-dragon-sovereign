@@ -10,7 +10,7 @@ catch {state.textContent='This scene needs WebGL2.';throw new Error('WebGL2 unav
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-s.background=new T.Color(0x9a9a86);s.fog=new T.FogExp2(0x667e74,.036);
+s.background=new T.Color(0x9a9a86);s.fog=new T.FogExp2(0x65796c,.052);
 const size=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);};size();addEventListener('resize',size);
 s.add(new T.HemisphereLight(0xcce1d9,0x50473b,1.50));
 const sun=new T.DirectionalLight(0xffce8e,2.85);sun.position.set(-8,7,-4);sun.castShadow=true;
@@ -66,11 +66,11 @@ c.onpointermove=e=>{if(e.pointerId===aim){yaw-=(e.clientX-lx)*.0055;pitch=clamp(
 const data=async()=>{
  const loadRain=()=>gltf.loadAsync('./art/rain.glb');
  const avatar=new URLSearchParams(location.search).get('look')==='rain'?loadRain():gltf.loadAsync('./art/sentinel.glb').catch(loadRain);
- const [model,stone,cliff,base,normal,rough,hdr,fern,fir,leaf,grass]=await Promise.all([
+ const [model,stone,cliff,base,normal,rough,hdr,fern,fir,leaf,grass,canopy]=await Promise.all([
   avatar,gltf.loadAsync('./art/rock_moss_set_01/rock_moss_set_01_1k.gltf'),gltf.loadAsync('./art/cliff.glb'),
-  tex('Diffuse.jpg',true),tex('nor_gl.jpg'),tex('Rough.jpg'),new RGBELoader().loadAsync('./art/forest.hdr'),gltf.loadAsync('./art/fern_02/fern_02_1k.gltf'),gltf.loadAsync('./art/trunk.glb'),tex('leaf-litter.jpg',true),gltf.loadAsync('./art/grass_medium_01/grass_medium_01_1k.gltf')
+  tex('Diffuse.jpg',true),tex('nor_gl.jpg'),tex('Rough.jpg'),new RGBELoader().loadAsync('./art/forest.hdr'),gltf.loadAsync('./art/fern_02/fern_02_1k.gltf'),gltf.loadAsync('./art/trunk.glb'),tex('leaf-litter.jpg',true),gltf.loadAsync('./art/grass_medium_01/grass_medium_01_1k.gltf'),gltf.loadAsync('./art/forest-tree.glb')
  ]);
- hdr.mapping=T.EquirectangularReflectionMapping;s.environment=hdr;s.background=hdr;s.backgroundBlurriness=.055;s.backgroundIntensity=.62;
+ hdr.mapping=T.EquirectangularReflectionMapping;s.environment=hdr;s.background=hdr;s.backgroundBlurriness=.075;s.backgroundIntensity=.62;
  const groundMaterial=new T.MeshStandardMaterial({map:base,normalMap:normal,roughnessMap:rough,roughness:.90,color:0xb2b4a1,envMapIntensity:.49});
  groundMaterial.onBeforeCompile=shader=>{
   shader.uniforms.leafColor={value:leaf};
@@ -121,6 +121,30 @@ const data=async()=>{
   placePlant(fern.scene,h,x,z,a,z>-6);
  for(const [x,z,len,a] of [[-5.3,0,4.3,1.6],[4.9,-7,3.9,1.8],[-4.8,-11.6,4.3,2.4],[5.3,-16,4.7,1]])
   placePlant(fir.scene,len,x,z,a,z>-8,true);
+ // Real trees at staggered depths hide the terrain-to-HDR seam. Only the
+ // nearest two contribute a bark shadow; cutout leaves avoid alpha sorting.
+ const tree=normalizeMesh(canopy.scene,1);
+ tree.traverse(o=>{
+  if(!o.isMesh)return;
+  const leaf=o.material.name.includes('leaves');
+  if(leaf){o.material.alphaTest=.26;o.material.transparent=false;o.material.depthWrite=true;o.material.side=T.DoubleSide;}
+  o.receiveShadow=true;
+ });
+ const grove=[
+  [-4.4,.75,7.0,.72,1.04], [5.20,-2.8,8.0,2.64,1.07],
+  [-5.35,-6.3,8.9,4.51,1.16], [4.9,-9.1,7.2,1.17,.94],
+  [-4.5,-12.3,8.2,2.70,.98], [6.8,-14.6,8.8,4.09,.94],
+  [-8.5,-14.2,10.2,5.41,1.15], [-1.0,-20.2,8.45,2.51,1.2],
+  [4.1,-23.1,10.1,.84,1.08], [8.5,-22.1,9.8,3.34,1.11]
+ ];
+ for(const [x,z,h,a,w] of grove){
+  const obj=tree.clone();obj.scale.multiply(V(h*w,h,h*w));
+  obj.position.set(x,path(x,z)+Math.max(0,Math.abs(x)-4)*.21-.19,z);
+  obj.rotation.y=a;
+  obj.traverse(o=>{if(o.isMesh)o.castShadow=z>-4&&!o.material.name.includes('leaves');});
+  s.add(obj);
+ }
+ document.body.dataset.grove=String(grove.length);
  // Reuse authored grass patches at the near and midground trail margins.
  const patches=[];
  grass.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const tri=o.geometry.index.count/3;if(tri>=250&&tri<=1450)patches.push(o);});
