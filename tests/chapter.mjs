@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SAVE_KEY,initial,encounters,next,wardCost,forge,defense,victory,readChapter,writeChapter,respawnIn,resolveEncounter} from '../valley/chapter.mjs';
+import {SAVE_KEY,initial,encounters,next,wardCost,forge,defense,victory,readChapter,writeChapter,respawnIn,resolveEncounter,attune,relicPerks} from '../valley/chapter.mjs';
 const store=initial=>{const data=new Map(Object.entries(initial));return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};};
 test('five victories pay once each and end the chapter',()=>{
   let s=initial();
@@ -73,4 +73,22 @@ test('rematches unlock at exactly 60 seconds and never duplicate progress or gol
   assert.equal(rematch.gold,55);
   assert.equal(respawnIn(rematch,0,t+60000),60000);
   assert.equal(respawnIn(rematch,1,t+70000),Infinity);
+});
+
+
+test('Glassheart unlocks after Ashfang and applies one cost-free attunement only at camp',()=>{
+ const pre={...initial(),defeated:3,gold:240,ward:1};
+ assert.equal(attune(pre,'edge',true),pre);
+ const cleared=victory(pre,3);
+ assert.equal(attune(cleared,'ward',false),cleared);
+ const edge=attune(cleared,'edge',true);
+ assert.equal(edge.gold,cleared.gold);
+ assert.deepEqual(relicPerks(edge),{arcCost:5,arcBonus:18,interceptCooldown:5,interceptDamage:.55});
+ const ward=attune(edge,'ward',true);
+ assert.deepEqual(relicPerks(ward),{arcCost:15,arcBonus:0,interceptCooldown:3.75,interceptDamage:.4});
+ const local=store({[SAVE_KEY]:JSON.stringify(cleared),'ascension2':'original'});
+ assert.deepEqual(readChapter(local).state,cleared);
+ assert.ok(writeChapter(local,ward,true));
+ assert.deepEqual(readChapter(local).state,ward);
+ assert.equal(local.getItem('ascension2'),'original');
 });

@@ -43,7 +43,7 @@ export function readChapter(storage) {
     const s=JSON.parse(raw);
     if(s?.version!==1 || !['defeated','gold','ward'].every(k=>own(s,k)) ||
        !finiteInt(s.defeated, encounters.length) || !finiteInt(s.gold, 10000) ||
-       !finiteInt(s.ward, 3) || (s.defeatedAt!==undefined && (!Array.isArray(s.defeatedAt) || s.defeatedAt.length>s.defeated || s.defeatedAt.some(x=>!finiteInt(x,Number.MAX_SAFE_INTEGER))))) return {state:initial(),writable:false};
+       !finiteInt(s.ward, 3) || (s.attunement!==undefined && (s.defeated<4||!relicStyles.includes(s.attunement))) || (s.defeatedAt!==undefined && (!Array.isArray(s.defeatedAt) || s.defeatedAt.length>s.defeated || s.defeatedAt.some(x=>!finiteInt(x,Number.MAX_SAFE_INTEGER))))) return {state:initial(),writable:false};
     return {state:s,writable:true};
   } catch { return {state:initial(), writable:false}; }
 }
@@ -55,4 +55,15 @@ export function writeChapter(storage, s, writable) {
     storage.setItem(SAVE_KEY, JSON.stringify(s));
     return true;
   } catch { return false; }
+}
+
+// Ashfang's first clear unlocks two mutually exclusive camp attunements.
+export const relicStyles=Object.freeze(['edge','ward']);
+export function attune(s,style,atCamp) {
+  if(!atCamp||s.defeated<4||!relicStyles.includes(style)||s.attunement===style)return s;
+  return {...s,attunement:style};
+}
+export function relicPerks(s) {
+  const edge=s.defeated>=4&&s.attunement==='edge',ward=s.defeated>=4&&s.attunement==='ward';
+  return {arcCost:edge?5:15,arcBonus:edge?18:0,interceptCooldown:ward?3.75:5,interceptDamage:ward?.40:.55};
 }

@@ -17,7 +17,7 @@ h1{font:normal clamp(20px,3vw,34px) Georgia,serif;margin:3px 0 6px}
 nav,button{pointer-events:auto}
 nav{text-align:right}
 button{min-height:44px;padding:0 14px;color:#fff5da;background:#0f1b29b8;border:1px solid #f6dba560;border-radius:6px;font:600 13px system-ui;cursor:pointer}
-button{touch-action:manipulation} button:active{filter:brightness(1.4)} #action-note{font-size:12px;color:#fff1b5} button[aria-pressed=true]{background:#f9dda4;color:#35261b}
+button{touch-action:manipulation} button:active{filter:brightness(1.4)} #relic-info{font-size:12px;color:#edbfff} #attune{margin-top:4px} #action-note{font-size:12px;color:#fff1b5} button[aria-pressed=true]{background:#f9dda4;color:#35261b}
 #metrics{font:12px/1.6 ui-monospace,monospace;white-space:pre;padding:8px 12px;background:#0d1a26c7;border-left:2px solid #eab677}
 #pad{pointer-events:auto;position:relative;width:clamp(96px,15vw,144px);aspect-ratio:1;border:2px solid #ffeace7a;background:radial-gradient(#0d19292e,#10202c57);border-radius:100%;margin:0 0 6px 2vw}
 #stick{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:#efe2ba66;border:2px solid #ffeac4bc;box-shadow:0 2px 14px #08182660}
@@ -29,7 +29,7 @@ button{touch-action:manipulation} button:active{filter:brightness(1.4)} #action-
 <body>
 <canvas id="view" aria-label="Third-person valley. Drag to look, move using the joystick or WASD."></canvas>
 <main>
-<header><div><small>ASCENSION · 5-BOSS ROUTE</small><h1>Vale of Embers</h1><div id="goal"></div><div id="route"></div><div id="respawn"></div><div id="battle"></div><div id="party"></div><div id="pawns"></div><div id="combo-guide"></div><div id="gear"></div><div id="log" role="status"></div><div id="action-note" role="status"></div><small id="save-note"></small></div>
+<header><div><small>ASCENSION · 5-BOSS ROUTE</small><h1>Vale of Embers</h1><div id="goal"></div><div id="route"></div><div id="respawn"></div><div id="battle"></div><div id="party"></div><div id="pawns"></div><div id="combo-guide"></div><div id="gear"></div><div id="relic-info"></div><button id="attune" hidden>Attune Glassheart</button><div id="log" role="status"></div><div id="action-note" role="status"></div><small id="save-note"></small></div>
 <nav aria-label="Graphics quality"><button>Performance</button> <button aria-pressed="true">Balanced</button> <button>Cinematic</button>
 <div><output id="fps">Measuring frames…</output> <button id="stats" aria-expanded="false">Stats</button></div>
 <div id="metrics" hidden></div></nav></header>
@@ -38,7 +38,7 @@ button{touch-action:manipulation} button:active{filter:brightness(1.4)} #action-
 <div id="boss-marker" aria-hidden="true" hidden></div><div id="notice" role="status">Lighting the valley…</div>
 </main>
 <script type="module">
-import('./combat.js?v=glassfire1').then(m=>m.start()).catch(e=>{
+import('./combat.js?v=glassheart1').then(m=>m.start()).catch(e=>{
  document.querySelector('#notice').textContent='Unable to load the valley. Check WebGL2 and local assets, then reload.'
  console.error(e)
 })

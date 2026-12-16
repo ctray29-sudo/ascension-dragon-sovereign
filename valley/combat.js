@@ -3,7 +3,7 @@ import {createAshfang} from './ashfang.mjs'
 import {SWEEP_WARNING,lockSweep,inSweep,sidestep,sweepGeometry} from './glassfire.mjs'
 import {emptyChain, pending, chainHit, assaultCost} from './chains.mjs?v=chains1'
 import {loadDragonboundHead} from './dragonbound.js?v=party-art1'
-import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=party-art1'
+import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter, attune, relicPerks} from './chapter.mjs?v=glassheart1'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -507,6 +507,8 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
  const glassfire=sweepGeometry(T,height);scene.add(glassfire.mesh);
  const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
  let {state:quest,writable}=readChapter(storage),active=next(quest), activeIndex=quest.defeated, engaged=false;
+ let perks=relicPerks(quest);
+ const skillCost=()=>{const cost=assaultCost(chain,fightTime);return cost===15?perks.arcCost:cost;};
  let chain=emptyChain(),fightTime=0,stagger=0,comboFlash=0,comboType=null,opening=0,cover=0,sweep=null,sweepFlash=0,phaseBeat=0;
  let hp=0,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,flash=0,dodge=0,breath=0,mode=0,roll=0,rollYaw=0;
  const modes=['Manual','Assist','Auto'];
@@ -532,7 +534,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   placeEncounter();
  }
  function strike(skill){
-  const cost=skill?assaultCost(chain,fightTime):0;
+  const cost=skill?skillCost():0;
   if(!engaged||!active||!health[0]||cd>0||distanceToEnemy()>4.8||bond<cost)return;
   const result=chainHit(chain,skill?'assault':'strike',fightTime);
   chain=result.next;bond=skill?bond-cost:min(100,bond+15);
@@ -545,7 +547,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
     sayAction(interrupted?'Guardbreak · '+attack+' interrupted! Ranger opening':'Guardbreak · boss staggered!');
    }else sayAction('Flame Arc · heavy finisher!');
   }
-  hp=max(0,hp-((skill?74:32)+result.bonus)*(form>0?2:1));
+  hp=max(0,hp-((skill?74:32)+result.bonus+(result.type==='flamearc'?perks.arcBonus:0))*(form>0?2:1));
   cd=skill?1.35:.62;heroGesture=result.type?.56:.42;flash=.3;finish();
   return result.type;
 
@@ -560,7 +562,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    return sayAction('Practice swing · get closer to a boss to hit.');
   }
   if(cd>0)return sayAction('Recovering · '+cd.toFixed(1)+'s');
-  const cost=assaultCost(chain,fightTime);
+  const cost=skillCost();
   if(skill&&bond<cost)return sayAction('Assault needs '+cost+' Bond · you have '+bond+'.');
   if(!strike(skill))sayAction(skill?'Assault!':'Strike!');
  }
@@ -602,6 +604,12 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
  $('forge').onclick=()=>{
   const previous=quest;quest=forge(quest,atCamp()&&!engaged);
   if(quest!==previous){save();$('log').textContent='Ember ward forged · enemy damage reduced';}
+ };
+ $('attune').onclick=()=>{
+  const style=quest.attunement==='edge'?'ward':'edge',updated=attune(quest,style,atCamp()&&!engaged);
+  if(updated===quest)return;
+  quest=updated;perks=relicPerks(quest);save();
+  sayAction(style==='edge'?'Glassheart: Ember Edge · stronger, cheaper Flame Arc':'Glassheart: Kin Ward · stronger, faster Intercept');
  };
  function placeEncounter(index=quest.defeated){
   activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;chain=emptyChain();stagger=comboFlash=opening=cover=sweepFlash=phaseBeat=0;sweep=null;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=a.special=0;a.action='';pawnFX[i].life=0;});
@@ -727,11 +735,16 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   updateText('combo-guide',engaged
    ?trail.endsWith('strike/strike')?'Combo ready · Assault for Guardbreak'
     :trail.endsWith('strike/assault')?'Combo ready · Strike for Flame Arc'
-    :trail==='strike'?'Next: Strike for Guardbreak, or Assault (15 Bond) for Flame Arc'
+    :trail==='strike'?'Next: Strike for Guardbreak, or Assault ('+perks.arcCost+' Bond) for Flame Arc'
     :'Combos · Strike, Strike, Assault | Strike, Assault, Strike'
    :'Combat combos unlock when you engage a boss');
   updateText('pawns',companions.map((a,i)=>['Vanguard','Ranger','Warden'][i]+': '+(a.poseTimer>0?a.action:a.intent)).join(' · '));
   updateText('gear',quest.gold+' gold · Ward '+quest.ward+(quest.defeated>=3?' · Embercrest relic':'')+(quest.defeated===encounters.length?' · Hollow Crown relic':''));
+  const relic=$('attune');relic.hidden=quest.defeated<4;
+  relic.disabled=!campNow||engaged;
+  const rename=quest.attunement==='edge'?'Switch to Kin Ward':quest.attunement==='ward'?'Switch to Ember Edge':'Attune Glassheart';
+  updateText('attune',rename);
+  updateText('relic-info',quest.defeated<4?'':quest.attunement==='edge'?'Glassheart · Ember Edge: stronger, cheaper Flame Arc':quest.attunement==='ward'?'Glassheart · Kin Ward: stronger, quicker pawn shield':'Glassheart earned · attune at Emberwatch');
   const b=$('forge');b.disabled=!canForge(quest,campNow&&!engaged);
   updateText('forge',quest.ward>=3?'Ward maxed':'Forge ward · '+wardCost(quest)+' G');
  }
@@ -805,7 +818,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
       else{tx=face.x+(q.x-face.x)*2.3/aDist;tz=face.z+(q.z-face.z)*2.3/aDist;}
      } else {a.intent='Watch allies';tx=p.x+1.55;tz=p.z+2.05;face=e;}
     }else if(id===vanguard&&breath>0&&!a.special&&Math.hypot(q.x-p.x,q.z-p.z)<3.7&&health[0]){
-     cover=breath+.15;a.special=5;a.cd=max(a.cd,.65);a.poseTimer=.55;
+     cover=breath+.15;a.special=perks.interceptCooldown;a.cd=max(a.cd,.65);a.poseTimer=.55;
      a.action='Intercept';showPawnAction(index,q,p,true);
     }else if(!a.cd&&distance<=(id===vanguard?2.35:6.2)&&(id!==ranger||distance>=2.6)){
      a.cd=id===vanguard?1.28:1.35;a.poseTimer=.42;
@@ -833,7 +846,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   hero.scale.setScalar(form>0?1.25:1);
   if(engaged&&active&&health[0]){
    if(mode===2&&bond>=100)transform();
-   if(mode>0&&breath===0)strike(mode===2&&bond>=30);
+   if(mode>0&&breath===0)strike(mode===2&&bond>=(perks.arcCost<15?skillCost():30));
    if(engaged && stagger===0 && (tick+=dt)>=(active.cadence??1.2) && breath===0){
     tick=0;
     if(engaged && distanceToEnemy()<5.3){
@@ -851,7 +864,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
      const damage=defense(quest,active.damage+(sweep?11:0));
      if(active&&hit&&dodge<=.43){
       const intercepted=cover>0&&health[vanguard]>0&&Math.hypot(companions[0].hero.position.x-p.x,companions[0].hero.position.z-p.z)<3.7;
-      health[0]=max(0,health[0]-(intercepted?Math.ceil(damage*.55):damage));
+      health[0]=max(0,health[0]-(intercepted?Math.ceil(damage*perks.interceptDamage):damage));
       if(intercepted)sayAction('Intercept · Vanguard shielded you');
       else if(sweep)sayAction('Glassfire Sweep · You were hit');
       if(!sweep&&health[1])health[1]=max(0,health[1]-Math.ceil(damage/2));
