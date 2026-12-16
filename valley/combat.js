@@ -452,11 +452,15 @@ export async function start(){
   let x=dx+keys.has('KeyD')-keys.has('KeyA'),z=dy+keys.has('KeyS')-keys.has('KeyW')
   const p=hero.position;
   if(active && distanceToEnemy()<5 && health[0])engaged=true;
-  if(engaged && health[0] && mode===2 && Math.hypot(x,z)<.085){
-   const dir=Math.atan2(p.x-enemy.position.x,p.z-enemy.position.z)-yaw;
-   if(breath>0 && distanceToEnemy()<5){
-    x=sin(dir);z=cos(dir);if(breath<.38)evade();
-   }else if(distanceToEnemy()>3.2){x=-sin(dir);z=-cos(dir);}
+  if(engaged && health[0] && mode===2){
+   const range=distanceToEnemy();
+   // A timed guard avoids the repeated retreat/approach loop and leaves
+   // player steering in charge, including a thumb resting on the stick.
+   if(breath>0 && breath<.38 && range<5)evade();
+   if(breath===0 && range>3.2 && moveId===null && Math.hypot(x,z)<.085){
+    const dir=Math.atan2(p.x-enemy.position.x,p.z-enemy.position.z)-yaw;
+    x=-sin(dir);z=-cos(dir);
+   }
   }
   const speed=min(1,Math.hypot(x,z))
   if(speed>.085){

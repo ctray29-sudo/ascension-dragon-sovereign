@@ -57,6 +57,14 @@ with sync_playwright() as p:
     assert "478 HP" in page.inner_text("#battle")
     click("auto"); assert page.inner_text("#auto")=="Assist"
     click("auto"); assert page.inner_text("#auto")=="Auto"
+    for _ in range(40):
+        if "Dragonfire incoming" in page.inner_text("#battle"):
+            break
+        step(1)
+    assert "Dragonfire incoming" in page.inner_text("#battle")
+    held_range=page.inner_text("#goal")
+    step(6)
+    assert page.inner_text("#goal")==held_range, "Auto pushed the hero away during dragonfire"
     step(420)
     assert "Cinder Drake" in page.inner_text("#goal"),page.inner_text("#battle")
     assert "55 gold" in page.inner_text("#gear")
