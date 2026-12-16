@@ -199,10 +199,10 @@ function shrine(){
  return jewel
 }
 
-function traveler(){
+function traveler(role=0){
  const hero=new T.Group();scene.add(hero)
- const gilded=lambert(0xeabd65),hide=lambert(0x302536),skin=lambert(0xc88b72)
- const scarlet=lambert(0x9c1933),hair=lambert(0x311d27)
+ const gilded=lambert([0xeabd65,0xbac8d4,0xbda45e,0xd4c6a1][role]),hide=lambert([0x171923,0x343c49,0x243d2a,0x233c69][role]),skin=lambert([0x9d6345,0xd3a080,0x875338,0xb98060][role])
+ const scarlet=lambert([0x29252d,0x566575,0x426d3d,0x315f9c][role]),hair=lambert([0x211817,0x593b26,0x201914,0x382b24][role])
  const sphere=new T.SphereGeometry(1,14,10)
  function oval(parent,mat,x,y,z,w,h,d){
   const part=mesh(parent,sphere,mat,x,y,z);part.scale.set(w,h,d);return part
@@ -236,11 +236,27 @@ function traveler(){
  surface(cloth,(p,i)=>{
   const u=p.getX(i)*2,v=.5-p.getY(i)
   p.setXYZ(i,u*(.27+.16*v),1.43-v*(1.18-.12*u*u+.026*cos(14*u)),.146+.212*v+.055*cos(14*u)*(.5+v))
-  return abs(u)>.92||v>.94||v>.83&&v<.89?[1,.59,.14]:[.49+.16*cos(14*u),.013,.036]
+  return abs(u)>.92||v>.94||v>.83&&v<.89?[1,.59,.14]:[[.13,.31,.12,.12][role]+.06*cos(14*u),[.11,.35,.32,.24][role],[.15,.42,.13,.48][role]]
  })
  const cape=mesh(hero,cloth,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
  for(let i=0;i<9;i++)oval(hero,hair,sin(i*2.9)*.035,1.57-i*.059,.196+i*.015,.109-i*.008,.077,.065)
  oval(hero,gilded,0,1.047,.338,.042,.04,.048)
+ if(role===1){
+ const shield=mesh(hero,new T.CylinderGeometry(.38,.38,.09,6),gilded,-.43,.98,-.19);shield.rotation.x=PI/2;
+ const boss=mesh(hero,new T.OctahedronGeometry(.13),hide,-.43,.98,-.26);
+ hero.scale.setScalar(1.12);
+ }else if(role===2){
+ const bow=mesh(hero,new T.TorusGeometry(.46,.035,6,24,PI*1.45),gilded,.38,1.03,-.16);bow.rotation.z=-PI*.72;
+ mesh(hero,new T.CylinderGeometry(.07,.09,.62,8),hide,.23,1.18,.26).rotation.z=.3;
+ hero.scale.setScalar(.94);
+ }else if(role===3){
+ mesh(hero,new T.CylinderGeometry(.025,.035,1.65,8),gilded,.43,.86,-.13);
+ mesh(hero,new T.OctahedronGeometry(.17),new T.MeshBasicMaterial({color:0x81cfff}),.43,1.78,-.13);
+ mesh(hero,new T.ConeGeometry(.33,.68,12,1,true),scarlet,0,.55,0);
+ }else{
+ for(const side of [-1,1]){mesh(hero,new T.ConeGeometry(.09,.32,5),gilded,side*.24,1.55,0).rotation.z=-side*.45;}
+ mesh(hero,new T.BoxGeometry(.09,.72,.12),gilded,.39,.75,-.13).rotation.z=-.2;
+ }
  const shadow=canvasMap(64,64,c=>{
   const g=c.createRadialGradient(32,32,0,32,32,32)
   g.addColorStop(0,'#10091ad9');g.addColorStop(1,'#10091a00');c.fillStyle=g;c.fillRect(0,0,64,64)
@@ -274,7 +290,7 @@ export async function start(){
  const sun=new T.DirectionalLight(0xffdc9e,2.4)
  sun.position.set(-5,6,-4);scene.add(sun)
  const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),{hero,pose}=traveler()
- const companions=[traveler(),traveler(),traveler()];
+ const companions=[traveler(1),traveler(2),traveler(3)];
  const enemy=new T.Group();scene.add(enemy);
  const body=mesh(enemy,new T.SphereGeometry(1,16,12),lambert(0x873c36),0,1,0);body.scale.set(1.1,.85,1.7);
  mesh(enemy,new T.ConeGeometry(.5,1.5,5),lambert(0xb57b48),0,2,0);
