@@ -1,0 +1,2 @@
+# Curved lock geometry probe
+Executed NumPy/Trimesh export and reimport: 180 ribbons, 16 segments, elliptical root guides, varying length and tapered widths. 6120 vertices, 5760 triangles, 143356 bytes; reimport 5760 triangles. Geometry only: no UVs, texture, scalp mesh fit, rig or render. Analytic scalp approximation is not a character fit. Not approved. Next inspect geometry against real head before investing in materials. No production changes or spending.
