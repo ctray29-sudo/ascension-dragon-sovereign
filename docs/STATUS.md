@@ -1,8 +1,14 @@
 # Development status
 
-**2026-12-15 · 77% complete · 23 of 30 milestones · 420–845 active minutes remaining**
+**2026-12-16 · 77% complete · 23 of 30 milestones · 420–845 active minutes remaining**
 
-Titan independently reviewed changes since the [development baseline](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/70af5db04d1ba540276063149450aacead5c0cf7). **56 automated tests passed, 0 failed.** The Chromium smoke suite also passed. Physical iPad Safari testing remains open. No production deployment.
+Earlier cycle only · Titan independently reviewed changes since the [development baseline](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/70af5db04d1ba540276063149450aacead5c0cf7). **56 automated tests passed, 0 failed.** The Chromium smoke suite also passed. Physical iPad Safari testing remains open. No production deployment.
+
+## ASCENSION · isolated graphics experiment
+
+[306d55e](https://github.com/ctray29-sudo/ascension-dragon-sovereign/commit/306d55eef942f486fe71e2fcb4f66927f41b0bb3) · Nova solo, 100% of this bounded implementation batch, 0 active minutes remaining in scope. One Chromium smoke suite passed, zero functional failures. Balanced opening view measured 59 draw calls and 99,629 triangles. The software renderer showed 1 FPS at startup and missed the 30 FPS target. Physical iPad Safari, thermal stability and party load remain unverified. No independent agent ran this batch. The earlier project percentages below remain unchanged pending hardware validation.
+
+[Preview, measurements and physical test](VALLEY.md) · [Asset register](ASSET-REGISTER.md)
 
 ## Capability decisions
 
