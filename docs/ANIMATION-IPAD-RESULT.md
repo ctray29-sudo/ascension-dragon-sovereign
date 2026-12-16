@@ -1,0 +1,2 @@
+# Animated GLB physical device test
+User reports all four checks passed: natural walking, no body/clothing distortion, above 30 FPS, no freezing/crashing. Exact FPS, test duration and thermal behavior not independently measured. Approve single animated Queen preview as baseline. Next: idle, run, attack, cast, hit reaction and animation transitions. Full party stress and morph customization remain pending.
