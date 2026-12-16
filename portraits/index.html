@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ascension · Hall of Sovereigns</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10121b;color:#f7e9cd;font:15px system-ui;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+header,footer,nav{position:fixed;left:max(4vw,env(safe-area-inset-left));text-shadow:0 2px 6px #100b0b}
+header{top:6%;pointer-events:none}
+small{letter-spacing:.35em;color:#edbf76;font-size:11px}
+h1{font:normal clamp(25px,4vw,52px) Georgia;margin:10px 0}
+nav{top:39%;display:grid;gap:9px}
+button{border:1px solid #d5b27370;border-radius:5px;background:#11131edb;color:inherit;min-height:44px;padding:0 17px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#291826;background:#edcc90}
+footer{bottom:max(4%,env(safe-area-inset-bottom));right:4%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#meter{white-space:pre-line;font:12px/1.6 monospace}
+#state{position:fixed;inset:45% 10% auto;text-align:center;pointer-events:none}
+@media(orientation:portrait){nav{top:auto;bottom:16%;display:flex}header{top:3%}}
+@media(max-height:500px){header{top:3%}nav{top:33%}h1{margin:4px 0}}
+</style></head><body>
+<canvas></canvas>
+<header><small>ASCENSION</small><h1>Hall of Sovereigns</h1>Drag to rotate · Scroll to zoom</header>
+<nav aria-label="Character"><button data-id="female" aria-pressed="true">Empress</button><button data-id="male" aria-pressed="false">Emperor</button></nav>
+<footer><output id="meter"></output><div><button id="zoom">Closer</button> <button id="motion">Pause</button> <button id="reset">Reset</button></div></footer>
+<div id="state" role="status">Preparing portraits…</div>
+<script type="module">
+import('./preview.js').catch(e=>{document.querySelector('#state').textContent='WebGL2 or local files unavailable. Use a local server.';console.error(e)})
+</script></body></html>
