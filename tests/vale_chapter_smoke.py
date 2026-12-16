@@ -72,6 +72,8 @@ with sync_playwright() as p:
         assert b,name
         page.touchscreen.tap(b["x"]+b["width"]/2,b["y"]+b["height"]/2)
         assert expected in page.inner_text("#action-note"),name
+    step(1); assert page.locator("#view").get_attribute("data-motion")=="roll"
+    step(7); assert page.locator("#view").get_attribute("data-motion")!="roll"
     click("reset"); step(1)
     move("w",20)
     def enemy_hp(): return int(re.search(r"(\d+) HP",page.inner_text("#battle")).group(1))
@@ -130,8 +132,18 @@ with sync_playwright() as p:
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).defeated",KEY)==5
     assert "Nightshear returns in" in page.inner_text("#respawn")
     prior=page.evaluate("key=>JSON.parse(localStorage.getItem(key))",KEY)
+    click("reset"); step(1)
+    button=page.get_by_role("button",name="Rematch",exact=True)
+    def tap_rematch():
+        box=button.bounding_box()
+        assert box
+        page.touchscreen.tap(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
+    tap_rematch()
+    assert "Next rematch in" in page.inner_text("#action-note")
     page.evaluate("advanceBossClock(60001)")
     step(4)
+    assert "Tap Rematch" in page.inner_text("#goal")
+    tap_rematch(); step(2)
     assert "Rematch · Nightshear" in page.inner_text("#goal")
     step(850)
     following=page.evaluate("key=>JSON.parse(localStorage.getItem(key))",KEY)

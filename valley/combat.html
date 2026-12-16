@@ -34,11 +34,11 @@ button{touch-action:manipulation} button:active{filter:brightness(1.4)} #action-
 <div><output id="fps">Measuring frames…</output> <button id="stats" aria-expanded="false">Stats</button></div>
 <div id="metrics" hidden></div></nav></header>
 <footer><div id="pad" role="group" aria-label="Movement joystick"><div id="stick"></div></div>
-<div><button id="attack">Strike</button> <button id="skill">Assault</button> <button id="ult">Dragon form</button> <button id="dodge">Dodge</button> <button id="auto">Manual</button></div><div><button id="forge">Forge ward</button> <button id="reset">Return to camp</button></div></footer>
+<div><button id="attack">Strike</button> <button id="skill">Assault</button> <button id="ult">Dragon form</button> <button id="dodge">Dodge</button> <button id="auto">Manual</button></div><div><button id="rematch" hidden>Rematch</button> <button id="forge">Forge ward</button> <button id="reset">Return to camp</button></div></footer>
 <div id="boss-marker" aria-hidden="true" hidden></div><div id="notice" role="status">Lighting the valley…</div>
 </main>
 <script type="module">
-import('./combat.js?v=responsive1').then(m=>m.start()).catch(e=>{
+import('./combat.js?v=rematch-roll1').then(m=>m.start()).catch(e=>{
  document.querySelector('#notice').textContent='Unable to load the valley. Check WebGL2 and local assets, then reload.'
  console.error(e)
 })

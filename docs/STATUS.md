@@ -2,6 +2,8 @@
 
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 
+Playtest follow-up: the Rematch button takes returning players directly to a ready boss. It shows the wait when all are cooling down. Manual Dodge now performs a forward roll while Auto still dodges in place.
+
 Playtest follow-up: defeated bosses return for rematches after 60 seconds. Four touch controls now show meaningful feedback or animate at camp. Chromium checked touch responses, all five fights, a timed rematch, and no duplicate rewards.
 
 Dragonbound visual pass: textured face and hair from the existing MakeHuman portrait with original leather, bronze trim, fur silhouette and a weapon that moves with the arm. Chromium confirmed asset load, graceful fallback, five boss wins and save carryover. This is one upgraded playable character, not final art or iPad performance approval.

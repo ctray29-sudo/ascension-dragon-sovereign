@@ -1,6 +1,6 @@
 import * as T from './three.js'
 import {loadDragonboundHead} from './dragonbound.js?v=dragonbound1'
-import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=responsive1'
+import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=rematch-roll1'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -202,7 +202,7 @@ function shrine(){
 }
 
 function traveler(role=0){
- const hero=new T.Group();scene.add(hero)
+ const hero=new T.Group(),rig=new T.Group();hero.add(rig);scene.add(hero)
  const gilded=lambert([0xeabd65,0xbac8d4,0xbda45e,0xd4c6a1][role]),hide=lambert([0x171923,0x343c49,0x243d2a,0x233c69][role]),skin=lambert([0x9d6345,0xd3a080,0x875338,0xb98060][role])
  const scarlet=lambert([0x29252d,0x566575,0x426d3d,0x315f9c][role]),hair=lambert([0x211817,0x593b26,0x201914,0x382b24][role])
  const sphere=new T.SphereGeometry(1,14,10)
@@ -211,32 +211,32 @@ function traveler(role=0){
  }
  const legs=[],arms=[]
  for(const s of [-1,1]){
-  const leg=new T.Group();leg.position.set(s*.113,.86,0);hero.add(leg);legs.push(leg)
+  const leg=new T.Group();leg.position.set(s*.113,.86,0);rig.add(leg);legs.push(leg)
   oval(leg,hide,0,-.22,0,.109,.29,.116)
   oval(leg,hide,0,-.57,.015,.085,.265,.091)
   oval(leg,gilded,0,-.435,0,.095,.045,.105)
   oval(leg,hide,0,-.78,-.042,.094,.086,.165)
-  const arm=new T.Group();hero.add(arm);arm.position.set(s*.251,1.37,0);arms.push(arm)
+  const arm=new T.Group();rig.add(arm);arm.position.set(s*.251,1.37,0);arms.push(arm)
   oval(arm,hide,s*.039,-.225,0,.083,.26,.089)
   oval(arm,gilded,s*.069,-.449,-.046,.075,.16,.079)
   oval(arm,hide,s*.073,-.60,-.09,.061,.093,.064)
   oval(arm,gilded,0,0,0,.16,.10,.18)
   oval(arm,scarlet,0,.04,0,.155,.081,.165)
  }
- oval(hero,hide,0,1.18,0,.236,.356,.15)
- oval(hero,scarlet,0,.87,0,.244,.197,.17)
- oval(hero,gilded,0,1.01,0,.217,.074,.158)
+ oval(rig,hide,0,1.18,0,.236,.356,.15)
+ oval(rig,scarlet,0,.87,0,.244,.197,.17)
+ oval(rig,gilded,0,1.01,0,.217,.074,.158)
  const headPivot=new T.Group(),placeholder=new T.Group();
- headPivot.position.set(0,1.67,-.022);hero.add(headPivot);headPivot.add(placeholder);
+ headPivot.position.set(0,1.67,-.022);rig.add(headPivot);headPivot.add(placeholder);
  oval(placeholder,skin,0,-.05,.022,.141,.205,.158);
  oval(placeholder,hair,0,.02,.065,.168,.187,.171);
- oval(hero,scarlet,0,1.476,0,.235,.095,.218)
+ oval(rig,scarlet,0,1.476,0,.235,.095,.218)
  if(role!==0){
-  mesh(hero,new T.TorusGeometry(.17,.017,6,24),gilded,0,1.754,.032).rotation.x=PI/2;
-  for(let i=-2;i<=2;i++)mesh(hero,new T.ConeGeometry(.035,.17-abs(i)*.029,5),gilded,.077*i,1.809,.186-i*i*.02);
+  mesh(rig,new T.TorusGeometry(.17,.017,6,24),gilded,0,1.754,.032).rotation.x=PI/2;
+  for(let i=-2;i<=2;i++)mesh(rig,new T.ConeGeometry(.035,.17-abs(i)*.029,5),gilded,.077*i,1.809,.186-i*i*.02);
  }else{
-  const diadem=mesh(hero,new T.TorusGeometry(.117,.007,5,21,Math.PI),gilded,0,1.789,-.037);diadem.rotation.x=PI/2;diadem.scale.y=.94;
-  const crest=mesh(hero,new T.OctahedronGeometry(.024),gilded,0,1.782,-.15);crest.scale.y=1.6;
+  const diadem=mesh(rig,new T.TorusGeometry(.117,.007,5,21,Math.PI),gilded,0,1.789,-.037);diadem.rotation.x=PI/2;diadem.scale.y=.94;
+  const crest=mesh(rig,new T.OctahedronGeometry(.024),gilded,0,1.782,-.15);crest.scale.y=1.6;
  }
  // Tailored cape with a scalloped hem, woven highlights and gold border.
  const cloth=new T.PlaneGeometry(1,1,28,24)
@@ -245,36 +245,36 @@ function traveler(role=0){
   p.setXYZ(i,u*(.27+.16*v),1.43-v*(1.18-.12*u*u+.026*cos(14*u)),.146+.212*v+.055*cos(14*u)*(.5+v))
   return abs(u)>.92||v>.94||v>.83&&v<.89?[1,.59,.14]:[[.13,.31,.12,.12][role]+.06*cos(14*u),[.11,.35,.32,.24][role],[.15,.42,.13,.48][role]]
  })
- const cape=mesh(hero,cloth,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ const cape=mesh(rig,cloth,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
  for(let i=0;i<9;i++)oval(placeholder,hair,sin(i*2.9)*.035,-.10-i*.059,.218+i*.015,.109-i*.008,.077,.065)
- oval(hero,gilded,0,1.047,.338,.042,.04,.048)
+ oval(rig,gilded,0,1.047,.338,.042,.04,.048)
  if(role===1){
- const shield=mesh(hero,new T.CylinderGeometry(.38,.38,.09,6),gilded,-.43,.98,-.19);shield.rotation.x=PI/2;
- const boss=mesh(hero,new T.OctahedronGeometry(.13),hide,-.43,.98,-.26);
+ const shield=mesh(rig,new T.CylinderGeometry(.38,.38,.09,6),gilded,-.43,.98,-.19);shield.rotation.x=PI/2;
+ const boss=mesh(rig,new T.OctahedronGeometry(.13),hide,-.43,.98,-.26);
  hero.scale.setScalar(1.12);
  }else if(role===2){
- const bow=mesh(hero,new T.TorusGeometry(.46,.035,6,24,PI*1.45),gilded,.38,1.03,-.16);bow.rotation.z=-PI*.72;
- mesh(hero,new T.CylinderGeometry(.07,.09,.62,8),hide,.23,1.18,.26).rotation.z=.3;
+ const bow=mesh(rig,new T.TorusGeometry(.46,.035,6,24,PI*1.45),gilded,.38,1.03,-.16);bow.rotation.z=-PI*.72;
+ mesh(rig,new T.CylinderGeometry(.07,.09,.62,8),hide,.23,1.18,.26).rotation.z=.3;
  hero.scale.setScalar(.94);
  }else if(role===3){
- mesh(hero,new T.CylinderGeometry(.025,.035,1.65,8),gilded,.43,.86,-.13);
- mesh(hero,new T.OctahedronGeometry(.17),new T.MeshBasicMaterial({color:0x81cfff}),.43,1.78,-.13);
- mesh(hero,new T.ConeGeometry(.33,.68,12,1,true),scarlet,0,.55,0);
+ mesh(rig,new T.CylinderGeometry(.025,.035,1.65,8),gilded,.43,.86,-.13);
+ mesh(rig,new T.OctahedronGeometry(.17),new T.MeshBasicMaterial({color:0x81cfff}),.43,1.78,-.13);
+ mesh(rig,new T.ConeGeometry(.33,.68,12,1,true),scarlet,0,.55,0);
  }else{
   const bronze=new T.MeshStandardMaterial({color:0xb9874b,roughness:.46,metalness:.45});
   const leather=new T.MeshStandardMaterial({color:0x2c221b,roughness:.91});
   const mantle=new T.MeshLambertMaterial({color:0xc2a88c,flatShading:true});
   for(const side of [-1,1]){
-   const plate=oval(hero,leather,side*.211,1.37,.009,.147,.107,.207);
+   const plate=oval(rig,leather,side*.211,1.37,.009,.147,.107,.207);
    plate.rotation.z=side*.18;
-   const fillet=mesh(hero,new T.TorusGeometry(.101,.008,5,15,PI*.7),bronze,side*.224,1.353,-.169);
+   const fillet=mesh(rig,new T.TorusGeometry(.101,.008,5,15,PI*.7),bronze,side*.224,1.353,-.169);
    fillet.rotation.z=side===1?.42:PI-.42;
    for(let n=0;n<4;n++){
-    const scale=oval(hero,bronze,side*(.085+n*.014),1.25-n*.056,-.157,.062,.048,.026);
+    const scale=oval(rig,bronze,side*(.085+n*.014),1.25-n*.056,-.157,.062,.048,.026);
     scale.rotation.z=-side*.37;
    }
    for(let n=0;n<4;n++){
-    const skirt=oval(hero,n%2?leather:bronze,side*(.17+n*.016),.91-n*.058,n*.011,.094,.085,.139);
+    const skirt=oval(rig,n%2?leather:bronze,side*(.17+n*.016),.91-n*.058,n*.011,.094,.085,.139);
     skirt.rotation.z=side*.4;
    }
   }
@@ -287,27 +287,27 @@ function traveler(role=0){
    dummy.updateMatrix();pelts.setMatrixAt(i,dummy.matrix);
    pelts.setColorAt(i,new T.Color(i%3===0?0x8b7364:i%3===1?0xc7b29c:0xe0d2ba));
   }
-  hero.add(pelts);
-  const buckle=mesh(hero,new T.OctahedronGeometry(.067),bronze,0,.97,-.194);buckle.scale.set(1,.74,.43);
+  rig.add(pelts);
+  const buckle=mesh(rig,new T.OctahedronGeometry(.067),bronze,0,.97,-.194);buckle.scale.set(1,.74,.43);
   const arm=arms[1];
   mesh(arm,new T.BoxGeometry(.049,.64,.021),bronze,.074,-.82,-.096).rotation.x=.22;
   mesh(arm,new T.BoxGeometry(.16,.036,.049),bronze,.074,-.623,-.097);
  }
  // Distinct role silhouette. Dragonbound's torso keeps its ornaments, not a bulky helmet.
  if(role===0){
-  const gem=mesh(hero,new T.OctahedronGeometry(.055),new T.MeshStandardMaterial({color:0x82371d,emissive:0x321005}),0,1.32,-.19);
+  const gem=mesh(rig,new T.OctahedronGeometry(.055),new T.MeshStandardMaterial({color:0x82371d,emissive:0x321005}),0,1.32,-.19);
   gem.scale.y=1.3;
  }else if(role===1){
-  mesh(hero,new T.BoxGeometry(.36,.32,.32),hide,0,1.68,0);
-  mesh(hero,new T.BoxGeometry(.37,.055,.35),gilded,0,1.65,-.025);
-  for(const side of [-1,1])mesh(hero,new T.BoxGeometry(.34,.23,.36),gilded,side*.29,1.39,0);
+  mesh(rig,new T.BoxGeometry(.36,.32,.32),hide,0,1.68,0);
+  mesh(rig,new T.BoxGeometry(.37,.055,.35),gilded,0,1.65,-.025);
+  for(const side of [-1,1])mesh(rig,new T.BoxGeometry(.34,.23,.36),gilded,side*.29,1.39,0);
  }else if(role===2){
-  mesh(hero,new T.ConeGeometry(.25,.29,12),scarlet,0,1.84,.015);
-  for(const side of [-1,1]){const lock=mesh(hero,new T.SphereGeometry(.12,8,8),hair,side*.12,1.43,.09);lock.scale.set(.65,2.8,.7);}
+  mesh(rig,new T.ConeGeometry(.25,.29,12),scarlet,0,1.84,.015);
+  for(const side of [-1,1]){const lock=mesh(rig,new T.SphereGeometry(.12,8,8),hair,side*.12,1.43,.09);lock.scale.set(.65,2.8,.7);}
  }else{
-  mesh(hero,new T.ConeGeometry(.25,.48,12),scarlet,0,1.99,0);
-  mesh(hero,new T.CylinderGeometry(.25,.46,.76,12),scarlet,0,.53,0);
-  for(const side of [-1,1])mesh(hero,new T.ConeGeometry(.15,.38,8),scarlet,side*.32,1.03,0);
+  mesh(rig,new T.ConeGeometry(.25,.48,12),scarlet,0,1.99,0);
+  mesh(rig,new T.CylinderGeometry(.25,.46,.76,12),scarlet,0,.53,0);
+  for(const side of [-1,1])mesh(rig,new T.ConeGeometry(.15,.38,8),scarlet,side*.32,1.03,0);
  }
  const shadow=canvasMap(64,64,c=>{
   const g=c.createRadialGradient(32,32,0,32,32,32)
@@ -316,7 +316,7 @@ function traveler(role=0){
  const shade=mesh(scene,new T.PlaneGeometry(1.5,1.18),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}))
  shade.rotation.x=-PI/2
  let stride=0
- return {hero,headPivot,placeholder,pose(dt,speed,time,action=0,dodgePose=0){
+ return {hero,headPivot,placeholder,pose(dt,speed,time,action=0,dodgePose=0,roll=0){
   stride+=dt*speed*10
   legs.forEach((leg,i)=>{
    leg.rotation.x=sin(stride+i*PI)*.61*speed
@@ -330,8 +330,14 @@ function traveler(role=0){
    else{arms[1].rotation.x-=1.75*gesture}
   }else arms[1].rotation.z=0;
   headPivot.rotation.y=role===0?sin(time*.81)*.057:0;
-  hero.rotation.z=(role===0&&dodgePose>0?.19*Math.sin(Math.PI*min(1,dodgePose/.54)):0);
-  hero.rotation.x=(role===1?.11:.055)*gesture;
+  const phase=roll>0?1-min(1,roll/.48):0,theta=-2*PI*phase;
+  rig.rotation.z=role===0&&!roll&&dodgePose>0?.19*sin(PI*min(1,dodgePose/.54)):0;
+  rig.rotation.x=roll>0?theta:(role===1?.11:.055)*gesture;
+  rig.position.y=roll>0?.77*(1-cos(theta))-.29*sin(PI*phase):0;
+  rig.position.z=roll>0?-.77*sin(theta):0;
+  if(roll>0){
+   legs.forEach((leg,i)=>{leg.rotation.x=-.7*sin(PI*phase);arms[i].rotation.x=-1.3*sin(PI*phase);});
+  }
   cape.rotation.x=-.31*speed+.033*sin(time*3)-.16*gesture;
 
   const {x,z}=hero.position
@@ -401,7 +407,7 @@ export async function start(){
  const pulse=mesh(scene,new T.TorusGeometry(1,.06,6,32),new T.MeshBasicMaterial({color:0xffc36a}));pulse.rotation.x=-PI/2;pulse.visible=false;
  const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
  let {state:quest,writable}=readChapter(storage),active=next(quest), activeIndex=quest.defeated, engaged=false;
- let hp=0,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,flash=0,dodge=0,breath=0,mode=0;
+ let hp=0,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,flash=0,dodge=0,breath=0,mode=0,roll=0,rollYaw=0;
  const modes=['Manual','Assist','Auto'];
  let actionUntil=0;
  function sayAction(text){$('action-note').textContent=text;actionUntil=performance.now()+2100;}
@@ -431,7 +437,7 @@ export async function start(){
   cd=skill?1.35:.62;heroGesture=.42;flash=.3;finish();
  }
  function transform(){if(engaged&&bond>=100&&form<=0&&health[0]){bond=0;form=8;}}
- function evade(){if(health[0]&&!dodge)dodge=.92;}
+ function evade(manual=false){if(health[0]&&!dodge){dodge=.92;if(manual){roll=.48;rollYaw=hero.rotation.y;}}}
  function manualStrike(skill){
   if(!health[0])return sayAction('Return to camp to recover.');
   if(!engaged||!active||distanceToEnemy()>4.8){
@@ -455,7 +461,27 @@ export async function start(){
  $('dodge').onclick=()=>{
   if(!health[0])return sayAction('Return to camp to recover.');
   if(dodge>0)return sayAction('Wait a moment before dodging again.');
-  evade();sayAction('Dodge!');
+  evade(true);sayAction('Dodge! Forward roll.');
+ };
+ function rematchChoice(time){
+  for(let i=quest.defeated-1;i>=0;i--)if(respawnIn(quest,i,time)===0)return i;
+  return -1;
+ }
+ function rematchWait(time){
+  let wait=Infinity;
+  for(let i=0;i<quest.defeated;i++)wait=min(wait,respawnIn(quest,i,time));
+  return Math.ceil(wait/1000);
+ }
+ $('rematch').onclick=()=>{
+  if(!health[0])return sayAction('Return to camp to recover first.');
+  if(engaged)return sayAction('Finish the current fight or return to camp.');
+  const time=Date.now(),choice=rematchChoice(time);
+  if(choice<0)return sayAction(quest.defeated?'Next rematch in '+rematchWait(time)+'s.':'Defeat your first boss to unlock rematches.');
+  placeEncounter(choice);release();yaw=0;pitch=.125;
+  const z=encounters[choice].z+3.65,x=path(encounters[choice].z);
+  hero.position.set(x,height(x,z),z);hero.rotation.y=0;
+  companions.forEach(({hero:pawn},i)=>{const px=x+(i-1)*1.12,pz=z+1.55;pawn.position.set(px,height(px,pz),pz);});
+  sayAction('Rematch · '+encounters[choice].name);
  };
  $('auto').onclick=()=>{$('auto').textContent=modes[mode=(mode+1)%modes.length];};
  $('forge').onclick=()=>{
@@ -482,7 +508,7 @@ export async function start(){
   release();yaw=0;pitch=.125;hero.position.set(campX,height(campX,campZ),campZ);hero.rotation.y=0;
   companions.forEach(({hero: pawn},i)=>{const x=campX+(i-1)*1.1,z=campZ+1.8;pawn.position.set(x,height(x,z),z);});
  }
- reset();$('reset').onclick=()=>{reset();health=[100,100,100,100];bond=form=cd=dodge=0;placeEncounter();$('log').textContent='Party rested at Emberwatch';}
+ reset();$('reset').onclick=()=>{reset();health=[100,100,100,100];bond=form=cd=dodge=roll=0;placeEncounter();$('log').textContent='Party rested at Emberwatch';}
  function move(e){
   if(moveId!==e.pointerId)return
   const r=pad.getBoundingClientRect(),radius=r.width*.32
@@ -566,14 +592,15 @@ export async function start(){
  }
  const updateText=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value;};
  function updateHUD(){
-  const campNow=atCamp();
+  const campNow=atCamp(),time=Date.now(),ready=quest.defeated===0?-1:rematchChoice(time);
+  $('rematch').hidden=quest.defeated===0;
   if(actionUntil&&performance.now()>actionUntil){actionUntil=0;$('action-note').textContent='';}
-  updateText('goal',active?(activeIndex<quest.defeated?'Rematch':'Fight '+(quest.defeated+1)+'/'+encounters.length)+' · '+active.name+' · '+Math.ceil(distanceToEnemy())+' m':'Route complete · Boss rematches available');
+  updateText('goal',active?(activeIndex<quest.defeated?'Rematch':'Fight '+(quest.defeated+1)+'/'+encounters.length)+' · '+active.name+' · '+Math.ceil(distanceToEnemy())+' m':(ready>=0?'Rematch ready · Tap Rematch':'Route complete · Next rematch in '+rematchWait(time)+'s'));
   const target=active?.name.split(',')[0];
   updateText('boss-marker',target?'◆ '+target:'');
   updateText('route',active
     ?(distanceToEnemy()<5?'Boss ahead':(active.z<hero.position.z?'North toward the Sun Gate':'South toward Emberwatch')+(quest.defeated===3?' · Ashfang is behind the gate':quest.defeated===4?' · Nightshear is past camp':''))
-    :'All five bosses defeated · Revisit their lairs for rematches');
+    :(ready>=0?'Tap Rematch to travel straight to '+encounters[ready].name.split(',')[0]:'Stay here or explore; bosses return after 60 seconds'));
   const wait=nearbyRematch<0?0:respawnIn(quest,nearbyRematch,Date.now());
   updateText('respawn',wait>0?encounters[nearbyRematch].name.split(',')[0]+' returns in '+Math.ceil(wait/1000)+'s':'');
   updateText('battle',!health[0]?'Defeated · return to Emberwatch':active&&engaged?(breath>0?'DODGE · Dragonfire incoming':active.name+' · '+hp+' HP'):'Follow the trail into the Vale');
@@ -602,14 +629,20 @@ export async function start(){
    }
   }
   const speed=min(1,Math.hypot(x,z))
-  if(speed>.085){
+  if(roll>0){
+   p.z=clamp(p.z-cos(rollYaw)*dt*3.75,-31,26);
+   p.x=clamp(p.x-sin(rollYaw)*dt*3.75,-13,13);
+   roll=max(0,roll-dt);
+  }else if(speed>.085){
    const dir=yaw+Math.atan2(-x,-z)
    hero.rotation.y+=Math.atan2(sin(dir-hero.rotation.y),cos(dir-hero.rotation.y))*min(1,dt*15)
    p.z=clamp(p.z-cos(dir)*speed*dt*(dodge>.67?8:5),-31,26)
    p.x=clamp(p.x-sin(dir)*speed*dt*(dodge>.67?8:5),-13,13)
   }
   heroGesture=max(0,heroGesture-dt);
-  pose(dt,speed,now*.001,heroGesture,dodge);jewel.rotation.y+=dt;
+  const moving=roll>0?'roll':dodge>0?'dodge':speed>.085?'walk':'idle';
+  if(canvas.dataset.motion!==moving)canvas.dataset.motion=moving;
+  pose(dt,speed,now*.001,heroGesture,dodge,roll);jewel.rotation.y+=dt;
   const isFighting=active&&engaged&&health[0]&&distanceToEnemy()<13;
   const formation=[p,...companions.map(a=>a.hero.position)];
   companions.forEach((a,index)=>{
