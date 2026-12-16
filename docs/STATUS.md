@@ -2,7 +2,9 @@
 
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 
-Combo prototype: Strike–Strike–Assault (Guardbreak) interrupts a windup and staggers the boss. Strike–Assault–Strike (Flame Arc) lands a heavier finisher; Assault costs 15 Bond off the single-strike opener and 30 otherwise. Both were verified in the same Ashfang browser fight. Pawn combo synergies, 3D animation polish and physical iPad validation are still open.
+Pawn skill pass: the Vanguard uses Intercept to reduce nearby dragonfire damage, the Ranger follows Guardbreak with Piercing Arrow, and the Warden uses Sanctuary on critically wounded allies. Chromium verifies all three in the Ashfang encounter and clears the five-boss route. Full class kits, combat animation/VFX polish and physical iPad performance remain open.
+
+Combo prototype: Strike–Strike–Assault (Guardbreak) interrupts a windup and staggers the boss. Strike–Assault–Strike (Flame Arc) lands a heavier finisher; Assault costs 15 Bond off the single-strike opener and 30 otherwise. Both were verified in the same Ashfang browser fight. Additional pawn combo synergies, 3D animation polish and physical iPad validation are still open.
 
 Ranger and Warden art pass: distinct green/leather and ivory/sapphire costumes, all four textured faces, and a hand-mounted bow and staff that move with the existing attack and heal animations. New polished-encounter milestones remain separate; final art and physical iPad checks are open.
 

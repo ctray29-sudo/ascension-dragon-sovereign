@@ -19,3 +19,7 @@ Prioritize one better-looking rigged character in the playable Vale, not a new g
 ## Player combos
 
 Use successful in-range hits within 2.15 seconds of the preceding hit, respecting cooldowns. **Strike → Strike → Assault** spends 30 Bond for Guardbreak, which cancels a telegraphed dragonfire attack and staggers. **Strike → Assault → Strike** spends 15 Bond after the single Strike opener and adds a stronger Flame Arc finisher. The HUD shows the next input. Auto uses the same hit rules and can use a ready Guardbreak rather than dodge. Reduced-motion mode hides the new sweeping combo ring without suppressing damage or text. Browser coverage confirms both outcomes in one Ashfang fight.
+
+## Pawn role skills
+
+Pawns act independently in all hero modes. A nearby Vanguard can **Intercept** an incoming dragonfire hit (the hero takes 55% of the post-ward damage, rounded up; 5-second cooldown). **Guardbreak** also leaves a brief opening: an in-range, ready Ranger consumes it with **Piercing Arrow** (56 damage instead of 29; 3.5-second cooldown). A Warden prioritizes the most injured living ally and can cast **Sanctuary** at 60 HP or less (30 heal instead of 18; 6-second cooldown). The existing pawn effects and action labels distinguish these skills without new assets. These are initial role skills, not complete class kits. Browser tests check the Ranger follow-up, actual mitigation and the crisis heal in Ashfang, then continue through the five-boss route.

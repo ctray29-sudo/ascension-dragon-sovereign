@@ -435,7 +435,7 @@ export async function start(){
  femaleHead.then(head=>{
   headPivot.add(head);placeholder.visible=false;canvas.dataset.character='dragonbound';
  }).catch(()=>{canvas.dataset.character='fallback';});
- const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow'}));
+ const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow',action:'',special:0}));
  for(const [i,label,scale,tint,skinTint] of [[1,'ranger',[.143,.149,.138],0xb77b4c,0xe3c0aa],[2,'warden',[.127,.147,.144],0xdbe4ff,0xf4e5e0]]){
   canvas.dataset[label]='fallback';
   femaleHead.then(base=>{
@@ -455,19 +455,22 @@ export async function start(){
  const pawnFX=companions.map((_,i)=>{
   const fx=mesh(scene,i===1?new T.SphereGeometry(.09,8,6):new T.TorusGeometry(.47,.038,5,18),new T.MeshBasicMaterial({color:[0xffce79,0xa9ed75,0x79ddff][i]}));
   fx.visible=false;if(i!==1)fx.rotation.x=-PI/2;
-  return {fx,life:0,from:new T.Vector3(),to:new T.Vector3()};
+  return {fx,life:0,duration:.38,from:new T.Vector3(),to:new T.Vector3()};
  });
  const vanguard=1,ranger=2,warden=3;
  const followSlots=[[-1.42,1.55],[-.67,.46],[1.33,1.65]];
  let heroGesture=0;
- function showPawnAction(i,from,to){
-  const e=pawnFX[i];e.life=.38;e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
+ function showPawnAction(i,from,to,strong=false){
+  const e=pawnFX[i];e.life=e.duration=strong?.52:.38;
+  e.fx.material.color.setHex((strong?[0x9be3ff,0xf6ff9b,0xded1ff]:[0xffce79,0xa9ed75,0x79ddff])[i]);
+  if(i===1)e.fx.scale.setScalar(strong?1.7:1);
+e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
  }
  function updatePawnFX(dt){
   for(const [i,e] of pawnFX.entries()){
    e.life=max(0,e.life-dt);e.fx.visible=e.life>0;
    if(!e.fx.visible)continue;
-   const t=1-e.life/.38;
+   const t=1-e.life/e.duration;
    if(i===1)e.fx.position.lerpVectors(e.from,e.to,t);
    else {e.fx.position.copy(e.to);e.fx.scale.setScalar(.7+t*1.35);}
   }
@@ -499,7 +502,7 @@ export async function start(){
  const pulse=mesh(scene,new T.TorusGeometry(1,.06,6,32),new T.MeshBasicMaterial({color:0xffc36a}));pulse.rotation.x=-PI/2;pulse.visible=false;
  const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
  let {state:quest,writable}=readChapter(storage),active=next(quest), activeIndex=quest.defeated, engaged=false;
- let chain=emptyChain(),fightTime=0,stagger=0,comboFlash=0,comboType=null;
+ let chain=emptyChain(),fightTime=0,stagger=0,comboFlash=0,comboType=null,opening=0,cover=0;
  let hp=0,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,flash=0,dodge=0,breath=0,mode=0,roll=0,rollYaw=0;
  const modes=['Manual','Assist','Auto'];
  let actionUntil=0;
@@ -532,8 +535,8 @@ export async function start(){
    comboType=result.type;comboFlash=.56;
    if(comboType==='guardbreak'){
     const interrupted=breath>0;
-    breath=0;tick=0;stagger=.88;
-    sayAction(interrupted?'Guardbreak · Dragonfire interrupted!':'Guardbreak · boss staggered!');
+    breath=0;tick=0;stagger=.88;opening=1.65;
+    sayAction(interrupted?'Guardbreak · Dragonfire interrupted! Ranger opening':'Guardbreak · boss staggered!');
    }else sayAction('Flame Arc · heavy finisher!');
   }
   hp=max(0,hp-((skill?74:32)+result.bonus)*(form>0?2:1));
@@ -595,7 +598,7 @@ export async function start(){
   if(quest!==previous){save();$('log').textContent='Ember ward forged · enemy damage reduced';}
  };
  function placeEncounter(index=quest.defeated){
-  activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;chain=emptyChain();stagger=comboFlash=0;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=0;});
+  activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;chain=emptyChain();stagger=comboFlash=opening=cover=0;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=a.special=0;a.action='';pawnFX[i].life=0;});
   if(active){
    const z=active.z;enemy.position.set(path(z),height(path(z),z),z);
    enemy.scale.setScalar([.84,1.18,1.55,1.37,1.62][index]);
@@ -718,7 +721,7 @@ export async function start(){
     :trail==='strike'?'Next: Strike for Guardbreak, or Assault (15 Bond) for Flame Arc'
     :'Combos · Strike, Strike, Assault | Strike, Assault, Strike'
    :'Combat combos unlock when you engage a boss');
-  updateText('pawns',companions.map((a,i)=>['Vanguard','Ranger','Warden'][i]+': '+(a.poseTimer>0?['Slash','Loose arrow','Cast heal'][i]:a.intent)).join(' · '));
+  updateText('pawns',companions.map((a,i)=>['Vanguard','Ranger','Warden'][i]+': '+(a.poseTimer>0?a.action:a.intent)).join(' · '));
   updateText('gear',quest.gold+' gold · Ward '+quest.ward+(quest.defeated>=3?' · Embercrest relic':'')+(quest.defeated===encounters.length?' · Hollow Crown relic':''));
   const b=$('forge');b.disabled=!canForge(quest,campNow&&!engaged);
   updateText('forge',quest.ward>=3?'Ward maxed':'Forge ward · '+wardCost(quest)+' G');
@@ -763,7 +766,7 @@ export async function start(){
   const formation=[p,...companions.map(a=>a.hero.position)];
   companions.forEach((a,index)=>{
    const id=index+1,q=a.hero.position,e=enemy.position;
-   a.cd=max(0,a.cd-dt);a.poseTimer=max(0,a.poseTimer-dt);
+   a.cd=max(0,a.cd-dt);a.special=max(0,a.special-dt);a.poseTimer=max(0,a.poseTimer-dt);
    a.hero.visible=health[id]>0;
    if(!health[id]){a.intent='Down';return;}
    let tx=p.x+followSlots[index][0],tz=p.z+followSlots[index][1],face=null,aid=-1;
@@ -780,12 +783,27 @@ export async function start(){
      for(let i=0;i<health.length;i++)if(health[i]>0&&health[i]<=92&&(aid<0||health[i]<health[aid]))aid=i;
      if(aid>=0){
       face=formation[aid];const aDist=Math.hypot(face.x-q.x,face.z-q.z);a.intent='Aid '+['Hero','Vanguard','Ranger','Warden'][aid];
-      if(aid===id||aDist<4.4){tx=q.x;tz=q.z;if(!a.cd){health[aid]=min(100,health[aid]+18);a.cd=1.35;a.poseTimer=.42;showPawnAction(index,q,face);}}
+      if(aid===id||aDist<4.4){
+       tx=q.x;tz=q.z;
+       if(!a.cd){
+        const sanctuary=health[aid]<=60&&!a.special;
+        health[aid]=min(100,health[aid]+(sanctuary?30:18));a.cd=1.35;a.poseTimer=.42;
+        a.action=sanctuary?'Sanctuary':'Cast heal';
+        if(sanctuary)a.special=6;
+        showPawnAction(index,q,face,sanctuary);
+       }
+      }
       else{tx=face.x+(q.x-face.x)*2.3/aDist;tz=face.z+(q.z-face.z)*2.3/aDist;}
      } else {a.intent='Watch allies';tx=p.x+1.55;tz=p.z+2.05;face=e;}
+    }else if(id===vanguard&&breath>0&&!a.special&&Math.hypot(q.x-p.x,q.z-p.z)<3.7&&health[0]){
+     cover=breath+.15;a.special=5;a.cd=max(a.cd,.65);a.poseTimer=.55;
+     a.action='Intercept';showPawnAction(index,q,p,true);
     }else if(!a.cd&&distance<=(id===vanguard?2.35:6.2)&&(id!==ranger||distance>=2.6)){
      a.cd=id===vanguard?1.28:1.35;a.poseTimer=.42;
-     hp=max(0,hp-(id===vanguard?21:29));flash=.3;showPawnAction(index,q,e);finish();
+     const piercing=id===ranger&&opening>0&&!a.special;
+     if(piercing){opening=0;a.special=3.5;}
+     a.action=id===vanguard?'Slash':piercing?'Piercing Arrow':'Loose arrow';
+     hp=max(0,hp-(id===vanguard?21:piercing?56:29));flash=.3;showPawnAction(index,q,e,piercing);finish();
     }
    }
    tx=clamp(tx,-13,13);tz=clamp(tz,-31,26);
@@ -799,7 +817,7 @@ export async function start(){
    a.pose(dt,min(1,d),now*.001,a.poseTimer);
   });
   updatePawnFX(dt);
-  cd=max(0,cd-dt);stagger=max(0,stagger-dt);comboFlash=max(0,comboFlash-dt);form=max(0,form-dt);dodge=max(0,dodge-dt);flash=max(0,flash-dt);
+  cd=max(0,cd-dt);opening=max(0,opening-dt);cover=max(0,cover-dt);stagger=max(0,stagger-dt);comboFlash=max(0,comboFlash-dt);form=max(0,form-dt);dodge=max(0,dodge-dt);flash=max(0,flash-dt);
   hero.scale.setScalar(form>0?1.25:1);
   if(engaged&&active&&health[0]){
    if(mode===2&&bond>=100)transform();
@@ -814,9 +832,12 @@ export async function start(){
      breath=0;
      if(active&&distanceToEnemy()<5 && dodge<=.43){
       const damage=defense(quest,active.damage);
-      health[0]=max(0,health[0]-damage);
+      const intercepted=cover>0&&health[vanguard]>0&&Math.hypot(companions[0].hero.position.x-p.x,companions[0].hero.position.z-p.z)<3.7;
+      health[0]=max(0,health[0]-(intercepted?Math.ceil(damage*.55):damage));
+      if(intercepted)sayAction('Intercept · Vanguard shielded you');
       if(health[1])health[1]=max(0,health[1]-Math.ceil(damage/2));
      }
+     cover=0;
     }
    }
   }

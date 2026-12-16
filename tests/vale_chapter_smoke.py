@@ -130,11 +130,28 @@ with sync_playwright() as p:
     click("skill"); step(1)
     assert "Dragonfire interrupted" in page.inner_text("#action-note")
     assert "Dragonfire incoming" not in page.inner_text("#battle")
-    step(18); click("attack"); step(9)
+    followups = []
+    for _ in range(18):
+        followups.append(page.inner_text("#pawns"))
+        step(1)
+    assert any("Ranger: Piercing Arrow" in line for line in followups),followups[-1]
+    click("attack"); step(9)
     click("skill"); step(18)
     assert "Strike for Flame Arc" in page.inner_text("#combo-guide"),page.inner_text("#battle")
     click("attack"); step(1)
     assert "Flame Arc" in page.inner_text("#action-note")
+    click("reset"); step(1)
+    move("w",96)
+    # Hold still in Manual: block a blast, then let the Warden use its crisis heal.
+    skills=page.evaluate("""()=>{let samples=[];for(let i=0;i<105;i++){
+        step(1);
+        samples.push([document.querySelector('#pawns').textContent,
+                      document.querySelector('#party').textContent,
+                      document.querySelector('#action-note').textContent]);
+    }return samples;}""")
+    assert any("Vanguard: Intercept" in skills and "shielded you" in note and "Party HP 80" in hp
+               for skills, hp, note in skills),skills[-1]
+    assert any("Warden: Sanctuary" in actions for actions, _, _ in skills),skills[-1]
     click("reset"); step(1)
 
     click("auto"); click("auto")
