@@ -29,3 +29,7 @@ Downloaded the following public source files on the date above. Poly Haven relea
 | THREE-LICENSE.txt | 1081 | N/A | 852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d |
 
 All five distributed files are textures, library code or license text, with no imported triangles, skeletons or animation clips. The landscape, vegetation cards, gate, articulated traveler, cloth and walk motion are original procedural prototype work in valley/valley.js. Five generated canvas maps add about 1.19 MiB with mipmaps. The estimate excludes geometry, framebuffer, browser copies and driver overhead. See [test notes](VALLEY.md) for rendered counts. No third-party character model, paid asset or generated concept image was imported.
+
+## Vale Dragonbound visual pass
+
+The playable Dragonbound reuses the existing MakeHuman-derived [portrait assets](../portraits/PROVENANCE.md), with the existing [CC0 license](../portraits/LICENSE.ASSETS.md). See that record for the upstream revision limitation. The game uses the female head/neck, eyes, brows, lashes and ponytail only; it crops neck geometry at runtime. Armor, mantle and moving weapon are original procedural geometry. The player references are not bundled. No new third-party download, commercial asset or export. The optional head loads asynchronously; failed assets leave the procedural fallback in place.

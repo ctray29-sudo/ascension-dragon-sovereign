@@ -38,7 +38,7 @@ button[aria-pressed=true]{background:#f9dda4;color:#35261b}
 <div id="boss-marker" aria-hidden="true" hidden></div><div id="notice" role="status">Lighting the valley…</div>
 </main>
 <script type="module">
-import('./combat.js?v=party1').then(m=>m.start()).catch(e=>{
+import('./combat.js?v=dragonbound1').then(m=>m.start()).catch(e=>{
  document.querySelector('#notice').textContent='Unable to load the valley. Check WebGL2 and local assets, then reload.'
  console.error(e)
 })

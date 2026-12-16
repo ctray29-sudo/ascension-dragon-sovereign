@@ -6,13 +6,13 @@ from urllib.parse import urlsplit
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1] / "valley"
+ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://vale-test.invalid/"
 KEY = "ascension:vale-chapter:v1"
 
 def route(r):
     path = (ROOT / urlsplit(r.request.url).path.lstrip("/")).resolve()
-    if r.request.url.startswith(ORIGIN) and path.parent == ROOT and path.is_file():
+    if r.request.url.startswith(ORIGIN) and path.parent in (ROOT / "valley", ROOT / "portraits") and path.is_file():
         r.fulfill(path=path)
     else:
         r.abort()
@@ -37,10 +37,11 @@ with sync_playwright() as p:
         next=f;
       };
       window.steppingReady=()=>!!next;
+      window.drawStep=()=>{stepping=false;next(clock+=80);};
       window.step=n=>{stepping=true;for(let i=0;i<n;i++)next(clock+=80);stepping=false;};
     }""")
     def load():
-        page.goto(ORIGIN+"combat.html",wait_until="domcontentloaded")
+        page.goto(ORIGIN+"valley/combat.html",wait_until="domcontentloaded")
         page.wait_for_function("window.steppingReady()",timeout=60000)
         assert not errors,errors
     def step(n): page.evaluate("n=>step(n)",n)
@@ -50,7 +51,15 @@ with sync_playwright() as p:
         step(n)
         page.keyboard.up(code)
     load()
-    if os.environ.get("VALE_SCREENSHOT"): page.screenshot(path=os.environ["VALE_SCREENSHOT"])
+    page.wait_for_function("document.querySelector('#view').dataset.character==='dragonbound'",timeout=20000)
+    if os.environ.get("VALE_SCREENSHOT"):
+        page.mouse.move(1070,460)
+        page.mouse.down()
+        page.mouse.move(440,460,steps=8)
+        page.mouse.up()
+        page.evaluate("drawStep()")
+        page.screenshot(path=os.environ["VALE_SCREENSHOT"])
+        click("reset"); step(1)
     assert "Ash Wyrmling" in page.inner_text("#goal")
     assert page.locator("#forge").is_disabled()
     move("w",20)
@@ -111,5 +120,11 @@ with sync_playwright() as p:
     page.set_viewport_size({"width":844,"height":390})
     assert page.get_by_role("button",name="Dodge").is_visible()
     assert not errors,errors
+    fallback=browser.new_page(viewport={"width":844,"height":390})
+    fallback.route("**/portraits/**",lambda r:r.abort())
+    fallback.route("**/*",lambda r:r.abort() if "/portraits/" in r.request.url else route(r))
+    fallback.goto(ORIGIN+"valley/combat.html",wait_until="domcontentloaded")
+    fallback.wait_for_function("document.querySelector('#view').dataset.character==='fallback' && document.querySelector('#goal').textContent.includes('Ash Wyrmling')",timeout=20000)
+    print("Dragonbound assets loaded successfully; blocking them kept the Vale playable.")
     print("Vale chapter Chromium smoke passed: five encounters, rewards, forge, reload, responsive controls and legacy isolation.")
     browser.close()

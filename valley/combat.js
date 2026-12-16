@@ -1,5 +1,6 @@
 import * as T from './three.js'
-import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs?v=party1'
+import {loadDragonboundHead} from './dragonbound.js?v=dragonbound1'
+import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs?v=dragonbound1'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -225,12 +226,17 @@ function traveler(role=0){
  oval(hero,hide,0,1.18,0,.236,.356,.15)
  oval(hero,scarlet,0,.87,0,.244,.197,.17)
  oval(hero,gilded,0,1.01,0,.217,.074,.158)
- oval(hero,skin,0,1.62,0,.141,.205,.158)
- oval(hero,hair,0,1.69,.043,.168,.187,.171)
+ const headPivot=new T.Group(),placeholder=new T.Group();
+ headPivot.position.set(0,1.67,-.022);hero.add(headPivot);headPivot.add(placeholder);
+ oval(placeholder,skin,0,-.05,.022,.141,.205,.158);
+ oval(placeholder,hair,0,.02,.065,.168,.187,.171);
  oval(hero,scarlet,0,1.476,0,.235,.095,.218)
- mesh(hero,new T.TorusGeometry(.17,.017,6,24),gilded,0,1.754,.032).rotation.x=PI/2
- for(let i=-2;i<=2;i++){
-  mesh(hero,new T.ConeGeometry(.035,.17-abs(i)*.029,5),gilded,.077*i,1.809,.186-i*i*.02)
+ if(role!==0){
+  mesh(hero,new T.TorusGeometry(.17,.017,6,24),gilded,0,1.754,.032).rotation.x=PI/2;
+  for(let i=-2;i<=2;i++)mesh(hero,new T.ConeGeometry(.035,.17-abs(i)*.029,5),gilded,.077*i,1.809,.186-i*i*.02);
+ }else{
+  const diadem=mesh(hero,new T.TorusGeometry(.117,.007,5,21,Math.PI),gilded,0,1.789,-.037);diadem.rotation.x=PI/2;diadem.scale.y=.94;
+  const crest=mesh(hero,new T.OctahedronGeometry(.024),gilded,0,1.782,-.15);crest.scale.y=1.6;
  }
  // Tailored cape with a scalloped hem, woven highlights and gold border.
  const cloth=new T.PlaneGeometry(1,1,28,24)
@@ -240,7 +246,7 @@ function traveler(role=0){
   return abs(u)>.92||v>.94||v>.83&&v<.89?[1,.59,.14]:[[.13,.31,.12,.12][role]+.06*cos(14*u),[.11,.35,.32,.24][role],[.15,.42,.13,.48][role]]
  })
  const cape=mesh(hero,cloth,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
- for(let i=0;i<9;i++)oval(hero,hair,sin(i*2.9)*.035,1.57-i*.059,.196+i*.015,.109-i*.008,.077,.065)
+ for(let i=0;i<9;i++)oval(placeholder,hair,sin(i*2.9)*.035,-.10-i*.059,.218+i*.015,.109-i*.008,.077,.065)
  oval(hero,gilded,0,1.047,.338,.042,.04,.048)
  if(role===1){
  const shield=mesh(hero,new T.CylinderGeometry(.38,.38,.09,6),gilded,-.43,.98,-.19);shield.rotation.x=PI/2;
@@ -255,12 +261,42 @@ function traveler(role=0){
  mesh(hero,new T.OctahedronGeometry(.17),new T.MeshBasicMaterial({color:0x81cfff}),.43,1.78,-.13);
  mesh(hero,new T.ConeGeometry(.33,.68,12,1,true),scarlet,0,.55,0);
  }else{
- for(const side of [-1,1]){mesh(hero,new T.ConeGeometry(.09,.32,5),gilded,side*.24,1.55,0).rotation.z=-side*.45;}
- mesh(hero,new T.BoxGeometry(.09,.72,.12),gilded,.39,.75,-.13).rotation.z=-.2;
+  const bronze=new T.MeshStandardMaterial({color:0xb9874b,roughness:.46,metalness:.45});
+  const leather=new T.MeshStandardMaterial({color:0x2c221b,roughness:.91});
+  const mantle=new T.MeshLambertMaterial({color:0xc2a88c,flatShading:true});
+  for(const side of [-1,1]){
+   const plate=oval(hero,leather,side*.211,1.37,.009,.147,.107,.207);
+   plate.rotation.z=side*.18;
+   const fillet=mesh(hero,new T.TorusGeometry(.101,.008,5,15,PI*.7),bronze,side*.224,1.353,-.169);
+   fillet.rotation.z=side===1?.42:PI-.42;
+   for(let n=0;n<4;n++){
+    const scale=oval(hero,bronze,side*(.085+n*.014),1.25-n*.056,-.157,.062,.048,.026);
+    scale.rotation.z=-side*.37;
+   }
+   for(let n=0;n<4;n++){
+    const skirt=oval(hero,n%2?leather:bronze,side*(.17+n*.016),.91-n*.058,n*.011,.094,.085,.139);
+    skirt.rotation.z=side*.4;
+   }
+  }
+  const pelts=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),mantle,32),dummy=new T.Object3D();
+  for(let i=0;i<32;i++){
+   const angle=-1.1+i*.115;
+   dummy.position.set(sin(angle)*.295,1.41+.037*cos(i*2.29),.018+cos(angle)*.181);
+   dummy.rotation.set(i*.87,angle,i*1.71);
+   dummy.scale.set(.079,.027+(i%5)*.009,.048+(i%3)*.012);
+   dummy.updateMatrix();pelts.setMatrixAt(i,dummy.matrix);
+   pelts.setColorAt(i,new T.Color(i%3===0?0x8b7364:i%3===1?0xc7b29c:0xe0d2ba));
+  }
+  hero.add(pelts);
+  const buckle=mesh(hero,new T.OctahedronGeometry(.067),bronze,0,.97,-.194);buckle.scale.set(1,.74,.43);
+  const arm=arms[1];
+  mesh(arm,new T.BoxGeometry(.049,.64,.021),bronze,.074,-.82,-.096).rotation.x=.22;
+  mesh(arm,new T.BoxGeometry(.16,.036,.049),bronze,.074,-.623,-.097);
  }
- // Distinct geometry, not just material swaps.
+ // Distinct role silhouette. Dragonbound's torso keeps its ornaments, not a bulky helmet.
  if(role===0){
-  for(const side of [-1,1]){const horn=mesh(hero,new T.ConeGeometry(.075,.34,8),gilded,side*.14,1.91,.02);horn.rotation.z=-side*.42;}
+  const gem=mesh(hero,new T.OctahedronGeometry(.055),new T.MeshStandardMaterial({color:0x82371d,emissive:0x321005}),0,1.32,-.19);
+  gem.scale.y=1.3;
  }else if(role===1){
   mesh(hero,new T.BoxGeometry(.36,.32,.32),hide,0,1.68,0);
   mesh(hero,new T.BoxGeometry(.37,.055,.35),gilded,0,1.65,-.025);
@@ -280,7 +316,7 @@ function traveler(role=0){
  const shade=mesh(scene,new T.PlaneGeometry(1.5,1.18),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}))
  shade.rotation.x=-PI/2
  let stride=0
- return {hero,pose(dt,speed,time,action=0,dodgePose=0){
+ return {hero,headPivot,placeholder,pose(dt,speed,time,action=0,dodgePose=0){
   stride+=dt*speed*10
   legs.forEach((leg,i)=>{
    leg.rotation.x=sin(stride+i*PI)*.61*speed
@@ -293,6 +329,7 @@ function traveler(role=0){
    else if(role===3){arms[0].rotation.x-=.9*gesture;arms[1].rotation.x-=1.35*gesture}
    else{arms[1].rotation.x-=1.75*gesture}
   }else arms[1].rotation.z=0;
+  headPivot.rotation.y=role===0?sin(time*.81)*.057:0;
   hero.rotation.z=(role===0&&dodgePose>0?.19*Math.sin(Math.PI*min(1,dodgePose/.54)):0);
   hero.rotation.x=(role===1?.11:.055)*gesture;
   cape.rotation.x=-.31*speed+.033*sin(time*3)-.16*gesture;
@@ -315,7 +352,12 @@ export async function start(){
  scene.add(new T.HemisphereLight(0xfff4ef,0xc3afbf,1.85))
  const sun=new T.DirectionalLight(0xffdc9e,2.4)
  sun.position.set(-5,6,-4);scene.add(sun)
- const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),{hero,pose}=traveler()
+ const dome=landscape(textures),layers=forest(textures[1]),jewel=shrine(),{hero,pose,headPivot,placeholder}=traveler()
+ canvas.dataset.character='fallback';
+ loadDragonboundHead(loader).then(head=>{
+  headPivot.add(head);placeholder.visible=false;
+  canvas.dataset.character='dragonbound';
+ }).catch(()=>{canvas.dataset.character='fallback';});
  const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow'}));
  const pawnFX=companions.map((_,i)=>{
   const fx=mesh(scene,i===1?new T.SphereGeometry(.09,8,6):new T.TorusGeometry(.47,.038,5,18),new T.MeshBasicMaterial({color:[0xffce79,0xa9ed75,0x79ddff][i]}));
@@ -362,7 +404,8 @@ export async function start(){
  let hp=0,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,flash=0,dodge=0,breath=0,mode=0;
  const modes=['Manual','Assist','Auto'];
  const campZ=12, campX=path(campZ);
- const camp=mesh(scene,new T.CylinderGeometry(1.35,1.56,.44,9),horn,campX,height(campX,campZ)+.2,campZ);
+ const forgeX=campX+2.39,forgeZ=campZ+.25;
+ const camp=mesh(scene,new T.CylinderGeometry(.78,.92,.36,9),horn,forgeX,height(forgeX,forgeZ)+.18,forgeZ);
  mesh(camp,new T.OctahedronGeometry(.43),new T.MeshBasicMaterial({color:0xffd47d}),0,.83,0);
  const atCamp=()=>Math.hypot(hero.position.x-campX,hero.position.z-campZ)<3.1;
  const distanceToEnemy=()=>Math.hypot(hero.position.x-enemy.position.x,hero.position.z-enemy.position.z);

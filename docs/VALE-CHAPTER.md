@@ -10,7 +10,7 @@ The chapter uses a separate versioned checkpoint. It never reads or writes the p
 
 - Six Node tests: rewards, duplicate victory protection, upgrade gates, reload, malformed/newer saves and unavailable storage. Eleven existing game tests also passed.
 - Chromium 158 headless functional smoke: boot on a disposable origin, move into encounter range, confirm a manual strike damages the enemy, observe all three pawn actions while standing still in Manual, cycle control modes, verify Auto does not shove the hero backward during the telegraph, clear all five encounters, continue from the three-win checkpoint in Auto, forge a ward, reload, and confirm legacy storage is unchanged. Responsive Dodge control checked at 844×390. The harness renders only its initial frames and steps simulation thereafter; this is not an FPS benchmark and is not proof of real-device touch ergonomics.
-- Physical iPad Safari, sustained frame pacing, thermal behavior, production migration and full end-to-end manual encounter balancing are unverified. Character and dragon meshes are temporary procedural art. There is no new production release.
+- Physical iPad Safari, sustained frame pacing, thermal behavior, production migration and full end-to-end manual encounter balancing are unverified. The playable Dragonbound now uses a textured MakeHuman head and hair on the existing procedural body rig, plus original leather, fur and bronze armor geometry. Other characters and dragons remain procedural. This is an initial visual upgrade, not the final rigged character pipeline. There is no new production release.
 
 ## Next bounded batch (estimated 20–25 active minutes)
 

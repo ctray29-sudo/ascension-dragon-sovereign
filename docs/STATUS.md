@@ -2,6 +2,8 @@
 
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 
+Dragonbound visual pass: textured face and hair from the existing MakeHuman portrait with original leather, bronze trim, fur silhouette and a weapon that moves with the arm. Chromium confirmed asset load, graceful fallback, five boss wins and save carryover. This is one upgraded playable character, not final art or iPad performance approval.
+
 Pawn milestone: three roles choose positioning and act without hero input. Procedural combat poses and reusable hit/heal effects are integrated. Chromium verified their independent actions in Manual and cleared the full five-boss route. Realistic rigged character art and real iPad performance remain open.
 
 Route extension: Ashfang and Nightshear bring the route to five dragon fights. The six chapter-state tests and full Chromium smoke verify that existing three-win saves keep their gear and continue directly to Ashfang.
