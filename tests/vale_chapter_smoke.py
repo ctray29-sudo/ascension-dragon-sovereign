@@ -159,7 +159,30 @@ with sync_playwright() as p:
     click("reset"); step(1)
 
     click("auto"); click("auto")
-    move("w",96); move("a",15); step(750)
+    move("w",96); move("a",15)
+    found=page.evaluate("""()=>{for(let i=0;i<450;i++){
+      step(1);
+      if(document.querySelector('#battle').textContent.includes('GLASSFIRE SWEEP'))return true;
+    } return false;}""")
+    assert found,page.inner_text("#battle")
+    click("auto"); assert page.inner_text("#auto")=="Manual"
+    step(11)
+    tap=page.get_by_role("button",name="Dodge",exact=True).bounding_box()
+    page.touchscreen.tap(tap["x"]+tap["width"]/2,tap["y"]+tap["height"]/2)
+    step(6)
+    assert any(x in page.inner_text("#action-note") for x in
+               ["Glassfire Sweep · Dodged","Glassfire Sweep · Escaped the lane"]),page.inner_text("#action-note")
+    click("auto"); click("auto")
+    sweep_test=page.evaluate("""()=>{let auto=false,pawn=false;for(let i=0;i<750;i++){
+      step(1);
+      const note=document.querySelector('#action-note').textContent;
+      const actions=document.querySelector('#pawns').textContent;
+      auto ||= note.includes('Glassfire Sweep interrupted') ||
+              (note.includes('Glassfire Sweep · Dodged') && document.querySelector('#view').dataset.motion==='dodge');
+      pawn ||= actions.includes('Clear Glassfire');
+      if(document.querySelector('#goal').textContent.includes('Nightshear'))break;
+    }return [auto,pawn];}""")
+    assert sweep_test==[True,True],sweep_test
     assert "Nightshear" in page.inner_text("#goal"),page.inner_text("#battle")
     click("reset"); step(1)
     move("s",19); move("a",6); step(850)

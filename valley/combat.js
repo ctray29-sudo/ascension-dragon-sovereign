@@ -1,5 +1,6 @@
 import * as T from './three.js'
 import {createAshfang} from './ashfang.mjs'
+import {SWEEP_WARNING,lockSweep,inSweep,sidestep,sweepGeometry} from './glassfire.mjs'
 import {emptyChain, pending, chainHit, assaultCost} from './chains.mjs?v=chains1'
 import {loadDragonboundHead} from './dragonbound.js?v=party-art1'
 import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=party-art1'
@@ -503,9 +504,10 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   new T.MeshBasicMaterial({color:0xffbc69,transparent:true,depthWrite:false}));
  arc.visible=false;
  const pulse=mesh(scene,new T.TorusGeometry(1,.06,6,32),new T.MeshBasicMaterial({color:0xffc36a}));pulse.rotation.x=-PI/2;pulse.visible=false;
+ const glassfire=sweepGeometry(T,height);scene.add(glassfire.mesh);
  const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
  let {state:quest,writable}=readChapter(storage),active=next(quest), activeIndex=quest.defeated, engaged=false;
- let chain=emptyChain(),fightTime=0,stagger=0,comboFlash=0,comboType=null,opening=0,cover=0;
+ let chain=emptyChain(),fightTime=0,stagger=0,comboFlash=0,comboType=null,opening=0,cover=0,sweep=null,sweepFlash=0,phaseBeat=0;
  let hp=0,health=[100,100,100,100],bond=0,form=0,cd=0,tick=0,flash=0,dodge=0,breath=0,mode=0,roll=0,rollYaw=0;
  const modes=['Manual','Assist','Auto'];
  let actionUntil=0;
@@ -538,8 +540,9 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    comboType=result.type;comboFlash=.56;
    if(comboType==='guardbreak'){
     const interrupted=breath>0;
-    breath=0;tick=0;stagger=.88;opening=1.65;
-    sayAction(interrupted?'Guardbreak · Dragonfire interrupted! Ranger opening':'Guardbreak · boss staggered!');
+    const attack=sweep?'Glassfire Sweep':'Dragonfire';
+    breath=0;sweep=null;cover=0;tick=0;stagger=.88;opening=1.65;
+    sayAction(interrupted?'Guardbreak · '+attack+' interrupted! Ranger opening':'Guardbreak · boss staggered!');
    }else sayAction('Flame Arc · heavy finisher!');
   }
   hp=max(0,hp-((skill?74:32)+result.bonus)*(form>0?2:1));
@@ -601,7 +604,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   if(quest!==previous){save();$('log').textContent='Ember ward forged · enemy damage reduced';}
  };
  function placeEncounter(index=quest.defeated){
-  activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;chain=emptyChain();stagger=comboFlash=opening=cover=0;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=a.special=0;a.action='';pawnFX[i].life=0;});
+  activeIndex=index;active=encounters[index]??null;hp=active?.hp??0;engaged=false;tick=breath=flash=0;chain=emptyChain();stagger=comboFlash=opening=cover=sweepFlash=phaseBeat=0;sweep=null;companions.forEach((a,i)=>{a.cd=.8+i*.1;a.poseTimer=a.special=0;a.action='';pawnFX[i].life=0;});
   if(active){
    const z=active.z;enemy.position.set(path(z),height(path(z),z),z);
    enemy.scale.setScalar([.84,1.18,1.55,1.37,1.62][index]);
@@ -718,7 +721,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
     :(ready>=0?'Tap Rematch to travel straight to '+encounters[ready].name.split(',')[0]:'Stay here or explore; bosses return after 60 seconds'));
   const wait=nearbyRematch<0?0:respawnIn(quest,nearbyRematch,Date.now());
   updateText('respawn',wait>0?encounters[nearbyRematch].name.split(',')[0]+' returns in '+Math.ceil(wait/1000)+'s':'');
-  updateText('battle',!health[0]?'Defeated · return to Emberwatch':active&&engaged?(breath>0?'DODGE · Dragonfire incoming':active.name+' · '+hp+' HP'):'Follow the trail into the Vale');
+  updateText('battle',!health[0]?'Defeated · return to Emberwatch':active&&engaged?(breath>0?(sweep?'GLASSFIRE SWEEP · Leave the violet lane':'DODGE · Dragonfire incoming'):active.name+' · '+hp+' HP'):'Follow the trail into the Vale');
   updateText('party','Party HP '+health.map(Math.ceil).join(' · ')+' | Bond '+bond+(form>0?' | Dragon '+Math.ceil(form)+'s':''));
   const trail=pending(chain,fightTime).join('/');
   updateText('combo-guide',engaged
@@ -744,7 +747,7 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    const range=distanceToEnemy();
    // A timed guard avoids the repeated retreat/approach loop and leaves
    // player steering in charge, including a thumb resting on the stick.
-   if(breath>0 && breath<.38 && range<5){
+   if(breath>0 && breath<.38 && (sweep?inSweep(sweep,p.x,p.z):range<5)){
     const ready=cd<=0&&bond>=30&&pending(chain,fightTime).join('/')==='strike/strike'&&range<=4.8;
     if(ready)strike(true);else evade();
    }
@@ -812,6 +815,9 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
      hp=max(0,hp-(id===vanguard?21:piercing?56:29));flash=.3;showPawnAction(index,q,e,piercing);finish();
     }
    }
+   if(isFighting&&sweep&&id!==vanguard&&(inSweep(sweep,q.x,q.z)||inSweep(sweep,tx,tz))){
+    [tx,tz]=sidestep(sweep,q.x,q.z,id===ranger?-1:1);a.intent='Clear Glassfire';a.poseTimer=0;
+   }
    tx=clamp(tx,-13,13);tz=clamp(tz,-31,26);
    const vx=tx-q.x,vz=tz-q.z,d=Math.hypot(vx,vz),pace=id===vanguard?4.6:id===ranger?4.05:3.65;
    if(d>.12){const stride=min(1,dt*pace/d);q.x+=vx*stride;q.z+=vz*stride;}
@@ -823,25 +829,40 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
    a.pose(dt,min(1,d),now*.001,a.poseTimer);
   });
   updatePawnFX(dt);
-  cd=max(0,cd-dt);opening=max(0,opening-dt);cover=max(0,cover-dt);stagger=max(0,stagger-dt);comboFlash=max(0,comboFlash-dt);form=max(0,form-dt);dodge=max(0,dodge-dt);flash=max(0,flash-dt);
+  cd=max(0,cd-dt);opening=max(0,opening-dt);cover=max(0,cover-dt);sweepFlash=max(0,sweepFlash-dt);stagger=max(0,stagger-dt);comboFlash=max(0,comboFlash-dt);form=max(0,form-dt);dodge=max(0,dodge-dt);flash=max(0,flash-dt);
   hero.scale.setScalar(form>0?1.25:1);
   if(engaged&&active&&health[0]){
    if(mode===2&&bond>=100)transform();
    if(mode>0&&breath===0)strike(mode===2&&bond>=30);
-   if(engaged && stagger===0 && (tick+=dt)>=(active.cadence??1.2)){
+   if(engaged && stagger===0 && (tick+=dt)>=(active.cadence??1.2) && breath===0){
     tick=0;
-    if(engaged && distanceToEnemy()<5.3)breath=active.warning??.73;
+    if(engaged && distanceToEnemy()<5.3){
+     if(activeIndex===3&&hp<=active.hp*.64&&(phaseBeat++%2===0)){
+      sweep=lockSweep(enemy.position.x,enemy.position.z,p.x,p.z);
+      glassfire.setLane(sweep);breath=SWEEP_WARNING;sweepFlash=0;
+     }else breath=active.warning??.73;
+    }
    }
    if(breath>0){
     breath-=dt;
     if(breath<=0){
      breath=0;
-     if(active&&distanceToEnemy()<5 && dodge<=.43){
-      const damage=defense(quest,active.damage);
+     const hit=sweep?inSweep(sweep,p.x,p.z):distanceToEnemy()<5;
+     const damage=defense(quest,active.damage+(sweep?11:0));
+     if(active&&hit&&dodge<=.43){
       const intercepted=cover>0&&health[vanguard]>0&&Math.hypot(companions[0].hero.position.x-p.x,companions[0].hero.position.z-p.z)<3.7;
       health[0]=max(0,health[0]-(intercepted?Math.ceil(damage*.55):damage));
       if(intercepted)sayAction('Intercept · Vanguard shielded you');
-      if(health[1])health[1]=max(0,health[1]-Math.ceil(damage/2));
+      else if(sweep)sayAction('Glassfire Sweep · You were hit');
+      if(!sweep&&health[1])health[1]=max(0,health[1]-Math.ceil(damage/2));
+     }else if(sweep)sayAction(hit?'Glassfire Sweep · Dodged':'Glassfire Sweep · Escaped the lane');
+     if(sweep){
+      if(!reduceFX)sweepFlash=.18;
+      companions.forEach(({hero:pawn},i)=>{
+       if(health[i+1]&&inSweep(sweep,pawn.position.x,pawn.position.z))
+        health[i+1]=max(0,health[i+1]-Math.ceil(damage/2));
+      });
+      sweep=null;tick=0;
      }
      cover=0;
     }
@@ -849,7 +870,10 @@ e.from.copy(from);e.to.copy(to);e.from.y+=1.15;e.to.y+=i===1?1.3:.11;
   }
   wings.forEach((w,i)=>w.rotation.z=(i===0?-1:1)*(sin(now*.005)*.15+(breath>0?.34:0)));
   if(ashfang.root.visible)ashfang.animate(now*.001,breath>0,stagger>0);
-  const ring=breath>0;
+  glassfire.mesh.visible=!!active&&(sweep!==null||sweepFlash>0);
+  glassfire.mesh.material.color.setHex(sweep?0xca64fd:0xffb471);
+  glassfire.mesh.material.opacity=sweep?.46:sweepFlash*3.6;
+  const ring=breath>0&&!sweep;
   pulse.visible=!!active&&(ring||flash>0);
   if(pulse.visible){
    pulse.position.copy(enemy.position);pulse.position.y+=.25;
