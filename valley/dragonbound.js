@@ -2,11 +2,11 @@ import * as T from './three.js';
 
 // Licensed MakeHuman portrait, deployed as an optional skin in the Vale.
 // Only the head is imported: outfit and motion stay on the game's existing rig.
-export async function loadDragonboundHead(loader) {
+export async function loadDragonboundHead(loader, sex="female") {
  const url=new URL('../portraits/',import.meta.url);
- const src=['young_lightskinned_female_diffuse.webp','bluegreen_eye.webp',
-   'eyebrow003.webp','eyelashes01.webp','ponytail01_diffuse.webp'];
- const response=await fetch(new URL('female.bin',url));
+ const src=['young_lightskinned_'+sex+'_diffuse.webp','bluegreen_eye.webp',
+   'eyebrow003.webp','eyelashes01.webp',sex==='female'?'ponytail01_diffuse.webp':'short02_diffuse.webp'];
+ const response=await fetch(new URL(sex+'.bin',url));
  if(!response.ok)throw Error('Dragonbound head unavailable');
  const raw=await response.arrayBuffer(), view=new DataView(raw), layers=[];
  let offset=0;

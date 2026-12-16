@@ -33,3 +33,5 @@ All five distributed files are textures, library code or license text, with no i
 ## Vale Dragonbound visual pass
 
 The playable Dragonbound reuses the existing MakeHuman-derived [portrait assets](../portraits/PROVENANCE.md), with the existing [CC0 license](../portraits/LICENSE.ASSETS.md). See that record for the upstream revision limitation. The game uses the female head/neck, eyes, brows, lashes and ponytail only; it crops neck geometry at runtime. Armor, mantle and moving weapon are original procedural geometry. The player references are not bundled. No new third-party download, commercial asset or export. The optional head loads asynchronously; failed assets leave the procedural fallback in place.
+
+The later fitted-body pass keeps original procedural geometry and reuses the already checked-in MakeHuman male portrait and short hair for the Vanguard, under the same recorded CC0 provenance and limitations. Both portrait sets have fallback meshes. No reference images were bundled.

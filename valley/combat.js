@@ -1,6 +1,6 @@
 import * as T from './three.js'
-import {loadDragonboundHead} from './dragonbound.js?v=dragonbound1'
-import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=rematch-roll1'
+import {loadDragonboundHead} from './dragonbound.js?v=vale-rig1'
+import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, respawnIn, resolveEncounter} from './chapter.mjs?v=vale-rig1'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -209,32 +209,65 @@ function traveler(role=0){
  function oval(parent,mat,x,y,z,w,h,d){
   const part=mesh(parent,sphere,mat,x,y,z);part.scale.set(w,h,d);return part
  }
- const legs=[],arms=[]
- for(const s of [-1,1]){
-  const leg=new T.Group();leg.position.set(s*.113,.86,0);rig.add(leg);legs.push(leg)
-  oval(leg,hide,0,-.22,0,.109,.29,.116)
-  oval(leg,hide,0,-.57,.015,.085,.265,.091)
-  oval(leg,gilded,0,-.435,0,.095,.045,.105)
-  oval(leg,hide,0,-.78,-.042,.094,.086,.165)
-  const arm=new T.Group();rig.add(arm);arm.position.set(s*.251,1.37,0);arms.push(arm)
-  oval(arm,hide,s*.039,-.225,0,.083,.26,.089)
-  oval(arm,gilded,s*.069,-.449,-.046,.075,.16,.079)
-  oval(arm,hide,s*.073,-.60,-.09,.061,.093,.064)
-  oval(arm,gilded,0,0,0,.16,.10,.18)
-  oval(arm,scarlet,0,.04,0,.155,.081,.165)
+ const legs=[],arms=[],knees=[],elbows=[];
+ const trimMat=new T.MeshStandardMaterial({color:[0x9d703a,0xb1aa88,0x83704b,0xb4a46a][role],roughness:.59,metalness:.32});
+ const leather=canvasMap(64,64,ctx=>{
+  ctx.fillStyle='#9a8d7b';ctx.fillRect(0,0,64,64);
+  for(let i=0;i<1300;i++){
+   const a=(i*2143%97)/96;
+   ctx.fillStyle='rgba('+(a>.5?'238,214,176,':'29,18,13,')+((i%12)*.01+.04)+')';
+   ctx.fillRect((i*53+i*i*7)%64,(i*29+i*i*17)%64,1+i%2,1+i%3);
+  }
+ });
+ leather.wrapS=leather.wrapT=T.RepeatWrapping;
+ const fitted=new T.MeshStandardMaterial({color:[0x3a2a21,0x37404c,0x263a29,0x485877][role],map:leather,roughness:.94});
+ // Cross-sections follow anatomical taper instead of joined round capsules.
+ function localShell(parent,mat,rings,segments=14){
+  const positions=[],uv=[],tri=[];
+  rings.forEach(([y,rx,rz,oz=0],j)=>{
+   for(let i=0;i<=segments;i++){
+    const th=i/segments*PI*2;
+    positions.push(cos(th)*rx,y,oz+sin(th)*rz);uv.push(i/segments,j/(rings.length-1));
+    if(j&&i<segments){
+     const bottom=(j-1)*(segments+1)+i,top=j*(segments+1)+i;
+     tri.push(bottom,top,bottom+1,bottom+1,top,top+1);
+    }
+   }
+  });
+  const shape=new T.BufferGeometry();shape.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  shape.setAttribute('uv',new T.Float32BufferAttribute(uv,2));shape.setIndex(tri);shape.computeVertexNormals();
+  return mesh(parent,shape,mat);
  }
- oval(rig,hide,0,1.18,0,.236,.356,.15)
- oval(rig,scarlet,0,.87,0,.244,.197,.17)
- oval(rig,gilded,0,1.01,0,.217,.074,.158)
+ const heavy=role===1?1.17:role===2?.93:1;
+ for(const side of [-1,1]){
+  const leg=new T.Group();leg.position.set(side*.111,.88,0);rig.add(leg);legs.push(leg);
+  const knee=new T.Group();knee.position.set(0,-.415,-.017);leg.add(knee);knees.push(knee);
+  localShell(leg,fitted,[[-.44,.062,.073],[-.34,.074,.086],[-.20,.094*heavy,.103],[-.086,.109*heavy,.118,.009],[.028,.091,.101],[.058,.001,.001]]);
+  localShell(knee,hide,[[-.45,.055,.07],[-.39,.055,.068],[-.25,.067,.081,.013],[-.123,.083,.083,.012],[.024,.066,.075]]);
+  const boot=localShell(knee,fitted,[[-.463,.003,.003,-.058],[-.438,.072,.142,-.067],[-.402,.073,.14,-.061],[-.376,.063,.094,-.021],[-.29,.057,.065]]);
+  boot.rotation.y=side*.055;
+  const guard=oval(knee,trimMat,0,-.106,-.078,.058,.125,.023);guard.rotation.x=.085;
+  const arm=new T.Group();arm.position.set(side*(role===1?.234:.193),1.387,0);arm.rotation.z=side*.11;rig.add(arm);arms.push(arm);
+  const elbow=new T.Group();elbow.position.set(side*.018,-.278,-.014);arm.add(elbow);elbows.push(elbow);
+  localShell(arm,fitted,[[-.304,.052,.055],[-.24,.056,.060],[-.14,.068*heavy,.075],[-.06,.077*heavy,.08],[.041,.053,.06],[.062,.001,.001]]);
+  localShell(elbow,hide,[[-.272,.037,.045],[-.231,.038,.047],[-.123,.049,.057],[-.04,.062,.065],[.02,.045,.052]]);
+  oval(elbow,trimMat,0,-.13,-.043,.049,.094,.024);
+  oval(elbow,fitted,0,-.298,-.012,.046,.067,.041);
+ }
+ const waist=role===1?.158:role===2?.113:.124;
+ localShell(rig,fitted,[[.811,.001,.001],[.84,.169*heavy,.116,.02],[.92,.174*heavy,.121,.011],
+  [1.01,.152*heavy,.104],[1.11,waist,.097],[1.19,.147*heavy,.113,-.007],[1.29,.173*heavy,.134,-.019],
+  [1.37,.184*heavy,.115],[1.427,.142*heavy,.086],[1.49,.059,.057],[1.514,.051,.05]]);
+ localShell(rig,trimMat,[[.978,.151*heavy,.108],[.988,.162*heavy,.112],[1.021,.158*heavy,.109],[1.027,.148*heavy,.106]]);
  const headPivot=new T.Group(),placeholder=new T.Group();
  headPivot.position.set(0,1.67,-.022);rig.add(headPivot);headPivot.add(placeholder);
  oval(placeholder,skin,0,-.05,.022,.141,.205,.158);
  oval(placeholder,hair,0,.02,.065,.168,.187,.171);
- oval(rig,scarlet,0,1.476,0,.235,.095,.218)
- if(role!==0){
+ oval(rig,scarlet,0,1.443,.016,.137,.052,.104)
+ if(role>=2){
   mesh(rig,new T.TorusGeometry(.17,.017,6,24),gilded,0,1.754,.032).rotation.x=PI/2;
   for(let i=-2;i<=2;i++)mesh(rig,new T.ConeGeometry(.035,.17-abs(i)*.029,5),gilded,.077*i,1.809,.186-i*i*.02);
- }else{
+ }else if(role===0){
   const diadem=mesh(rig,new T.TorusGeometry(.117,.007,5,21,Math.PI),gilded,0,1.789,-.037);diadem.rotation.x=PI/2;diadem.scale.y=.94;
   const crest=mesh(rig,new T.OctahedronGeometry(.024),gilded,0,1.782,-.15);crest.scale.y=1.6;
  }
@@ -247,7 +280,7 @@ function traveler(role=0){
  })
  const cape=mesh(rig,cloth,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
  for(let i=0;i<9;i++)oval(placeholder,hair,sin(i*2.9)*.035,-.10-i*.059,.218+i*.015,.109-i*.008,.077,.065)
- oval(rig,gilded,0,1.047,.338,.042,.04,.048)
+ oval(rig,gilded,0,1.008,.132,.032,.026,.014)
  if(role===1){
  const shield=mesh(rig,new T.CylinderGeometry(.38,.38,.09,6),gilded,-.43,.98,-.19);shield.rotation.x=PI/2;
  const boss=mesh(rig,new T.OctahedronGeometry(.13),hide,-.43,.98,-.26);
@@ -270,11 +303,11 @@ function traveler(role=0){
    const fillet=mesh(rig,new T.TorusGeometry(.101,.008,5,15,PI*.7),bronze,side*.224,1.353,-.169);
    fillet.rotation.z=side===1?.42:PI-.42;
    for(let n=0;n<4;n++){
-    const scale=oval(rig,bronze,side*(.085+n*.014),1.25-n*.056,-.157,.062,.048,.026);
+    const scale=oval(rig,n%2?leather:bronze,side*(.069+n*.012),1.25-n*.056,-.11,.071,.045,.023);
     scale.rotation.z=-side*.37;
    }
    for(let n=0;n<4;n++){
-    const skirt=oval(rig,n%2?leather:bronze,side*(.17+n*.016),.91-n*.058,n*.011,.094,.085,.139);
+    const skirt=oval(rig,n%2?leather:bronze,side*(.119+n*.017),.92-n*.054,.007+n*.012,.091,.083,.142);
     skirt.rotation.z=side*.4;
    }
   }
@@ -289,18 +322,21 @@ function traveler(role=0){
   }
   rig.add(pelts);
   const buckle=mesh(rig,new T.OctahedronGeometry(.067),bronze,0,.97,-.194);buckle.scale.set(1,.74,.43);
-  const arm=arms[1];
-  mesh(arm,new T.BoxGeometry(.049,.64,.021),bronze,.074,-.82,-.096).rotation.x=.22;
-  mesh(arm,new T.BoxGeometry(.16,.036,.049),bronze,.074,-.623,-.097);
+  const arm=elbows[1];
+  mesh(arm,new T.BoxGeometry(.038,.61,.019),bronze,0,-.48,-.052).rotation.x=.24;
+  mesh(arm,new T.BoxGeometry(.13,.025,.038),bronze,0,-.307,-.046);
  }
  // Distinct role silhouette. Dragonbound's torso keeps its ornaments, not a bulky helmet.
  if(role===0){
   const gem=mesh(rig,new T.OctahedronGeometry(.055),new T.MeshStandardMaterial({color:0x82371d,emissive:0x321005}),0,1.32,-.19);
   gem.scale.y=1.3;
  }else if(role===1){
-  mesh(rig,new T.BoxGeometry(.36,.32,.32),hide,0,1.68,0);
-  mesh(rig,new T.BoxGeometry(.37,.055,.35),gilded,0,1.65,-.025);
-  for(const side of [-1,1])mesh(rig,new T.BoxGeometry(.34,.23,.36),gilded,side*.29,1.39,0);
+  for(const side of [-1,1]){
+   const shoulder=oval(rig,gilded,side*.24,1.39,.007,.132,.077,.148);
+   shoulder.rotation.z=-side*.35;
+   oval(rig,hide,side*.245,1.35,-.018,.116,.063,.134).rotation.z=-side*.32;
+   oval(rig,gilded,side*.14,1.27,-.118,.06,.075,.022);
+  }
  }else if(role===2){
   mesh(rig,new T.ConeGeometry(.25,.29,12),scarlet,0,1.84,.015);
   for(const side of [-1,1]){const lock=mesh(rig,new T.SphereGeometry(.12,8,8),hair,side*.12,1.43,.09);lock.scale.set(.65,2.8,.7);}
@@ -318,12 +354,16 @@ function traveler(role=0){
  let stride=0
  return {hero,headPivot,placeholder,pose(dt,speed,time,action=0,dodgePose=0,roll=0){
   stride+=dt*speed*10
-  legs.forEach((leg,i)=>{
-   leg.rotation.x=sin(stride+i*PI)*.61*speed
-   arms[i].rotation.x=-leg.rotation.x*.7
-  })
+    legs.forEach((leg,i)=>{
+   const swing=sin(stride+i*PI);
+   leg.rotation.x=swing*.48*speed;
+   knees[i].rotation.x=max(0,-swing)*.84*speed;
+   arms[i].rotation.x=-leg.rotation.x*.70;
+   elbows[i].rotation.x=-.14-(.21+max(0,swing)*.56)*speed;
+  });
   const gesture=sin(Math.PI*min(1,action/.42));
   if(action>0){
+   elbows[1].rotation.x-=.86*gesture;
    if(role===1){arms[0].rotation.x-=.56*gesture;arms[1].rotation.x-=1.64*gesture}
    else if(role===2){arms[0].rotation.x-=1.19*gesture;arms[1].rotation.x-=.9*gesture;arms[1].rotation.z=.65*gesture}
    else if(role===3){arms[0].rotation.x-=.9*gesture;arms[1].rotation.x-=1.35*gesture}
@@ -336,7 +376,7 @@ function traveler(role=0){
   rig.position.y=roll>0?.77*(1-cos(theta))-.29*sin(PI*phase):0;
   rig.position.z=roll>0?-.77*sin(theta):0;
   if(roll>0){
-   legs.forEach((leg,i)=>{leg.rotation.x=-.7*sin(PI*phase);arms[i].rotation.x=-1.3*sin(PI*phase);});
+   legs.forEach((leg,i)=>{leg.rotation.x=-.75*sin(PI*phase);knees[i].rotation.x=1.34*sin(PI*phase);arms[i].rotation.x=-1.3*sin(PI*phase);elbows[i].rotation.x=-.89*sin(PI*phase);});
   }
   cape.rotation.x=-.31*speed+.033*sin(time*3)-.16*gesture;
 
@@ -365,6 +405,11 @@ export async function start(){
   canvas.dataset.character='dragonbound';
  }).catch(()=>{canvas.dataset.character='fallback';});
  const companions=[traveler(1),traveler(2),traveler(3)].map((pawn,i)=>({...pawn,cd:.8+i*.1,poseTimer:0,intent:'Follow'}));
+ canvas.dataset.vanguard='fallback';
+ loadDragonboundHead(loader,'male').then(head=>{
+  const pawn=companions[0];head.scale.setScalar(.136);head.position.set(0,-.007,-.016);
+  pawn.headPivot.add(head);pawn.placeholder.visible=false;canvas.dataset.vanguard='textured';
+ }).catch(()=>{canvas.dataset.vanguard='fallback';});
  const pawnFX=companions.map((_,i)=>{
   const fx=mesh(scene,i===1?new T.SphereGeometry(.09,8,6):new T.TorusGeometry(.47,.038,5,18),new T.MeshBasicMaterial({color:[0xffce79,0xa9ed75,0x79ddff][i]}));
   fx.visible=false;if(i!==1)fx.rotation.x=-PI/2;

@@ -14,8 +14,9 @@ FILES = ('AGENTS.md', 'phaser-lab.html', 'docs/ENGINE.md', 'docs/NOVA-2.md',
          'valley/combat.html', 'valley/combat.js', 'valley/chapter.mjs', 'valley/dragonbound.js',
          'portraits/female.bin', 'portraits/young_lightskinned_female_diffuse.webp',
          'portraits/bluegreen_eye.webp', 'portraits/eyebrow003.webp', 'portraits/eyelashes01.webp',
-         'portraits/ponytail01_diffuse.webp', 'portraits/PROVENANCE.md', 'portraits/LICENSE.ASSETS.md',
-         'tests/chapter.mjs', 'tests/vale_chapter_smoke.py')
+         'portraits/ponytail01_diffuse.webp', 'portraits/male.bin', 'portraits/short02_diffuse.webp',
+         'portraits/young_lightskinned_male_diffuse.webp', 'portraits/PROVENANCE.md', 'portraits/LICENSE.ASSETS.md',
+         'tests/chapter.mjs', 'tests/vale_chapter_smoke.py', 'tools/vale_gate.py', 'docs/VALE-OPERATIONS.md')
 TYPES = {'assets': {'.webp', '.png', '.md'}, 'nova': {'.html', '.mjs', '.css'}}
 
 

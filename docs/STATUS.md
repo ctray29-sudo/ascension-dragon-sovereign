@@ -2,6 +2,8 @@
 
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 
+Body and motion pass: custom tapered torso and limbs, independent elbows and knees, fitted armor and boots, plus a textured Vanguard face. The portrait sources were already in the repo; real-device performance and final costumes remain open. The new [Vale release gate](VALE-OPERATIONS.md) automates the existing regressions and rejects stale staged builds.
+
 Playtest follow-up: the Rematch button takes returning players directly to a ready boss. It shows the wait when all are cooling down. Manual Dodge now performs a forward roll while Auto still dodges in place.
 
 Playtest follow-up: defeated bosses return for rematches after 60 seconds. Four touch controls now show meaningful feedback or animate at camp. Chromium checked touch responses, all five fights, a timed rematch, and no duplicate rewards.

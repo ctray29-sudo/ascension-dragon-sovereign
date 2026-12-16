@@ -54,7 +54,7 @@ with sync_playwright() as p:
         step(n)
         page.keyboard.up(code)
     load()
-    page.wait_for_function("document.querySelector('#view').dataset.character==='dragonbound'",timeout=20000)
+    page.wait_for_function("document.querySelector('#view').dataset.character==='dragonbound' && document.querySelector('#view').dataset.vanguard==='textured'",timeout=20000)
     if os.environ.get("VALE_SCREENSHOT"):
         page.mouse.move(1070,460)
         page.mouse.down()
