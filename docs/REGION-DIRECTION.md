@@ -28,3 +28,5 @@ Dragonbound close-up pass: the live rig uses an original layered fur collar, lea
 The Dragonbound duelist outfit replaces bulky torso and shoulder pieces with a shaped leather coat, muted metal piping, an articulated single pauldron and split hip panels. The collar softens the neck seam and moves with the existing hero rig; armor dye remains cosmetic.
 
 Warden now wears fitted ivory-and-blue raiment with independently moving skirt panels. Sanctuary has a distinct two-arm staff cast and a rising secondary sigil, suppressed in reduced motion. Healing, timing and save rules are unchanged.
+
+Vanguard wears a fitted steel-and-slate kit with an articulated kite shield that lifts for Intercept. Ranger wears a slimmer green field coat with a visible quiver strap and short drape that does not get in the way of the bow. Their in-game dye options still apply to the new outer shells.

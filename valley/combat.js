@@ -1,5 +1,6 @@
 import * as T from './three.js'
 import {makeMantle} from './mantle.mjs'
+import {buildFieldKit} from './field-kits.mjs'
 import {buildRaiment} from './warden-raiment.mjs'
 import {buildDuelist} from './duelist.mjs'
 import {defaultParty,looks,readParty,writeParty} from './appearance.mjs'
@@ -216,7 +217,7 @@ function shrine(){
 }
 
 function traveler(role=0){
- let duelist=null,duelistFur=null,duelistMaterial=null,raiment=null,wardenCloth=null;
+ let duelist=null,duelistFur=null,duelistMaterial=null,raiment=null,wardenCloth=null,fieldKit=null;
  const hero=new T.Group(),rig=new T.Group();hero.add(rig);scene.add(hero)
  const gilded=lambert([0xeabd65,0xbac8d4,0xbda45e,0xd4c6a1][role]),hide=lambert([0x171923,0x343c49,0x243d2a,0x233c69][role]),skin=lambert([0x9d6345,0xd3a080,0x875338,0xb98060][role])
  const scarlet=lambert([0x29252d,0x566575,0x426d3d,0x315f9c][role]),hair=lambert([0x211817,0x593b26,0x201914,0x382b24][role])
@@ -294,8 +295,7 @@ function traveler(role=0){
  for(let i=0;i<9;i++)oval(placeholder,hair,sin(i*2.9)*.035,-.10-i*.059,.218+i*.015,.109-i*.008,.077,.065)
  oval(rig,gilded,0,1.008,.132,.032,.026,.014)
  if(role===1){
- const shield=mesh(rig,new T.CylinderGeometry(.38,.38,.09,6),gilded,-.43,.98,-.19);shield.rotation.x=PI/2;
- const boss=mesh(rig,new T.OctahedronGeometry(.13),hide,-.43,.98,-.26);
+ fieldKit=buildFieldKit(T,rig,arms,elbows,'vanguard');
  hero.scale.setScalar(1.12);
  }else if(role===2){
   // The bow lives on the left forearm, so aiming and walking move the weapon.
@@ -310,12 +310,10 @@ function traveler(role=0){
   mesh(quiver,new T.CylinderGeometry(.072,.044,.56,9),yew);
   mesh(quiver,new T.TorusGeometry(.069,.012,5,12),gilded,0,.275,0).rotation.x=PI/2;
   for(const side of [-1,1]){
-   const guard=oval(rig,leaves,side*.189,1.377,.002,.092,.071,.119);guard.rotation.z=side*.41;
-   oval(rig,linen,side*.142,.887,.013,.061,.141,.096).rotation.z=side*.21;
    mesh(quiver,new T.CylinderGeometry(.008,.008,.35,5),linen,side*.023,.29,.019*side);
   }
   const collar=localShell(rig,leaves,[[1.359,.141,.127,.026],[1.408,.132,.109,.019],[1.458,.106,.079]]);
-  const sash=oval(rig,yew,-.012,1.19,-.126,.029,.254,.018);sash.rotation.z=.53;
+  fieldKit=buildFieldKit(T,rig,arms,elbows,'ranger');
   hero.scale.setScalar(.94);
  }else if(role===3){
   const ivory=new T.MeshStandardMaterial({color:0xe3dbcf,roughness:.89,side:T.DoubleSide});
@@ -345,15 +343,6 @@ function traveler(role=0){
  if(role===0){
   const gem=mesh(rig,new T.OctahedronGeometry(.041),new T.MeshStandardMaterial({color:0x82371d,emissive:0x321005}),0,1.32,-.19);
   gem.scale.y=1.3;
- }else if(role===1){
-  for(const side of [-1,1]){
-   const shoulder=oval(rig,gilded,side*.24,1.39,.007,.132,.077,.148);
-   shoulder.rotation.z=-side*.35;
-   oval(rig,hide,side*.245,1.35,-.018,.116,.063,.134).rotation.z=-side*.32;
-   oval(rig,gilded,side*.14,1.27,-.118,.06,.075,.022);
-  }
- }else if(role===2){
-  for(const side of [-1,1]){const lock=mesh(rig,new T.SphereGeometry(.12,8,8),hair,side*.12,1.43,.09);lock.scale.set(.65,2.8,.7);}
  }
  const shadow=canvasMap(64,64,c=>{
   const g=c.createRadialGradient(32,32,0,32,32,32)
@@ -372,6 +361,7 @@ function traveler(role=0){
   [fitted,hide,trimMat,cape.material].forEach((m,i)=>m.color.setHex(palette[i]));
   if(duelistMaterial)duelistMaterial.color.setHex(spec.dye==='original'?0x412b23:palette[0]);
   if(wardenCloth)wardenCloth.color.setHex(spec.dye==='original'?0xe3dbcf:palette[0]);
+  if(fieldKit)fieldKit.materials.shell.color.setHex(spec.dye==='original'?(role===1?0x687781:0x3e5946):palette[0]);
   skin.color.setHex(skins[spec.skin]??originals[4]);hair.color.setHex(hairColors[spec.hair]??originals[5]);
  }
  return {hero,headPivot,placeholder,tailor,pose(dt,speed,time,action=0,dodgePose=0,roll=0,variant=null){
@@ -389,7 +379,12 @@ function traveler(role=0){
   arms[0].rotation.z=-.11;arms[1].rotation.z=role===3?.11:0;rig.rotation.y=0;
   if(action>0){
    elbows[1].rotation.x-=.86*gesture;
-   if(role===1){arms[0].rotation.x-=.56*gesture;arms[1].rotation.x-=1.64*gesture}
+   if(role===1){
+    if(variant==='Intercept'){
+     arms[0].rotation.x-=1.14*gesture;arms[0].rotation.z+=.42*gesture;
+     elbows[0].rotation.x-=.49*gesture;
+    }else{arms[0].rotation.x-=.56*gesture;arms[1].rotation.x-=1.64*gesture;}
+   }
    else if(role===2){arms[0].rotation.x-=1.19*gesture;arms[1].rotation.x-=.9*gesture;arms[1].rotation.z=.65*gesture}
    else if(role===3){
     const sanctuary=variant==='Sanctuary';
@@ -418,7 +413,7 @@ function traveler(role=0){
    legs.forEach((leg,i)=>{leg.rotation.x=-.75*sin(PI*phase);knees[i].rotation.x=1.34*sin(PI*phase);arms[i].rotation.x=-1.3*sin(PI*phase);elbows[i].rotation.x=-.89*sin(PI*phase);});
   }
   cape.rotation.x=-.31*speed+.033*sin(time*3)-.16*gesture;
-  duelist?.animate(speed,time,gesture,roll);raiment?.pose(speed,time,gesture);
+  duelist?.animate(speed,time,gesture,roll);raiment?.pose(speed,time,gesture);fieldKit?.pose(speed,time,gesture);
   if(duelistFur)duelistFur.rotation.x=.009*sin(time*6)*speed-.027*gesture;
 
 

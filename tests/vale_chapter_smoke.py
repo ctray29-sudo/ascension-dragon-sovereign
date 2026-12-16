@@ -82,6 +82,11 @@ with sync_playwright() as p:
         wardrobe.get_by_label("Party member").select_option("3")
         page.evaluate("drawStep()")
         page.screenshot(path=os.environ["WARDEN_SCREENSHOT"])
+    if os.environ.get("PARTY_KIT_SCREENSHOT_DIR"):
+        for index,role in [(1,"vanguard"),(2,"ranger")]:
+            wardrobe.get_by_label("Party member").select_option(str(index))
+            page.evaluate("drawStep()")
+            page.screenshot(path=os.path.join(os.environ["PARTY_KIT_SCREENSHOT_DIR"],role+"-field-kit.png"))
     for i,face in enumerate(["male","female","male","male"]):
         wardrobe.get_by_label("Party member").select_option(str(i))
         wardrobe.get_by_label("Face model").select_option(face)
