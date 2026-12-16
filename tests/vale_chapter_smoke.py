@@ -81,11 +81,24 @@ with sync_playwright() as p:
     move("w",49); move("a",13); step(460)
     assert "Vhalar" in page.inner_text("#goal"),page.inner_text("#battle")
     move("w",27); move("d",7); step(620)
-    assert "Chapter complete" in page.inner_text("#goal"),page.inner_text("#battle")
+    assert "Ashfang" in page.inner_text("#goal"),page.inner_text("#battle")
     assert "Embercrest" in page.inner_text("#gear")
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).defeated",KEY)==3
+    # Start from the exact save version and completed state already used by players.
+    page.reload()
+    page.wait_for_function("window.steppingReady()",timeout=60000)
+    assert "Ashfang" in page.inner_text("#goal")
+    assert "Ward 1" in page.inner_text("#gear")
+    click("auto"); click("auto")
+    move("w",96); move("a",15); step(750)
+    assert "Nightshear" in page.inner_text("#goal"),page.inner_text("#battle")
+    click("reset"); step(1)
+    move("s",19); move("a",6); step(850)
+    assert "Route complete" in page.inner_text("#goal"),page.inner_text("#battle")
+    assert "Hollow Crown" in page.inner_text("#gear")
+    assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).defeated",KEY)==5
     page.set_viewport_size({"width":844,"height":390})
     assert page.get_by_role("button",name="Dodge").is_visible()
     assert not errors,errors
-    print("Vale chapter Chromium smoke passed: three encounters, rewards, forge, reload, responsive controls and legacy isolation.")
+    print("Vale chapter Chromium smoke passed: five encounters, rewards, forge, reload, responsive controls and legacy isolation.")
     browser.close()

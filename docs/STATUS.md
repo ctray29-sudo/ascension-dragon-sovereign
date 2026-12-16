@@ -2,6 +2,8 @@
 
 ## ASCENSION · integrated Vale chapter · 2026-12-16 UTC
 
+Route extension: Ashfang and Nightshear bring the route to five dragon fights. The six chapter-state tests and full Chromium smoke verify that existing three-win saves keep their gear and continue directly to Ashfang.
+
 Playtest fix: Auto now times a stationary dodge during dragonfire instead of repeatedly retreating and re-approaching. No save format changes. The Chromium smoke includes a regression check during the telegraph.
 
 Direct development batch, about 5 active minutes. The existing valley combat entry now has one continuous three-encounter route, camp upgrades, Manual/Assist/Auto, boss telegraphs and an isolated autosave. [Gameplay, test evidence and limitations](VALE-CHAPTER.md). Five new Node tests, eleven existing game tests and one Chromium functional smoke passed. No production deployment. Realistic rigged characters, full customization/class evolution, flight and physical iPad sign-off remain open. Next bounded batch: one improved rigged character in the playable Vale, approximately 20–25 active minutes for the first art integration pass. The cross-project percentages below are historical and do not represent game release readiness.

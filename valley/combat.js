@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs'
+import {encounters, readChapter, writeChapter, next, forge, canForge, wardCost, defense, victory} from './chapter.mjs'
 const $=id=>document.getElementById(id)
 const {sin,cos,abs,max,min,PI}=Math, clamp=T.MathUtils.clamp
 let seed=32
@@ -345,7 +345,7 @@ export async function start(){
   if(!active || hp>0)return;
   const {gold,name}=active;
   quest=victory(quest,quest.defeated);save();
-  $('log').textContent=name+' defeated · +'+gold+' gold'+(!next(quest)?' · Embercrest earned':'');
+  $('log').textContent=name+' defeated · +'+gold+' gold'+(quest.defeated===3?' · Embercrest earned. Continue past the gate.':!next(quest)?' · Hollow Crown earned':'');
   placeEncounter();
  }
  function strike(skill){
@@ -366,7 +366,9 @@ export async function start(){
   active=next(quest);hp=active?.hp??0;engaged=false;tick=breath=flash=0;
   if(active){
    const z=active.z;enemy.position.set(path(z),height(path(z),z),z);
-   enemy.scale.setScalar([.84,1.18,1.55][quest.defeated]);
+   enemy.scale.setScalar([.84,1.18,1.55,1.37,1.62][quest.defeated]);
+   ember.color.setHex([0x74392e,0x9c4429,0x92331e,0x514c41,0x332657][quest.defeated]);
+   for(const w of wings)w.children[0].material.color.setHex([0xa5523e,0xbc673f,0xb94425,0xd19742,0x864db4][quest.defeated]);
   }
   enemy.visible=active!==null;
  }
@@ -438,10 +440,10 @@ export async function start(){
  const updateText=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value;};
  function updateHUD(){
   const campNow=atCamp();
-  updateText('goal',active?'Chapter '+(quest.defeated+1)+'/3 · '+active.name+' · '+Math.ceil(distanceToEnemy())+' m':'Chapter complete · The Vale is safe');
+  updateText('goal',active?'Fight '+(quest.defeated+1)+'/'+encounters.length+' · '+active.name+' · '+Math.ceil(distanceToEnemy())+' m':'Route complete · The Vale is safe');
   updateText('battle',!health[0]?'Defeated · return to Emberwatch':active&&engaged?(breath>0?'DODGE · Dragonfire incoming':active.name+' · '+hp+' HP'):'Follow the trail into the Vale');
   updateText('party','Party HP '+health.map(Math.ceil).join(' · ')+' | Bond '+bond+(form>0?' | Dragon '+Math.ceil(form)+'s':''));
-  updateText('gear',quest.gold+' gold · Ward '+quest.ward+(!active?' · Embercrest relic':''));
+  updateText('gear',quest.gold+' gold · Ward '+quest.ward+(quest.defeated>=3?' · Embercrest relic':'')+(!active?' · Hollow Crown relic':''));
   const b=$('forge');b.disabled=!canForge(quest,campNow&&!engaged);
   updateText('forge',quest.ward>=3?'Ward maxed':'Forge ward · '+wardCost(quest)+' G');
  }
@@ -476,7 +478,7 @@ export async function start(){
   if(engaged&&active&&health[0]){
    if(mode===2&&bond>=100)transform();
    if(mode>0&&breath===0)strike(mode===2&&bond>=30);
-   if(engaged && (tick+=dt)>=1.2){
+   if(engaged && (tick+=dt)>=(active.cadence??1.2)){
     tick=0;
     if(distanceToEnemy()<6){
      hp=max(0,hp-(health[1]?17:0)-(health[2]?24:0));flash=.3;
@@ -484,7 +486,7 @@ export async function start(){
     const alive=health.map((v,i)=>({v,i})).filter(x=>x.v>0).sort((a,b)=>a.v-b.v);
     if(health[3]&&alive.length)health[alive[0].i]=min(100,alive[0].v+9);
     finish();
-    if(engaged && distanceToEnemy()<5.3)breath=.73;
+    if(engaged && distanceToEnemy()<5.3)breath=active.warning??.73;
    }
    if(breath>0){
     breath-=dt;

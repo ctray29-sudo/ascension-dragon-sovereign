@@ -2,7 +2,9 @@ export const SAVE_KEY = 'ascension:vale-chapter:v1';
 export const encounters = Object.freeze([
   Object.freeze({ name:'Ash Wyrmling', z:2, hp:510, damage:18, gold:55 }),
   Object.freeze({ name:'Cinder Drake', z:-9, hp:820, damage:26, gold:85 }),
-  Object.freeze({ name:'Vhalar, the Ember Sovereign', z:-20, hp:1450, damage:37, gold:150 })
+  Object.freeze({ name:'Vhalar, the Ember Sovereign', z:-20, hp:1450, damage:37, gold:150 }),
+  Object.freeze({ name:'Ashfang, the Gatekeeper', z:-28, hp:1680, damage:40, gold:175, cadence:1.02, warning:.58 }),
+  Object.freeze({ name:'Nightshear, the Hollow Crown', z:22, hp:2060, damage:43, gold:225, cadence:1.3, warning:.88 })
 ]);
 const own = (x,k) => Object.prototype.hasOwnProperty.call(x,k);
 const finiteInt = (n, ceiling) => Number.isInteger(n) && n >= 0 && n <= ceiling;
