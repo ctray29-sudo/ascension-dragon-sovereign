@@ -1,4 +1,5 @@
 import * as T from './three.js';
+import {createVesper} from './vesper-lead.js';
 import {createSovereign} from './sovereign-lead.js';
 import {buildCitadel,duskDome} from './cinematic-set.js';
 const frozen=new URLSearchParams(location.search).has('still');
@@ -71,7 +72,7 @@ c.onpointermove=e=>{if(e.pointerId===aim){yaw-=(e.clientX-lx)*.0055;pitch=clamp(
 const data=async()=>{
  const loadRain=()=>gltf.loadAsync('./art/rain.glb');
  const style=new URLSearchParams(location.search).get('look');
- const avatar=style==='rain'?loadRain():style==='sentinel'?gltf.loadAsync('./art/sentinel.glb').catch(loadRain):createSovereign();
+ const avatar=style==='rain'?loadRain():style==='sentinel'?gltf.loadAsync('./art/sentinel.glb').catch(loadRain):style==='gown'?createSovereign():createVesper();
  const [model,stone,cliff,base,normal,rough,hdr,fern,fir,leaf,grass,canopy,fortKit]=await Promise.all([
   avatar,gltf.loadAsync('./art/rock_moss_set_01/rock_moss_set_01_1k.gltf'),gltf.loadAsync('./art/cliff.glb'),
   tex('Diffuse.jpg',true),tex('nor_gl.jpg'),tex('Rough.jpg'),new RGBELoader().loadAsync('./art/forest.hdr'),gltf.loadAsync('./art/fern_02/fern_02_1k.gltf'),gltf.loadAsync('./art/trunk.glb'),tex('leaf-litter.jpg',true),gltf.loadAsync('./art/grass_medium_01/grass_medium_01_1k.gltf'),gltf.loadAsync('./art/forest-tree.glb'),gltf.loadAsync('./art/fort/modular_fort_01_1k.gltf')
@@ -205,19 +206,20 @@ const data=async()=>{
    const walking=kind==='stride';
    for(let i=0;i<(walking?14:1);i++)bespoke.pose(walking?.041:.12,walking?.92:0,kind==='blink'?2.62:1.2+i*.041);
   }
-  if(kind==='portrait'||kind==='attire'||kind==='blink'||kind==='stride'){
-   hero.position.set(.33,path(.33,-9.1),-9.1);hero.rotation.y=kind==='attire'||kind==='stride'?.45:.25;
+  if(kind==='portrait'||kind==='attire'||kind==='blink'||kind==='stride'||kind==='rear'){
+   hero.position.set(.33,path(.33,-9.1),-9.1);hero.rotation.y=kind==='rear'?2.8:kind==='attire'||kind==='stride'?.45:.25;
   }
   const presets={
    reveal:[[3.1,2.18,6.6],[.40,2.7,-11.0]],
    threshold:[[-3.2,1.85,-4.2],[.6,2.25,-15.1]],
    portrait:[[1.00,1.54,-6.93],[.34,1.36,-9.10]],
    attire:[[2.36,1.64,-5.94],[.32,.96,-9.10]],
+   rear:[[2.1,1.65,-6.65],[.32,1.07,-9.10]],
    stride:[[2.36,1.64,-5.94],[.32,.96,-9.10]],
    blink:[[1.00,1.54,-6.93],[.34,1.36,-9.10]],
    arch:[[1.3,1.78,-12.4],[.12,1.88,-17.1]],
   };const [pos,target]=presets[kind];cam.position.set(...pos);cam.lookAt(...target);citadel.update(2.1);
-  renderer.render(s,cam);return {triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,modules:citadel.numModules,lead:bespoke?.info,webgl2:renderer.capabilities.isWebGL2};
+  renderer.render(s,cam);return {triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,modules:citadel.numModules,lead:bespoke?.info,poseMetrics:bespoke?.state?.(),webgl2:renderer.capabilities.isWebGL2};
  };
  if(frozen)window.sceneShot();else frame();
 };

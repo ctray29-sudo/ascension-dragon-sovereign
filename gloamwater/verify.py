@@ -1,6 +1,6 @@
 from pathlib import Path
 from urllib.parse import urlsplit
-import os,sys
+import math,os,sys
 from playwright.sync_api import sync_playwright
 root=Path.cwd(); origin='https://ascension-cinematic.qa/'
 with sync_playwright() as p:
@@ -18,9 +18,13 @@ with sync_playwright() as p:
  if '--inputs-only' not in sys.argv:
   for mode in ('lean',):
    pg,err=make();pg.goto(origin+'index.html?still'+('&full' if mode=='full' else ''),wait_until='domcontentloaded');pg.wait_for_function("document.body.dataset.ready==='true'",timeout=70000)
-   for kind in ('portrait','attire','blink','stride'):
-    state=pg.evaluate('kind=>sceneShot(kind)',kind);assert state['modules']==6 and state['lead']['blinkNodes']==2 and state['triangles']>100000 and state['webgl2'],state
-    pg.screenshot(path=f'captures/{mode}-{kind}.png',timeout=60000);print(mode,kind,state,flush=True)
+   poses={}
+   for kind in ('portrait','attire','blink','stride','rear'):
+    state=pg.evaluate('kind=>sceneShot(kind)',kind);assert state['modules']==6 and state['lead']['blinkNodes']==2 and state['lead']['animatedFabric']==2 and state['triangles']>100000 and state['webgl2'],state
+    poses[kind]=state['poseMetrics'];pg.screenshot(path=f'captures/{mode}-{kind}.png',timeout=60000);print(mode,kind,state,flush=True)
+   m=poses['stride'];idle=poses['attire']
+   assert m['cape']['root']<1e-7 and m['tabard']['root']<1e-7 and m['cape']['tip']>idle['cape']['tip']+.01 and m['tabard']['tip']>.01,m
+   assert max(math.dist(x,y) for x,y in zip(m['feet'],idle['feet']))>.10,(m,idle)
    assert not err,err;pg.close()
  if '--stills-only' not in sys.argv:
   for mode in ('keyboard','touch'):
